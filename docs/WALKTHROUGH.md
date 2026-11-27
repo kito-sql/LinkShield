@@ -1,88 +1,75 @@
-# LinkShield — Beginner-First, Time-Optimized Build Walkthrough
+# LinkShield — Action-First Beginner Walkthrough
 
-> **Who this guide is for:** A total beginner in cybersecurity, browser extensions, and phishing detection who needs to build **LinkShield** as fast as possible, understand *why* every piece exists, avoid "vibe-coding" traps that break grading or security, and walk into the *soutenance* (live defense) with a rock-solid working demo and honest metrics.
+> **Start here if you want to build LinkShield fast without getting lost.** Every step below matches your exact repository files, uses plain everyday English, embeds copy-paste AI prompts locked to your contracts (`I1–I6`), and ends with an exact PowerShell **Done Gate** command.
 
 ---
 
 ## Table of Contents
 
-1. [Current Folder & GitHub Audit Summary](#1-current-folder--github-audit-summary)
-2. [Domain Crash Course (Zero to Confident)](#2-domain-crash-course-zero-to-confident)
-3. [Best UI & Monitoring Strategy (Time-Boxed & Defense-Ready)](#3-best-ui--monitoring-strategy-time-boxed--defense-ready)
-4. [Compressed Fast-Track Step-by-Step Build Guide](#4-compressed-fast-track-step-by-step-build-guide)
-5. [Vibe-Coding Guardrails & Prompt Pack](#5-vibe-coding-guardrails--prompt-pack)
+- [Section 0 — Where to Begin Right Now (Already Done vs. Your Next Step)](#section-0--where-to-begin-right-now-already-done-vs-your-next-step)
+- [Section 1 — 10-Minute Domain Crash Course](#section-1--10-minute-domain-crash-course)
+- [Section 2 — Step-by-Step Build Guide (Phase 0 → Phase 5)](#section-2--step-by-step-build-guide-phase-0--phase-5)
+- [Section 3 — 2-Tier UI & Monitoring Blueprint](#section-3--2-tier-ui--monitoring-blueprint)
+- [Section 4 — Team Sync (Balanced A/B/C) & Soutenance Checklist](#section-4--team-sync-balanced-abc--soutenance-checklist)
 
 ---
 
-## 1. Current Folder & GitHub Audit Summary
+## Section 0 — Where to Begin Right Now (Already Done vs. Your Next Step)
 
-### 1.1 Exact Current State of `C:\Users\kito\Desktop\LinkShield`
+### What Is Already Ready in Your Repo
 
-| Item | Current Status | Notes |
-| --- | --- | --- |
-| `.git/` | **Present & Isolated** | Initialized on branch `main`; `rev-parse --show-toplevel` is `C:/Users/kito/Desktop/LinkShield` (separate from `C:\Users\kito\.git`). |
-| `origin` Remote | **Configured** | `https://github.com/kito-sql/LinkShield.git` — currently **empty** (`isEmpty: true`) and **public** (`isPrivate: false`). |
-| `.gitignore` | **Present** | Ignores `.venv/`, `__pycache__/`, `node_modules/`, `dist/`, `.env`, `*.sqlite*`, `eval/snapshots/*.html`, `eval/datasets/*.jsonl`, `eval/datasets/*.csv`, `eval/results/*.png`, OS/editor junk; keeps `docs/`, `extension/`, `backend/`, `data/`, `tests/`, `testvectors/`, `eval/*.py`, `README.md`, `requirements.txt` tracked. |
-| Local Git Config | **Configured** | `user.name=kito-sql`, `user.email=yamifromtheblackbulls@gmail.com` (set locally inside `LinkShield/.git`). |
-| `Sujet-1-Cybersécurité-Détecteur-de-pages-de-phishing.pdf` | **Present** (2 pp., 62,174 B) | Untracked. Official French project brief. |
-| `Phishing_Detector_Refined_Architecture_and_Student_Plan.pdf` | **Present** (25 pp., 91,768 B) | Untracked. Detailed architecture, 19 indicators, Contracts I1–I6, 4-week student plan. |
-| Code / Tests / Data | **Not created yet** | `extension/`, `backend/`, `data/`, `tests/`, `testvectors/`, `eval/`, `README.md`, `requirements.txt`, `.venv/` do not exist yet. |
+You do **not** need to set up tooling or folders from scratch—this workspace is already prepared:
 
-> [!CAUTION]
-> **CRITICAL PARENT-REPO RULE (`C:\Users\kito\.git`)**
-> Your home folder `C:\Users\kito` has an empty `.git` directory. **NEVER** run `git add` or `git commit` from `C:\Users\kito`. Always either `cd C:\Users\kito\Desktop\LinkShield` first or pass `-C "C:\Users\kito\Desktop\LinkShield"` to every `git` command.
+| Item | Current Status |
+| --- | --- |
+| **Python `.venv`** | **Already installed** at `C:\Users\kito\Desktop\LinkShield\.venv` with `flask`, `flask-cors`, `requests`, `httpx`, `tldextract`, `python-whois`, `idna`, `jsonschema`, `beautifulsoup4`, `pandas`, `numpy`, `matplotlib`, and `pytest`. |
+| **Isolated Git & GitHub** | **Already linked & pushed** to `https://github.com/kito-sql/LinkShield.git` (`main`). Both course `.pdf` files stay untracked locally (safe for a public repo). *Never run `git` inside `C:\Users\kito`—that parent folder has an empty `.git`.* |
+| **36 Starter Files** | **Already created** across `extension/`, `backend/`, `data/`, `tests/`, `testvectors/`, and `eval/`. Every file has a friendly guide comment at the top telling you who owns it and what it does. |
+| **Frozen Contracts (`I1–I6`)** | **Already saved** in `docs/interfaces/` alongside `docs/decisions.md`, `README.md`, `docs/ARCHITECTURE.md`, and `docs/DELIVERABLES.md`. |
+| **Browser Target** | **Microsoft Edge** (`msedge.exe`) + **Firefox** (`firefox.exe`) are installed (`chrome.exe` is absent). Edge loads Chrome Manifest V3 (`extension/`) natively via `edge://extensions`. |
 
-> [!WARNING]
-> **PUBLIC GITHUB REPO WARNING ABOUT THE 2 PDFs**
-> `https://github.com/kito-sql/LinkShield` is currently **PUBLIC** (`isPrivate: false`). Before running your first `git commit` & `git push`, decide one of two options so you don't accidentally publish course/internal PDFs to the public internet:
-> - **Option A (Recommended if unsure):** Make the repo private right now:
->   `gh repo edit kito-sql/LinkShield --visibility private`
-> - **Option B (Keep repo public, exclude PDFs):** Append `*.pdf` to `.gitignore` (or move the two PDFs to a parent folder outside the repo) before `git add`.
+### Launch in 3 Commands (Jump Straight to Phase 1 → `p1_2`)
 
-### 1.2 Local Tooling Audit (Windows Machine)
-
-| Tool / Browser / Package | Status | How LinkShield Uses It |
-| --- | --- | --- |
-| Python `3.14.6` (`C:\Python314\python.exe`) + `uv 0.11.29` | **Installed** | Create isolated project `.venv` with `uv` (much faster than `pip`). |
-| Node `v24.16.0` + `npm 11.12.1` | **Installed** | Run JS unit tests (`node --test`) for `lib/urlFeatures.js` against `testvectors/url_features.json` without any heavy bundler. |
-| `git 2.53.0` + `gh` CLI (logged in as `kito-sql`) | **Installed** | Isolated repo management + GitHub PRs/issues. |
-| Microsoft Edge (`msedge.exe`) & Firefox (`firefox.exe`) | **Installed** | **Edge** loads Chromium Manifest V3 (`extension/`) natively via `edge://extensions`! Use Edge for fast MV3 dev/demo. |
-| Google Chrome (`chrome.exe`) | **Missing** | Not needed — Edge is Chromium-based and runs the exact same MV3 extension. |
-| `pytest`, `flask-cors`, `tldextract`, `python-whois`, `scikit-learn` | **Missing globally** | Install cleanly inside `.venv` via `uv pip install` (Phase 0). *(Global Python already has Flask, requests, httpx, bs4, cryptography, jsonschema, pandas, numpy, matplotlib, idna.)* |
-
-### 1.3 Exact First Git Commit & Push Workflow (PowerShell)
-
-Run these from PowerShell once you've handled the PDF visibility choice above:
+Open PowerShell and run:
 
 ```powershell
-# 1. Verify you are targeting LinkShield's isolated .git (NOT C:\Users\kito\.git)
-git -C "C:\Users\kito\Desktop\LinkShield" rev-parse --show-toplevel
-git -C "C:\Users\kito\Desktop\LinkShield" status -sb
-
-# 2. (Optional) If keeping repo public and you want to exclude the 2 PDFs:
-Add-Content -Path "C:\Users\kito\Desktop\LinkShield\.gitignore" -Value "`n# Course & planning PDFs`n*.pdf"
-
-# 3. Stage, commit, and push main
-git -C "C:\Users\kito\Desktop\LinkShield" add .gitignore docs/
-git -C "C:\Users\kito\Desktop\LinkShield" commit -m "chore: initial repo setup and build walkthrough"
-git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main
+cd C:\Users\kito\Desktop\LinkShield
+.\.venv\Scripts\Activate.ps1
+# Now jump directly to Phase 1, Step p1_2 (backend/app.py) -> Step p1_3 (extension/ in Edge)!
 ```
 
-*If HTTPS push asks for credentials or fails because `gh` is configured for SSH, either sign in via Git Credential Manager when prompted or switch `origin` to SSH:*
-```powershell
-git -C "C:\Users\kito\Desktop\LinkShield" remote set-url origin git@github.com:kito-sql/LinkShield.git
-git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main
-```
+> **Short on time?** Filter your work by priority: finish **every `MUST-HAVE` step** (`p1_2 → p1_3 → p2_1 → p2_2 → p2_3 → p2_4 → p3_2 → p3_3 → p4_1 → p4_2 → p5_1 → p5_2 → p5_3`) first. Add `SHOULD-HAVE` (`p2_5`, `p3_1`, `p4_3`) next, and treat `OPTIONAL` (`p3_4` ML & Tier-3 warning page) as bonus-only.
+
+### Roadmap at a Glance
+
+| Step | Title | Status / Priority | Owner |
+| --- | --- | --- | --- |
+| `p0_1`–`p0_3`, `p1_1` | `.venv`, folder skeleton, Git push, frozen `I1–I6` docs | `[Already Done]` · `MUST-HAVE` | All |
+| `p1_2` | Flask server skeleton (`/health`, dummy `/api/v1/analyze`) | **DO NEXT** · `MUST-HAVE` | Student B |
+| `p1_3` | Edge MV3 extension skeleton + 5-state Mock Popup | `DO NEXT` · `MUST-HAVE` | Student A |
+| `p2_1` | `>= 40` shared URL test vectors (`I6`) | `MUST-HAVE` | Student B |
+| `p2_2` | URL feature checks (`url.py` + `lib/urlFeatures.js` parity) | `MUST-HAVE` | Student B & A |
+| `p2_3` | Privacy-safe DOM collector (`content.js`) + `content.py` | `MUST-HAVE` | Student A |
+| `p2_4` | Scoring engine (`scoring/rules.py`, `indicators.json`, `weights.json`) (`C2b`) | `MUST-HAVE` | Student C |
+| `p2_5` | Parallel 3s RDAP/WHOIS + TLS check + 24h SQLite cache | `SHOULD-HAVE` | Student B |
+| `p3_1` | Brand reference list (`brands.json`), `allowlist.txt` & `brand.py` | `SHOULD-HAVE` | Student C |
+| `p3_2` | Labelled dataset + deduplicated domain-grouped 70/30 split | `MUST-HAVE` | Student C |
+| `p3_3` | Safe offline snapshots + `run_eval.py` + dev tuning log | `MUST-HAVE` | Student C & B |
+| `p3_4` | Optional ML experiment (`eval/ml.py` + `model_proba` flag) | `OPTIONAL` | Student C & B |
+| `p4_1` | SSRF IP/DNS guard, HTTP/HTTPS allowlist, strict CORS & size limit | `MUST-HAVE` | Student B |
+| `p4_2` | Connect extension to live Flask API (4s timeout + honest Offline UI) | `MUST-HAVE` | Student A |
+| `p4_3` | Flask `GET /dashboard` live monitor + Extension Replay Demo Mode | `SHOULD-HAVE` | Student B & A |
+| `p5_1` | 5-classmate × 3-case usability test & wording polish | `MUST-HAVE` | Student A |
+| `p5_2` | Freeze `weights.json` & run held-out 30% test set **ONCE** | `MUST-HAVE` | Student C |
+| `p5_3` | Fresh-clone README check & 4-step *soutenance* demo rehearsal | `MUST-HAVE` | All |
 
 ---
 
-## 2. Domain Crash Course (Zero to Confident)
+## Section 1 — 10-Minute Domain Crash Course
 
-You don't need a cybersecurity degree to build LinkShield well. You only need **9 concrete mental models** — each one directly explains a rule in your code or prevents a classic bug.
+You only need **9 simple concepts** to understand every security and ML rule in LinkShield.
 
-### 2.1 URL Anatomy & the Public Suffix List (`.co.uk` Trap)
-
-Every URL has a strict structure defined by RFC 3986 / WHATWG URL standard:
+### 1.1 URL Anatomy & the Public Suffix List (`.co.uk` Trap)
 
 ```text
 https://www.paypal.com@login.secure.paypal.evil.co.uk:8443/signin/verify?id=42#top
@@ -93,616 +80,445 @@ scheme    userinfo      subdomains   registered  public port    path       query
                                    ("evil.co.uk")
 ```
 
-**Why naive code fails:**
-A beginner often writes `host.split(".")[-2:]` to get the "main domain".
-- On `login.bank.com` → `["bank", "com"]` → `bank.com` (happens to work).
-- On `login.paypal.co.uk` → `["co", "uk"]` → **`co.uk`** (BROKEN! Every `.co.uk` site would look like it shares one domain, breaking allowlists and off-domain link checks!).
+- **Why naive `host.split(".")[-2:]` fails:** On `login.paypal.co.uk`, splitting the last 2 parts returns **`co.uk`** instead of **`paypal.co.uk`**. Always use the **Public Suffix List (PSL)** (`tldextract` in Python; PSL-aware suffix check in JS) to extract `registered_domain`.
 
-**The right rule:** Use the **Public Suffix List (PSL)** (`tldextract` in Python; PSL-aware suffix check in JS) to split `host` into:
-- **Public Suffix (eTLD):** `.com`, `.co.uk`, `.gouv.fr`, `.github.io`
-- **Registered Domain (eTLD+1):** `evil.co.uk`, `paypal.com` — the domain someone actually bought and controls.
-- **Subdomains:** everything to the left of the registered domain (`login.secure.paypal`).
-
-### 2.2 The `@` Userinfo Trick
-
-Historically, browsers allowed usernames/passwords inside URLs: `https://username@actual-host.com/path`.
+### 1.2 The `@` Userinfo Trick
 
 ```text
 What a human reads:     https://www.paypal.com @ evil.example /login
                                 \____________/   \__________/
-What the browser does:          ignore as user   CONNECT HERE!
+What the browser does:          ignored as user  CONNECTS HERE!
 ```
 
-Even though modern browsers warn or hide userinfo, attackers still use `https://paypal.com-security-check@198.51.100.7/login` in emails and links to fool humans reading left-to-right. **Any `@` in the URL before the path (`url.username` or `@` in authority) immediately adds +10 points.**
+Any `@` before the URL path (`url.username` / authority `@`) triggers `+10` points.
 
-### 2.3 Punycode & Homoglyphs (`xn--`)
+### 1.3 Punycode & Homoglyphs (`xn--`)
 
-DNS only understands ASCII letters, digits, and hyphens. To support international domains like `café.fr`, DNS uses **Punycode** — encoding Unicode into ASCII starting with `xn--`.
+DNS only allows ASCII characters. Unicode look-alikes (e.g., Cyrillic `а` U+0430 instead of Latin `a` U+0061 in `pаypal.com`) encode in DNS starting with **`xn--`**. Flagging `xn--` labels or mixed Unicode scripts inside one label adds `+20` points (not an auto-ban, because legitimate non-Latin sites also use IDNA).
 
-Attackers abuse **homoglyphs** (characters from different alphabets that look identical):
-- Latin `a` (U+0061) vs Cyrillic `а` (U+0430)
-- `pаypal.com` (with Cyrillic `а`) encodes in DNS as `xn--pypal-4ve.com`.
+### 1.4 Why Valid HTTPS / Let's Encrypt ≠ Safe
 
-**Rule of thumb (+20 points):**
-- Check if any hostname label starts with `xn--` (Punycode) **OR** mixes multiple Unicode scripts (e.g., Latin + Cyrillic/Greek) inside the same label.
-- *Nuance:* Pure non-Latin legitimate sites (e.g., Japanese or Arabic domains) use Punycode legitimately — don't auto-ban a page for `xn--` alone (+20 is below the 60 threshold!).
+Over 80% of modern phishing pages have a valid HTTPS padlock because **Let's Encrypt** gives free certificates in 30 seconds to anyone who owns a domain.
+- **HTTPS padlock = encrypted pipe**, NOT trustworthy site.
+- Plain `http://` adds `+10`; valid HTTPS adds `0` (never minus points!). Only **broken/mismatched/expired TLS** (`+15`) or **brand-new cert `< 14` days** (`+5`) adds risk.
 
-### 2.4 Why Valid HTTPS / Let's Encrypt ≠ Safe
+### 1.5 RDAP vs. WHOIS & Why Failures Must Return `unknown`
 
-> [!IMPORTANT]
-> **Biggest beginner myth in security:** "It has the green/HTTPS padlock, so it's safe."
-> **Reality:** Over 80% of modern phishing sites use valid HTTPS!
+Newly registered domains (`< 30d` → `+25`, `30–180d` → `+10`) are strong phishing clues. Query **RDAP** (modern JSON API) first, **WHOIS** as fallback, in parallel with TLS using a **3-second timeout** and a **24-hour SQLite cache**.
+- **Fail-honest rule:** When RDAP/WHOIS times out, hits rate limits, or is GDPR-redacted, **NEVER** coerce to "old/safe". Record `"whois"` in `unknown[]` and add the weak uncertainty weight (`+5`).
 
-Why? Because **Let's Encrypt** issues free, automated, completely valid TLS certificates in ~30 seconds to *anyone* who controls a domain — including `evil-bank-login.xyz`.
+### 1.6 Privacy-Safe DOM Signals (`I2`)
 
-What HTTPS actually proves vs what it does NOT prove:
-- **Proves:** Traffic between your browser and `evil-bank-login.xyz` is encrypted (nobody on public Wi-Fi can eavesdrop).
-- **Does NOT prove:** `evil-bank-login.xyz` is a real bank.
+`content.js` reads **only structural facts** (`input[type="password"]` boolean, `<form action>` domains, `document.title`, hidden `<iframe>` count, external `<a href>` ratio). It must **NEVER** read `.value` typed into forms, keystrokes, cookies, or browsing history.
 
-So in LinkShield:
-- Using plain `http://` instead of `https://` adds **+10** (unencrypted transport).
-- Having valid HTTPS adds **0** (neutral — *not* minus points!).
-- Only **broken TLS** (missing/expired/self-signed/hostname mismatch: **+15**) or a **brand-new certificate issued < 14 days ago** (**+5**, weak clue because Legitimate sites auto-renew certs every 60–90 days too!) adds risk.
-
-### 2.5 RDAP vs WHOIS & Why Failures Must Return `unknown`
-
-Legitimate banks and universities usually own domains registered years ago. Phishing campaigns spin up throwaway domains that get blocked within days — so **domain age** is one of the strongest signals:
-- `< 30 days`: **+25 points**
-- `30–180 days`: **+10 points**
-- `> 180 days`: **0 points**
-
-**How to look it up:**
-1. **RDAP first** (Registration Data Access Protocol): modern, structured JSON over HTTPS (`https://rdap.org/domain/<registered_domain>`).
-2. **WHOIS fallback**: older unstructured plain-text protocol on port 43 (`python-whois`), messy to parse across TLDs.
-3. **Hard 3-second timeout** + run in **parallel** with TLS check + **24-hour SQLite cache** keyed by registered domain.
-
-**Why failures MUST return `unknown` (never "safe"):**
-RDAP/WHOIS lookups regularly fail due to timeouts, rate limits, country TLDs without public RDAP, or GDPR redaction of creation dates.
-- If a lookup fails, **NEVER** default `age_days = 9999` (pretending it's old/safe) or `age_days = 0` (pretending it's brand new!).
-- Instead: record `"whois"` in `response.unknown`, add the small uncertainty weight (**+5** per the 19-indicator table), and display an honest warning in the UI: *"Domain age could not be verified."*
-
-### 2.6 DOM Signals Without Capturing Passwords (Privacy Rule)
-
-Your extension has access to the live webpage DOM inside `content.js`. That creates a huge privacy responsibility: **you are building a security tool, not spyware.**
-
-| What `content.js` MAY read (Contract I2) | What `content.js` MUST NEVER read or send |
-| --- | --- |
-| `Boolean(document.querySelector('input[type="password"]'))` | `.value` of ANY `<input>`, `<textarea>`, or `<select>` |
-| Hostnames extracted from `<form action="...">` attributes | Keystrokes, clipboard, cookies, `localStorage`, session tokens |
-| `document.title` and short heading text (`h1`, `h2`) for brand match | Full body HTML, personal emails/names displayed on screen |
-| Count of hidden `<iframe>` elements (`display:none`, `0x0`, `visibility:hidden`) | General browsing history saved across sessions |
-| Ratio of `<a href>` links pointing outside current registered domain | Query parameters containing tokens when avoidable |
-
-### 2.7 MV3 Extension Architecture + CORS
-
-Chrome and Edge use **Manifest V3 (MV3)**. An MV3 extension is split into three isolated worlds that talk via message passing:
+### 1.7 MV3 Extension Architecture + CORS
 
 ```mermaid
 flowchart LR
-    subgraph Browser["Edge / Chrome MV3 Extension"]
-        CS["content.js<br/>(Runs inside webpage)<br/>Reads DOM → I2 JSON"]
-        BG["background.js<br/>(Service Worker)<br/>Tab events, quick URL check,<br/>4s fetch timeout, tab cache, badge"]
-        POP["popup.html / popup.js<br/>(Ephemeral UI)<br/>Score, Top-3 reasons, Details, Replay"]
-        CS -->|"chrome.runtime.sendMessage (I2)"| BG
-        POP <-->|"get/refresh tab result"| BG
-    end
-
-    subgraph LocalBackend["Local Python Server (127.0.0.1:5000)"]
-        API["Flask app.py<br/>CORS check + SSRF guard<br/>POST /api/v1/analyze (I1)<br/>GET /dashboard (Monitor)"]
-        CORE["phishcore.analyze()<br/>URL + Content + Brand +<br/>Parallel RDAP/TLS + SQLite Cache"]
-        API --> CORE
-    end
-
-    BG -->|"HTTPS/HTTP POST JSON + CORS<br/>(4s AbortController timeout)"| API
+    CS["content.js<br/>(Reads I2 DOM clues)"] -->|"sendMessage"| BG["background.js<br/>(Service Worker, 4s fetch,<br/>tab cache, badge)"]
+    POP["popup/<br/>(Score, Top 3, Replay)"] <--> BG
+    BG -->|"POST /api/v1/analyze<br/>+ strict CORS"| API["Flask app.py<br/>(:5000)"]
+    API --> CORE["phishcore.analyze()"]
 ```
 
-**Why CORS matters here:**
-Because `background.js` runs from an extension origin (`chrome-extension://<extension-id>`), Flask will block or fail `fetch()` preflight (`OPTIONS`) requests unless Flask explicitly returns `Access-Control-Allow-Origin` for your extension origin (never leave wide-open `*` in production/hardened mode if avoidable, or lock it to `chrome-extension://*` / configured extension ID during dev).
+Because `background.js` calls `http://127.0.0.1:5000` from an extension origin (`chrome-extension://<id>`), Flask must return matching **CORS** headers.
 
-### 2.8 SSRF Boundaries (Don't Turn Your Backend into a Scanner)
+### 1.8 SSRF Boundaries
 
-Your Flask API accepts a `url` from an HTTP client and makes **outbound network connections** (TLS socket on port 443, RDAP HTTPS request, WHOIS port 43).
-Without validation, an attacker (or malicious webpage) could send:
-- `http://127.0.0.1:5000/...` (loopback — hits your own machine)
-- `http://192.168.1.1/admin` (private LAN router)
-- `http://169.254.169.254/latest/meta-data/` (cloud metadata SSRF)
-- `file:///C:/Windows/win.ini` (local file scheme)
+Because Flask makes outbound TLS (port 443) and RDAP calls for the URL it receives, an unguarded server could be tricked into scanning `127.0.0.1`, `192.168.1.1`, `169.254.169.254` (cloud metadata), or `file:///`.
+**Pre-flight order before ANY outbound socket:** allow only `http`/`https` → cap payload at `64 KB` → resolve DNS (`socket.getaddrinfo`) → reject any non-global IP (`loopback`, `private`, `link-local`, `multicast`, `reserved`) with HTTP `400`.
 
-**Mandatory Pre-Flight Guard (in `backend/app.py` / `phishcore` BEFORE any outbound socket/HTTP call):**
-1. Allow **only** `http` and `https` schemes.
-2. Reject empty hostnames and reject oversized JSON bodies (e.g., > 64 KB).
-3. If host is an IP literal, verify with Python's `ipaddress.ip_address()` that it is **global** (NOT `is_private`, `is_loopback`, `is_link_local`, `is_multicast`, `is_reserved`, `is_unspecified`). Note: if a raw public IP is passed, still score the `ip_host` indicator (+25), or block private/loopback IPs with HTTP `400`.
-4. **Before opening TLS/RDAP**, resolve DNS (`socket.getaddrinfo`) and verify **every** resolved IP is global (prevents DNS rebinding like `localtest.me -> 127.0.0.1`).
+### 1.9 Evaluation & ML Hygiene
 
-### 2.9 Evaluation & ML Traps (Why Beginners Get Fake 99% Scores)
+- **Don't rely on accuracy:** Always report **Confusion Matrix (TP/FN/FP/TN)**, **Recall**, **FPR** (target `<= 2%` to investigate), **Precision**, **F1**, **ROC/AUC**, and median `took_ms`.
+- **Dead URLs → Offline Snapshots:** Phishing sites disappear in hours; save snapshots in an isolated VM/container, count unreachable URLs honestly, and run `eval/run_eval.py` offline via `phishcore.analyze(..., options={"offline": True})`.
+- **Domain-Grouped 70/30 Split:** Deduplicate URLs, group by `registered_domain` so `evil.com/1` and `evil.com/2` never straddle dev/test, freeze the 30% held-out test set, and run it **ONCE** at the end.
+- **Include real legit logins & compare Allowlist ON vs OFF** so Tranco URLs don't fake `0%` FPR.
 
-| Trap | Why It Happens | LinkShield Fix |
+### 1.10 Quick Reference: 19 Indicators, Scoring Math & Frozen Contracts (`I1–I6`)
+
+| Group | Indicator | Pts |
 | --- | --- | --- |
-| **Accuracy Paradox** | If 95% of pages you test are safe and your detector always says "Safe", you get 95% accuracy and **0% phishing detection**. | Always report **Confusion Matrix (TP/FN/FP/TN)**, **Recall** (`TP/(TP+FN)`), **FPR** (`FP/(FP+TN)`, target `<= 2%` to investigate), **Precision**, **F1**, and **ROC/AUC**. |
-| **Dead Phishing URLs** | Phishing domains get taken down in hours. Running live checks next week gives timeouts instead of real DOM/TLS signals. | Save **Offline Feature Snapshots (`C5`)** in an isolated VM/container, count unreachable URLs honestly (never silently drop them!), and evaluate offline via `phishcore.analyze(..., options={"offline": True})`. |
-| **Domain Leakage** | `evil.com/login1` is in the 70% dev set and `evil.com/login2` is in the 30% test set. Your detector "memorizes" `evil.com`. | Deduplicate URLs first, then **group by registered domain** before doing the **70% dev / 30% held-out test split**. Freeze the 30% test set and run it **ONCE** at the very end. |
-| **Homepage vs Deep-Link Bias** | Comparing `https://google.com` (legit homepage) vs `https://evil.com/auth/login.php?id=99` (phish deep URL) teaches the detector that "long URLs = phishing". | Include **real legitimate login pages and deep URLs** (bank/mail/university logins) in the legitimate class! |
-| **Allowlist Illusion** | Legitimate URLs come from Tranco Top 1M, and your popular-domain allowlist also uses Tranco → artificially gives **0% FPR**. | Always report evaluation metrics **both with Allowlist ON and Allowlist OFF**! |
+| **URL (8)** | Raw IP host (`+25`), Punycode/mixed-script (`+20`), Brand in subdomain/path (`+20`), `@` symbol (`+10`), `>3` subdomains (`+8`), Lure words (`+5`), Length `>75` (`+5`), Suspicious TLD (`+5`) | `5–25` |
+| **Transport (1)** | Unencrypted `http://` | `+10` |
+| **Domain (3)** | Age `<30d` (`+25`), Age `30–180d` (`+10`), WHOIS/RDAP unavailable/redacted (`+5` + `unknown`) | `5–25` |
+| **Cert (2)** | Missing/expired/self-signed/mismatch (`+15`), Issued `<14d` (`+5`) | `5–15` |
+| **Content (5)** | Password field (`+10`), 3rd-party form action (`+25`), Brand mismatch (`+25`), Hidden iframe (`+5`), `>50%` off-domain links (`+5`) | `5–25` |
 
-### 2.10 Reference: The 19 Starting Indicators & Frozen Contracts (I1–I6)
-
-#### All 19 Starting Indicators & Scoring Math (Refined Plan pp. 4–5)
-
-| Group | Indicator | Pts | Condition / Notes |
-| --- | --- | --- | --- |
-| **URL (8)** | IP address host | +25 | Host is IPv4 or IPv6 literal instead of domain |
-| | Punycode / mixed-script | +20 | `xn--` label or mixed Unicode scripts |
-| | Brand in subdomain/path | +20 | Known brand appears in subdomain/path, not registered domain |
-| | `@` symbol in URL | +10 | Userinfo `@` trap before path |
-| | `> 3` subdomain levels | +8 | Deep subdomain chain left of registered domain |
-| | Suspicious words | +5 | `login`, `verify`, `update`, etc. in host/path |
-| | URL length `> 75` chars | +5 | Weak signal alone |
-| | Suspicious TLD | +5 | TLD on maintained suspicious list |
-| **Transport (1)** | Uses `http://` | +10 | Unencrypted HTTP instead of HTTPS |
-| **Domain (3)** | Age `< 30` days | +25 | Very new domain via RDAP/WHOIS |
-| | Age `30–180` days | +10 | Relatively new domain |
-| | WHOIS/RDAP unavailable/redacted | +5 | Fail-honest weak uncertainty clue (+ added to `unknown`) |
-| **Cert (2)** | Missing/expired/self-signed/mismatch | +15 | TLS check failure on port 443 |
-| | Cert issued `< 14` days ago | +5 | Weak clue (auto-renewals happen often) |
-| **Content (5)** | Password field present | +10 | Weak alone (real logins have password fields!) |
-| | Form submits to 3rd-party domain | +25 | `form_action_domains` ≠ page registered domain |
-| | Text/title/logo brand mismatch | +25 | Page claims a brand while hosted elsewhere |
-| | Hidden iframe / page trick | +5 | `hidden_iframes > 0` |
-| | `> 50%` off-domain links | +5 | `offdomain_link_ratio > 0.50` |
-
-**Scoring Combination Rules:**
-1. **Sum** all triggered indicator weights from `weights.json`.
-2. **Combination Bonus (+15):** Add `+15` if `has_password_field` is true **AND** (`domain_age < 30 days` **OR** `brand_mismatch` is true).
-3. **Popular Allowlist Cap (`<= 10`):** If the page's registered domain is on `data/allowlist.txt` **AND** no form submits to a third-party domain, cap `score` at `10`.
-4. **Hard Cap (`100`):** `score = min(score, 100)`.
-5. **Risk Levels:** `0–29` → `"low"` | `30–59` → `"suspicious"` | `60–100` → `"likely_phishing"` *(agree exact string enum in I1, e.g. `"low"`, `"suspicious"`, `"high"` / `"likely_phishing"`, and keep it identical everywhere!)*.
-
-#### Frozen Contracts I1–I6 (Refined Plan p. 6)
-
-- **I1 — API Request & Response (`POST /api/v1/analyze`):**
-  ```json
-  // Request
-  {
-    "url": "https://example-login.test/verify",
-    "content": {
-      "has_password_field": true,
-      "form_action_domains": ["collector.test"],
-      "title": "Sign in to your account",
-      "brand_hits": ["examplebank"],
-      "hidden_iframes": 0,
-      "offdomain_link_ratio": 0.40
-    }
-  }
-
-  // Response (verbatim illustrative snippet from PDF p. 6; under the 0–29 / 30–59 / 60–100 thresholds, score 65 maps to "likely_phishing")
-  {
-    "score": 65,
-    "level": "suspicious",
-    "reasons": [
-      { "id": "form_third_party", "points": 25, "text": "Your data would be sent to another website." }
-    ],
-    "unknown": ["whois"],
-    "model_proba": null,
-    "took_ms": 840
-  }
-  ```
-- **I2 — Content Signals (`content.js` → `background.js`):** exact keys `{has_password_field, form_action_domains, title, brand_hits, hidden_iframes, offdomain_link_ratio}`.
-- **I3 — Indicator Catalogue & Weights:** `backend/phishcore/scoring/indicators.json` (stable IDs, groups, plain-English explanations — Student C) + `backend/phishcore/scoring/weights.json` (tunable point values — Student C).
-- **I4 — `phishcore` Python Entrypoint:** `analyze(url: str, signals: dict, options: dict | None = None) -> dict` supporting both `offline=False` (live RDAP/TLS) and `offline=True` (pre-saved snapshot facts).
-- **I5 — Dataset Record (`eval/datasets/*.jsonl`):** `{url, registered_domain, label, source, collected_at, split, unreachable, signals, domain_facts, tls_facts}`.
-- **I6 — Shared URL Test Vectors (`testvectors/url_features.json`):** `>= 40` URLs with expected feature booleans/counts tested by **both** `pytest` (Python) and `node --test` (JS).
+- **Combo Bonus:** `+15` if `has_password_field` AND (`domain_age < 30d` OR `brand_mismatch`).
+- **Allowlist Cap:** If `registered_domain` is in `data/allowlist.txt` AND `form_third_party` did **not** fire, cap `score <= 10`.
+- **Total Cap & Levels:** `min(score, 100)` → `0–29` `"low"` · `30–59` `"suspicious"` · `60–100` `"likely_phishing"`.
+- **Contracts (`docs/interfaces/`):** `I1` (`/api/v1/analyze` JSON — *note: PDF p.6 shows `score: 65, level: "suspicious"` strictly as an illustrative snippet; under finalized bands `65` maps to `"likely_phishing"`*), `I2` (6 DOM fields), `I3` (`scoring/indicators.json` + `scoring/weights.json`), `I4` (`phishcore.analyze(url, signals, options)`), `I5` (dataset JSONL schema), `I6` (`testvectors/url_features.json`).
 
 ---
 
-## 3. Best UI & Monitoring Strategy (Time-Boxed & Defense-Ready)
+## Section 2 — Step-by-Step Build Guide (`Phase 0` → `Phase 5`)
 
-### 3.1 Why a 2-Part UI Is the Fastest & Strongest Strategy
+### Phase 0 — Environment & Repo Setup `[Already Done]`
 
-Do **not** waste 3–5 days setting up React, Vite, TypeScript, Tailwind, or a separate frontend repo. You only need **two ultra-lean interfaces** using plain HTML/CSS/vanilla JS:
+- **`p0_1` `[Already Done]` Isolated `.git` + `.venv`:** `.venv` is installed and `.git` is isolated at `C:\Users\kito\Desktop\LinkShield`.
+- **`p0_2` `[Already Done]` Folder Skeleton & `requirements.txt`:** All 36 commented starter files are created.
+- **`p0_3` `[Already Done]` Initial GitHub Push:** `main` is pushed to `https://github.com/kito-sql/LinkShield.git`.
 
-```text
-+------------------------------------------+     +--------------------------------------------------+
-| Part (a): MV3 Extension Popup & Badge    |     | Part (b): Flask Live Console (GET /dashboard)    |
-| -> What the end user sees on every tab   |     | -> What YOU & the jury see during soutenance     |
-| -> Zero build step (vanilla HTML/CSS/JS) |     | -> Served directly by Flask (zero Vite/React!)   |
-+------------------------------------------+     +--------------------------------------------------+
-```
-
-### 3.2 Part (a): MV3 Extension Popup & Badge (`extension/popup/`)
-
-Every piece of the popup maps directly to **Tasks A2, A7, A9** and the *soutenance* evaluation criteria (*"ergonomie de l'alerte"*):
-
-1. **Toolbar Badge (Always Visible):**
-   - Color + short text/symbol so it never relies on color alone:
-     - `LOW` (green, e.g. `✓`)
-     - `SUSP` (amber, e.g. `!`)
-     - `HIGH` (red, e.g. `✕`)
-     - `UNK` (grey/amber, e.g. `?` when checking or when WHOIS/TLS failed heavily)
-     - `OFF` (slate, e.g. `⏻` when Flask backend is unreachable)
-2. **Popup Header (Above the Fold):**
-   - **Risk level in plain words** (`Low Risk`, `Suspicious — Proceed with Caution`, `Likely Phishing`) + **Symbol + Color banner**
-   - **Numeric Score:** e.g. `65 / 100`
-   - **Scanned Domain:** show the extracted `registered_domain` boldly so users immediately spot `paypal.evil.co.uk` vs `paypal.com`.
-3. **Top 3 Reasons First:**
-   - Sorted descending by `points` from Contract I1 `reasons[]`, written in plain human language (e.g., *"Your password form sends data to another website (collector.test)"* rather than `"form_third_party: +25"`).
-4. **"Details" Accordion (Collapsed by Default):**
-   - Remaining triggered indicators (`reasons[3:]`), `unknown` checks banner (e.g., *"⚠ Domain age (WHOIS/RDAP) could not be checked"*), `took_ms`, optional `model_proba`, and quick JS vs backend status.
-5. **Explicit Non-Safe Failure States (A2 / A7):**
-   - **API Offline State:** Distinct slate/orange banner *"Local analysis server is offline — page has NOT been verified"* + limited local URL warning if JS heuristics fired. **Never** show green!
-   - **Unknown State:** Clearly badges which external checks (`whois`, `tls`) timed out or were redacted.
-6. **Replay Demo Mode (A9 — Critical for Soutenance!):**
-   - A small **"Demo / Replay Mode"** toggle in the popup footer letting you pick from saved safe fixtures (`1. Trusted Site`, `2. Legit Login Page`, `3. Saved Phishing Replay`, `4. Unknown WHOIS`, `5. Backend Offline`).
-   - **Why:** During your live defense, you must **NEVER** visit a live malware URL on a projector, and school Wi-Fi can fail. Replay Mode guarantees a flawless, ethical 4-step demo in 60 seconds!
-
-### 3.3 Part (b): Flask-Served Live Monitoring & Telemetry Console (`GET /dashboard`)
-
-Since Flask is already running locally on `127.0.0.1:5000`, adding **one route (`GET /dashboard`)** serving a single `backend/templates/dashboard.html` gives you a "cybersecurity command center" for **~1.5 hours of work** — with **zero** frontend build pipeline!
-
-Include these 6 panels on `GET /dashboard`:
-
-1. **Live URL Scan Feed:** Rolling table of the last 50 `POST /api/v1/analyze` requests (timestamp, URL/domain, score, level badge, top reason, cache hit/miss).
-2. **Latency (`took_ms`) & Cache Hit-Rate Panel:** Live median `took_ms` (vs target budget), slow-request indicator, and 24h SQLite cache hit % (proves B5 & B8 directly!).
-3. **RDAP / TLS `unknown` Tracker:** Counter/percentage of scans where `whois` or `tls` returned `unknown` (proves fail-honest handling to the jury).
-4. **19-Indicator Breakdown Inspector:** Click any row in the scan feed to see every indicator that fired, its points, whether the `+15` combo bonus fired, whether the Allowlist `<= 10` cap fired, and `model_proba`.
-5. **Safe Manual Sandbox / Fixture Tester:** Paste any test URL or select a saved I2 JSON fixture to test `phishcore.analyze()` live without opening suspicious pages in the browser.
-6. **`eval/results/` Metrics & ROC Viewer:** Reads the latest saved evaluation summary JSON + ROC/confusion-matrix PNGs produced by `eval/run_eval.py` (showing TP, FN, FP, TN, Recall, FPR, Precision, F1, Allowlist ON vs OFF) right inside the browser.
-
-### 3.4 Optional Tier 3: Full-Page Warning Interstitial (`Drop-If-Rushed`)
-
-Only build a full-page blocking warning (`extension/warning.html` injected/redirected on `score >= 60` with a *"Back to safety"* / *"Proceed anyway"* button) **after** Phases 0–4 and the usability test are completely finished. A clean popup + `/dashboard` already fulfills 100% of the subject requirements.
-
----
-
-## 4. Compressed Fast-Track Step-by-Step Build Guide
-
-### 4.1 Scope Triage Table (What to Build First, What to Drop If Short on Time)
-
-| Priority | Feature / Component | Why |
-| --- | --- | --- |
-| **MUST-HAVE** | MV3 extension skeleton + badge + readable popup (`low`/`suspicious`/`likely_phishing`/`offline`/`unknown`) | Core user deliverable (`Sujet-1` + `A1, A2, A6, A7`) |
-| **MUST-HAVE** | Privacy-safe `content.js` (I2) + `backend/features/content.py` | Detects password + 3rd-party form + off-domain links + hidden iframes |
-| **MUST-HAVE** | Flask API (`GET /health`, `POST /api/v1/analyze`) + single shared `phishcore.analyze()` | Prevents live API & offline eval from diverging (`I1, I4`) |
-| **MUST-HAVE** | URL checks (`url.py` + `lib/urlFeatures.js`) verified by ≥40 `I6` test vectors | Catches IP hosts, `@`, Punycode, deep subdomains, suspicious words/TLDs |
-| **MUST-HAVE** | API hardening (HTTP/HTTPS only, SSRF private/loopback IP block, request limit, CORS) | Mandatory security boundary (`B7`) |
-| **MUST-HAVE** | Labelled dataset (PhishTank/OpenPhish + Tranco + legit logins), deduped, domain-grouped 70/30 split + `eval/run_eval.py` | Required for credible TP/FP metrics in report (`Sujet-1` + `C3, C4, C6`) |
-| **SHOULD-HAVE** | RDAP-first + WHOIS domain age + TLS port 443 check (parallel, 3s timeout, 24h SQLite cache, `unknown` handling) | Major accuracy boost + core cybersecurity concept (`B4, B5`) |
-| **SHOULD-HAVE** | Curated `data/brands.json` (20–30 brands) + `brand.py` + popular `data/allowlist.txt` | Enables brand mismatch (+25) & allowlist ON/OFF comparison (`C2`) |
-| **SHOULD-HAVE** | Offline feature snapshots (`C5`) + Popup Replay Mode (`A9`) + `GET /dashboard` monitor | Makes eval reproducible & soutenance demo 100% crash-proof |
-| **DROP-IF-RUSHED** | Optional `scikit-learn` ML model (`B9, C8`) | Only add *after* rule-based eval passes; never compromise held-out protocol for ML |
-| **DROP-IF-RUSHED** | Full-page warning interstitial (`warning.html`) | Popup + badge is sufficient for v1 |
-| **DROP-IF-RUSHED** | Firefox packaging / `web-ext` cross-browser tweaks | Build & demo on Edge MV3 first; port to Firefox only if ahead of schedule |
-
----
-
-### 4.2 Target Repository Structure (Refined Plan p. 23 + Dashboard)
-
-```text
-C:\Users\kito\Desktop\LinkShield\
-├── .gitignore
-├── README.md
-├── requirements.txt
-├── extension/
-│   ├── manifest.json
-│   ├── background.js
-│   ├── content.js
-│   ├── lib/urlFeatures.js
-│   ├── fixtures/demo_responses.json
-│   └── popup/
-│       ├── popup.html
-│       ├── popup.css
-│       └── popup.js
-├── backend/
-│   ├── app.py
-│   ├── templates/dashboard.html          # Part (b) Flask Monitoring Console
-│   └── phishcore/
-│       ├── __init__.py                   # Exports analyze(url, signals, options) (I4)
-│       ├── cache.py                      # 24h SQLite cache by registered domain
-│       ├── features/
-│       │   ├── __init__.py
-│       │   ├── url.py                    # Student B
-│       │   ├── content.py                # Student A
-│       │   ├── brand.py                  # Student C
-│       │   ├── whois_age.py              # Student B
-│       │   └── tls_check.py              # Student B
-│       └── scoring/                      # Student C: C2b (formerly B6)
-│           ├── __init__.py
-│           ├── rules.py
-│           ├── indicators.json           # Catalogue of 19 IDs + human text (I3)
-│           └── weights.json              # Tunable weights + thresholds (I3)
-├── data/
-│   ├── brands.json                       # 20–30 brands + official domains + keywords
-│   └── allowlist.txt                     # Top popular legitimate registered domains
-├── testvectors/
-│   └── url_features.json                 # >= 40 shared Python + JS URL test vectors (I6)
-├── tests/
-│   ├── test_url.py
-│   ├── test_content.py
-│   ├── test_whois_tls.py
-│   ├── test_scoring.py
-│   ├── test_api_security.py
-│   └── test_url_js.mjs                   # Node test runner loading testvectors/url_features.json
-├── eval/
-│   ├── collect.py
-│   ├── snapshot.py
-│   ├── run_eval.py
-│   ├── datasets/                         # dev.jsonl, heldout_test.jsonl (gitignored if huge)
-│   ├── snapshots/                        # offline signal snapshots
-│   └── results/                          # metrics.json, tuning_log.md, roc.png
-└── docs/
-    ├── WALKTHROUGH.md                    # This guide
-    ├── LinkShield_Walkthrough.html       # Interactive offline studio
-    ├── decisions.md                      # Interface change log
-    └── interfaces/                       # Frozen I1–I5 sample JSON files
-```
-
----
-
-### 4.3 Chronological Phases (Windows PowerShell Commands & Done Gates)
-
-#### Phase 0 — Environment & Repo Setup (Day 1, ~45 min)
-
-1. Handle the public-repo PDF decision (Section 1.1) and commit initial files.
-2. Create `requirements.txt` and spin up `.venv` with `uv`:
-
+**Quick Check (only if verifying a fresh shell):**
 ```powershell
 cd C:\Users\kito\Desktop\LinkShield
-
-# Create requirements.txt (add scikit-learn only later if doing optional ML)
-@"
-flask>=3.1.0
-flask-cors>=5.0.0
-requests>=2.32.0
-httpx>=0.28.0
-tldextract>=5.1.0
-python-whois>=0.9.4
-idna>=3.10
-jsonschema>=4.23.0
-beautifulsoup4>=4.12.0
-pandas>=2.2.0
-numpy>=2.0.0
-matplotlib>=3.9.0
-pytest>=8.3.0
-"@ | Out-File -Encoding utf8 requirements.txt
-
-uv venv .venv
 .\.venv\Scripts\Activate.ps1
-uv pip install -r requirements.txt
-```
-
-**Done Check (Phase 0):**
-```powershell
 python -c "import flask, flask_cors, tldextract, whois, idna, pytest; print('ENV OK')"
-git -C "C:\Users\kito\Desktop\LinkShield" status -sb
 ```
-Expected: `ENV OK` and clean `git status` after committing `.gitignore`, `requirements.txt`, `docs/`.
 
 ---
 
-#### Phase 1 — Frozen Contracts I1–I5 & Walking Vertical Slice (Days 1–3)
+### Phase 1 — Freeze Contracts & Walking Vertical Slice
 
-Goal: **Before writing clever heuristics**, freeze JSON shapes (`docs/interfaces/i1_request.json`, `i1_response.json`, `i2_content.json`, `i5_dataset.json`) and connect a working end-to-end skeleton.
-
-1. **Backend Skeleton (`backend/app.py`):**
-   - `GET /health` → `{"status": "ok"}`
-   - `POST /api/v1/analyze` → validates I1 request schema, temporarily returns hardcoded I1 sample JSON.
-   - `GET /dashboard` → serves `backend/templates/dashboard.html` shell.
-2. **Extension Skeleton (`extension/manifest.json` + `popup/` + `background.js`):**
-   - Minimal MV3 manifest (`permissions: ["tabs", "storage"]`, `host_permissions: ["http://127.0.0.1:5000/*"]`).
-   - Popup with **5 mock fixture buttons/modes** (`low`, `suspicious`, `high`, `unknown`, `offline`) so UI design works without waiting on the backend.
-3. **Load Extension in Microsoft Edge (Windows):**
-   - Open Edge → go to `edge://extensions`.
-   - Turn ON **Developer mode** (left sidebar).
-   - Click **Load unpacked** → select `C:\Users\kito\Desktop\LinkShield\extension`.
-
-**Done Check (Phase 1):**
-```powershell
-# Terminal 1: start Flask
-.\.venv\Scripts\Activate.ps1
-python backend/app.py
-
-# Terminal 2: test /health and dummy /api/v1/analyze
-Invoke-RestMethod http://127.0.0.1:5000/health
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:5000/api/v1/analyze -ContentType "application/json" -Body '{"url":"https://example.com","content":{"has_password_field":false,"form_action_domains":[],"title":"Example","brand_hits":[],"hidden_iframes":0,"offdomain_link_ratio":0.0}}'
-```
-Expected: Extension loads cleanly in `edge://extensions`, popup displays all 5 mock states, `/health` returns `ok`, and `POST /api/v1/analyze` returns valid I1 JSON.
+#### `p1_1` `[Already Done]` Freeze Contracts `I1–I5` in `docs/interfaces/`
+- **Owner & Priority:** `All` · `MUST-HAVE` · `0m (already done)`
+- **Files to Open:** `docs/interfaces/README.md`, `I1_analyze_api.json`, `I2_content_signals.json`, `I3_indicators_weights.md`, `I4_phishcore_api.md`, `I5_dataset_record.json`
+- **Done Gate:**
+  ```powershell
+  python -c "import json, glob; [json.load(open(f, encoding='utf-8')) for f in glob.glob('docs/interfaces/*.json')]; print('CONTRACTS OK')"
+  ```
 
 ---
 
-#### Phase 2 — Core Detection + Python/JS Parity (Days 4–8)
-
-Goal: Implement real URL + Content + Scoring logic with **one shared authority (`phishcore`)** and verified Python/JS parity.
-
-1. **Create `testvectors/url_features.json` (Contract I6, `>= 40` URLs):**
-   - Include: normal HTTPS URLs, multi-part TLDs (`login.barclays.co.uk`), raw IPv4 (`http://192.0.2.10/login`), IPv6 (`http://[2001:db8::1]/`), `@` userinfo (`https://paypal.com@evil.test/signin`), Punycode (`https://xn--pypal-4ve.com`), mixed-script, `> 3` subdomains, `> 75` chars, suspicious TLDs (`.tk`, `.xyz`, `.top`), HTTP vs HTTPS, port numbers (`:8443`).
-2. **Build `backend/phishcore/features/url.py` AND `extension/lib/urlFeatures.js`:**
-   - Both must pass **100%** of `testvectors/url_features.json`.
-   - Remember: `urlFeatures.js` is ONLY for instant local badge feedback while waiting on Flask — **never** compute a competing final score in JS!
-3. **Build `extension/content.js` & `backend/phishcore/features/content.py`:**
-   - Extract strictly I2 fields (zero `.value` reads!).
-   - Test `content.js` on >= 20 real normal websites (Wikipedia, GitHub, bank login pages, university portal) without console errors.
-4. **Build `scoring/indicators.json`, `scoring/weights.json`, `scoring/rules.py` (Student C: `C2b`), and `phishcore/__init__.py` (Student B):**
-   - Implement `analyze(url, signals, options)` combining URL + Content + Brand + Scoring rules, `+15` bonus, `0–100` cap, and ranked `reasons`.
-5. **Wire `extension/background.js` → `POST /api/v1/analyze`:**
-   - Show grey `?` checking state → `AbortController` 4-second timeout → per-tab cache → honest `OFF` state when Flask is stopped.
-
-**Done Check (Phase 2):**
-```powershell
-.\.venv\Scripts\Activate.ps1
-pytest tests/test_url.py tests/test_content.py tests/test_scoring.py -v
-node --test tests/test_url_js.mjs
-```
-Expected: All Python unit tests and all `>= 40` JS `I6` vector tests pass; stopping Flask causes the popup to show an explicit **Offline** warning (not green).
+#### `p1_2` Build Flask Skeleton: `GET /health` & Dummy `POST /api/v1/analyze` (`B1`) — **START HERE**
+- **Owner & Priority:** `Student B` · `MUST-HAVE` · `~45m`
+- **Files to Open:** `backend/app.py` *(read the top comment first!)*
+- **What to Do:**
+  1. Load Flask + `flask_cors` in `backend/app.py`.
+  2. Add `GET /health` returning `{"status": "ok"}`.
+  3. Add `POST /api/v1/analyze` validating `{url, content}` and returning a hardcoded Contract `I1` response (`score`, `level`, `reasons`, `unknown`, `model_proba`, `took_ms`).
+  4. Add `GET /dashboard` serving `backend/templates/dashboard.html`.
+- **Vibe-Code vs Verify:** `Safe to Vibe-Code` (verify JSON keys match `docs/interfaces/I1_analyze_api.json` verbatim).
+  > **Copy-Paste Prompt (`p1_2`):**
+  > "Implement `backend/app.py` following `docs/interfaces/I1_analyze_api.json`. Expose `GET /health` returning `{'status': 'ok'}`, `GET /dashboard` rendering `backend/templates/dashboard.html`, and `POST /api/v1/analyze` accepting `{url, content}` and temporarily returning a fixed valid Contract I1 JSON response (`score`, `level`, `reasons`, `unknown`, `model_proba`, `took_ms`). Enable `flask_cors` for extension testing and run on `127.0.0.1:5000`."
+- **Done Gate:**
+  ```powershell
+  # Terminal 1: python backend\app.py
+  # Terminal 2:
+  Invoke-RestMethod http://127.0.0.1:5000/health
+  Invoke-RestMethod -Method Post -Uri http://127.0.0.1:5000/api/v1/analyze -ContentType "application/json" -Body '{"url":"https://example.com","content":{"has_password_field":false,"form_action_domains":[],"title":"Example","brand_hits":[],"hidden_iframes":0,"offdomain_link_ratio":0.0}}'
+  ```
+  *Expected:* `status: ok` and valid `I1` JSON returned.
 
 ---
 
-#### Phase 3 — Brand/Allowlist, RDAP/TLS + Cache, and Offline Evaluation (Days 9–14)
-
-Goal: Add external checks safely, build the dataset properly, and measure real metrics.
-
-1. **Brand Matching (`data/brands.json` + `phishcore/features/brand.py`):**
-   - Curate 20–30 realistic brands (PayPal, Google, Microsoft, Orange, La Banque Postale, BNP, Crédit Agricole, Amazon, DHL, your university portal, etc.) with `official_domains` and `keywords`.
-   - Support exact match + simple typo/similarity check (`difflib` / Levenshtein) and unit-test official domain vs impostor domain.
-2. **RDAP/WHOIS + TLS + 24h SQLite Cache (`whois_age.py`, `tls_check.py`, `cache.py`):**
-   - Run RDAP-first (fallback WHOIS) and port-443 TLS check **in parallel** (`concurrent.futures.ThreadPoolExecutor`) with **3s timeout** each.
-   - Cache by `registered_domain` in SQLite for **24 hours**.
-   - **Mock all network calls in `pytest`** so tests run offline in < 1 second and verify timeout → `unknown`.
-3. **Dataset Collection, Dedupe & Domain-Grouped 70/30 Split (`eval/collect.py`):**
-   - Phishing URLs: public feeds (PhishTank / OpenPhish).
-   - Legitimate URLs: Tranco + **real login pages & deep URLs** (banks, webmail, university). Aim `>= 500` per class (report actual count honestly).
-   - Deduplicate normalized URLs → group by `registered_domain` (`sklearn.model_selection.GroupShuffleSplit` or deterministic hash grouping) → freeze `dev.jsonl` (70%) and `heldout_test.jsonl` (30%). **Do NOT touch `heldout_test.jsonl` yet!**
-4. **Offline Snapshots (`eval/snapshot.py`) & Evaluation (`eval/run_eval.py`):**
-   - In an isolated VM/container (short timeouts, no credentials), save `I5` feature snapshots; record unreachable URL count honestly.
-   - `eval/run_eval.py` imports `phishcore.analyze(..., options={"offline": True})` directly (no HTTP!).
-   - Output `eval/results/metrics.json` (Confusion Matrix, Recall, FPR, Precision, F1, AUC, median `took_ms`, Allowlist ON vs OFF) + ROC PNG plot.
-   - Tune `weights.json` **only on `dev.jsonl`**, logging every change and its delta in `eval/results/tuning_log.md`.
-
-**Done Check (Phase 3):**
-```powershell
-.\.venv\Scripts\Activate.ps1
-pytest -v
-python eval/run_eval.py --split dev --compare-allowlist
-```
-Expected: All unit tests (including mocked WHOIS/TLS timeouts & cache hits) pass; one command regenerates dev metrics + Allowlist ON/OFF comparison + ROC plot.
+#### `p1_3` Build Edge MV3 Extension Skeleton + 5-State Mock Popup (`A1`, `A2`)
+- **Owner & Priority:** `Student A` · `MUST-HAVE` · `~60m`
+- **Files to Open:** `extension/manifest.json`, `extension/background.js`, `extension/popup/popup.html`, `extension/popup/popup.css`, `extension/popup/popup.js` *(read top comments first!)*
+- **What to Do:**
+  1. Configure `manifest.json` (`manifest_version: 3`, minimal permissions `tabs`, `storage`, `host_permissions: ["http://127.0.0.1:5000/*"]`).
+  2. Add 5 saved mock responses (`low`, `suspicious`, `likely_phishing`, `unknown`, `offline`) inside `popup.js` / `background.js`.
+  3. Render risk level in words + symbol (`✓`, `!`, `✕`, `?`, `⏻`) + color + `score/100` + Top 3 reasons + Details accordion.
+  4. Load unpacked in Microsoft Edge (`edge://extensions` → Developer mode → Load unpacked → `extension/`).
+- **Vibe-Code vs Verify:** `Safe to Vibe-Code` (verify `unknown` and `offline` states NEVER look green/safe).
+  > **Copy-Paste Prompt (`p1_3`):**
+  > "Implement `extension/manifest.json` (MV3, minimal permissions `tabs`, `storage`, `host_permissions: ['http://127.0.0.1:5000/*']`) and `extension/popup/{popup.html,popup.css,popup.js}` plus `extension/background.js`. Consume Contract I1 (`docs/interfaces/I1_analyze_api.json`). Include a Mock/Fixture switcher with 5 saved states (`low`, `suspicious`, `likely_phishing`, `unknown`, `offline`). Display word level + symbol (`✓`, `!`, `✕`, `?`, `⏻`) + high-contrast color + `score/100` + Top 3 reasons + collapsed Details accordion. Zero external CDNs."
+- **Done Gate:**
+  ```powershell
+  start msedge "edge://extensions"
+  ```
+  *Expected:* Extension loads with 0 manifest errors; clicking toolbar icon switches all 5 mock states cleanly.
 
 ---
 
-#### Phase 4 — Hardening, Monitoring Dashboard & Replay Demo (Days 15–18)
+### Phase 2 — Core Detection & Python/JS Parity
 
-Goal: Lock down security boundaries, finish the 2-part UI, and make the demo unbreakable.
-
-1. **Harden `backend/app.py` (`B7`):**
-   - Reject non-`http`/`https` schemes (`400`).
-   - Reject loopback/private/link-local/reserved IPs & DNS-rebinding targets **before** RDAP/TLS calls (`400`).
-   - Limit request payload size (`MAX_CONTENT_LENGTH = 64 * 1024`).
-   - Configure strict extension CORS + basic rate limit if time allows.
-   - Add automated security tests (`tests/test_api_security.py`) proving `127.0.0.1`, `169.254.169.254`, `192.168.1.1`, `file://`, and oversized bodies fail *before* outbound sockets run.
-2. **Finish Popup UX (`A7`) & Replay Mode (`A9`):**
-   - Word level + score/100 + Top 3 reasons + Details accordion + symbol&color + `unknown`/offline banners + Replay selector using `extension/fixtures/demo_responses.json`.
-3. **Finish `GET /dashboard` Monitoring Console (`backend/templates/dashboard.html`):**
-   - Live scan feed, `took_ms` meter, cache hit rate, `unknown` tracker, 19-indicator breakdown, safe fixture sandbox, and `eval/results/metrics.json` viewer.
-4. **Fresh-Clone Install Verification (`B10` / `A9`):**
-   - Test `README.md` setup commands in a clean folder or on a teammate's PC.
-
-**Done Check (Phase 4):**
-```powershell
-.\.venv\Scripts\Activate.ps1
-pytest tests/test_api_security.py -v
-# Start Flask and open http://127.0.0.1:5000/dashboard in Edge
-python backend/app.py
-```
-Expected: SSRF & validation tests pass; `/dashboard` renders live scans and telemetry cleanly; Replay Mode works even if internet is unplugged.
+#### `p2_1` Write `>= 40` Shared URL Test Vectors (`B2` / `I6`)
+- **Owner & Priority:** `Student B` · `MUST-HAVE` · `~45m`
+- **Files to Open:** `testvectors/url_features.json`, `tests/test_url.py`, `docs/interfaces/I6_testvectors_spec.md`
+- **What to Do:**
+  1. Populate `testvectors/url_features.json` with `>= 40` diverse URLs: normal HTTPS, `.co.uk`/`.gouv.fr`, IPv4, IPv6 `[::1]`, `@` userinfo, `xn--` Punycode, mixed-script, `>3` subdomains, `>75` chars, lure words, suspicious TLDs, `http://`, and ports (`:8443`).
+  2. Write `tests/test_url.py` to load and validate every vector against `url.py`.
+- **Vibe-Code vs Verify:** `Write / Verify Manually` (double-check expected `registered_domain` on `.co.uk` and `@` cases by hand!).
+  > **Copy-Paste Prompt (`p2_1`):**
+  > "Populate `testvectors/url_features.json` following `docs/interfaces/I6_testvectors_spec.md` with 45 diverse test cases (normal HTTPS, `.co.uk`/`.gouv.fr` multi-part TLDs, IPv4, IPv6 `[::1]`, `@` userinfo, `xn--` Punycode, mixed-script homoglyphs, >3 subdomain levels, >75 chars, suspicious words, suspicious TLDs, HTTP vs HTTPS, ports). Write `tests/test_url.py` loading those vectors to test `backend/phishcore/features/url.py`."
+- **Done Gate:**
+  ```powershell
+  pytest tests\test_url.py -v
+  ```
+  *Expected:* Test suite loads `>= 40` vectors (ready for `p2_2` implementation).
 
 ---
 
-#### Phase 5 — Usability Test, Optional ML Gate, Final Held-Out Eval & Soutenance (Days 19–21+)
-
-1. **Usability Test (`A8`):** Ask 5 classmates to inspect 3 cases (normal, legitimate login, replayed phishing). Record what confused them in a before/after table and refine popup reason wording.
-2. **Optional ML Gate (`B9` / `C8` — ONLY if Phases 0–4 are green):**
-   - Train Logistic Regression / Random Forest using cross-validation on `dev.jsonl` only.
-   - Expose behind `ENABLE_ML=1` flag as `model_proba` without altering rule-based scores when off. If ML doesn't beat rules, report that honestly!
-3. **Final Held-Out Evaluation (`C9` — RUN ONCE):**
-   ```powershell
-   # Freeze weights.json and code first, then run ONCE:
-   python eval/run_eval.py --split heldout --compare-allowlist
-   ```
-4. **Rehearsed 4-Step Soutenance Demo Script (Safe & Offline-Proof):**
-   - **Step 1:** Visit a normal trusted site → green `LOW` score.
-   - **Step 2:** Visit a real legitimate login page (e.g., university or GitHub login) → shows password field (+10) alone does **NOT** trigger phishing (`LOW` / allowlist cap `<= 10`).
-   - **Step 3:** Switch extension to **Replay Mode** → load saved phishing snapshot → red `HIGH` (`>= 60`), Top 3 plain-English reasons, open `GET /dashboard` to show telemetry + eval confusion matrix/ROC.
-   - **Step 4:** Stop Flask (`Ctrl+C`) → reload/click popup → honest **API Offline** warning (never green!).
+#### `p2_2` Implement URL Feature Checks in Python & JS (`B3`, `A5`)
+- **Owner & Priority:** `Student B` (`url.py`) & `Student A` (`lib/urlFeatures.js`) · `MUST-HAVE` · `~75m`
+- **Files to Open:** `backend/phishcore/features/url.py`, `extension/lib/urlFeatures.js`, `tests/test_url.py`, `tests/test_url_js.mjs`
+- **What to Do:**
+  1. In `url.py`, parse URLs with `urllib.parse`, `tldextract`, `ipaddress`, and `idna`—never naive `.split('.')[-2:]`.
+  2. Implement all 8 URL checks + `http://` transport flag.
+  3. Mirror those exact feature checks in `extension/lib/urlFeatures.js` (vanilla JS, zero npm deps).
+  4. Write `tests/test_url_js.mjs` so Node tests the exact same `testvectors/url_features.json`.
+- **Vibe-Code vs Verify:** `Write / Verify Manually` — **never** compute a competing risk score inside `urlFeatures.js`; verify 100% parity on all `I6` vectors.
+  > **Copy-Paste Prompt (`p2_2`):**
+  > "Implement `backend/phishcore/features/url.py` (using `urllib.parse`, `tldextract`, `ipaddress`, `idna`) and `extension/lib/urlFeatures.js` (vanilla JS, zero npm deps) plus `tests/test_url_js.mjs` so both languages produce identical feature outputs on every vector in `testvectors/url_features.json`. Do NOT implement risk scoring in JavaScript."
+- **Done Gate:**
+  ```powershell
+  pytest tests\test_url.py -v; node --test tests\test_url_js.mjs
+  ```
+  *Expected:* 100% of `I6` vectors pass in **both** `pytest` and `node --test`.
 
 ---
 
-### 4.4 Solo Fast-Track vs 3-Person Split
+#### `p2_3` Implement Privacy-Safe DOM Collector & Python Content Rules (`A3`, `A4`)
+- **Owner & Priority:** `Student A` · `MUST-HAVE` · `~60m`
+- **Files to Open:** `extension/content.js`, `backend/phishcore/features/content.py`, `tests/test_content.py`, `docs/interfaces/I2_content_signals.json`
+- **What to Do:**
+  1. In `content.js`, extract strictly the 6 `I2` fields (`has_password_field`, `form_action_domains`, `title`, `brand_hits`, `hidden_iframes`, `offdomain_link_ratio`).
+  2. Never access `.value` on any `<input>`/`<textarea>`, cookies, or `localStorage`.
+  3. In `content.py`, convert `I2` signals into the frozen Contract `I3` indicator IDs (`has_password_field`, `form_third_party`, `brand_mismatch_content`, `hidden_iframe_or_trick`, `offdomain_links_gt_50pct`).
+  4. Write positive, negative, and missing-field unit tests in `tests/test_content.py`.
+- **Vibe-Code vs Verify:** `Vibe-Code + Strict Audit` — grep `content.js` for `.value` (must be `0` hits!) and test on 20 normal sites.
+  > **Copy-Paste Prompt (`p2_3`):**
+  > "Implement `extension/content.js` and `backend/phishcore/features/content.py` strictly matching `docs/interfaces/I2_content_signals.json`. NEVER access `.value` on any `<input>`, `<textarea>`, or form element, and NEVER read cookies or `localStorage`. Safely handle empty/relative `form.action`, `javascript:` links, and pages with 0 links (`ratio: 0.0`). Include `tests/test_content.py` with positive, negative, and malformed-input tests returning stable indicator IDs."
+- **Done Gate:**
+  ```powershell
+  Select-String -Path extension\content.js -Pattern "\.value"
+  pytest tests\test_content.py -v
+  ```
+  *Expected:* Zero `.value` matches in `content.js`; all `test_content.py` tests pass.
 
-| Role / Track | Owns These Files | Daily Sync / Branch Rule |
+---
+
+#### `p2_4` Build Scoring Engine (`C2b`, formerly `B6`)
+- **Owner & Priority:** `Student C` · `MUST-HAVE` · `~60m`
+- **Files to Open:** `backend/phishcore/scoring/__init__.py`, `backend/phishcore/scoring/rules.py`, `backend/phishcore/scoring/indicators.json`, `backend/phishcore/scoring/weights.json`, `tests/test_scoring.py`, `docs/interfaces/I3_indicators_weights.md`
+- **What to Do:**
+  1. Populate `indicators.json` (19 IDs + plain-English sentences) and `weights.json` (starting points from Section 1.10).
+  2. Implement `rules.py` to sum fired weights, apply the `+15` combo bonus, apply `data/allowlist.txt` cap (`<= 10` ONLY if `form_third_party` did not fire), cap at `100`, assign `low`/`suspicious`/`likely_phishing`, and sort `reasons` descending by `points`.
+  3. Write deterministic unit tests in `tests/test_scoring.py`.
+- **Vibe-Code vs Verify:** `Vibe-Code + Strict Audit` — verify weights are never hardcoded in `rules.py` and the allowlist cap is bypassed when `form_third_party` fires!
+  > **Copy-Paste Prompt (`p2_4`):**
+  > "Implement `backend/phishcore/scoring/indicators.json`, `weights.json`, `rules.py`, and `tests/test_scoring.py` following `docs/interfaces/I3_indicators_weights.md`. Load weights from `weights.json` and text from `indicators.json` (zero hardcoded weights). Apply `+15` combo bonus (`has_password_field` AND (`domain_age_lt_30d` OR `brand_mismatch_content`)), cap at `10` if `registered_domain` is in `data/allowlist.txt` AND `form_third_party` did not fire (respecting `use_allowlist` flag), cap total at `100`, map `0-29` `low` / `30-59` `suspicious` / `60-100` `likely_phishing`, and sort `reasons` descending by `points`."
+- **Done Gate:**
+  ```powershell
+  pytest tests\test_scoring.py -v
+  ```
+  *Expected:* All combo bonus, allowlist cap + 3rd-party bypass, `100` cap, and reason-ordering tests pass.
+
+---
+
+#### `p2_5` Parallel RDAP/WHOIS Age + TLS Cert Check + 24h SQLite Cache (`B4`, `B5`)
+- **Owner & Priority:** `Student B` · `SHOULD-HAVE` · `~75m`
+- **Files to Open:** `backend/phishcore/features/whois_age.py`, `backend/phishcore/features/tls_check.py`, `backend/phishcore/cache.py`, `tests/test_whois_tls.py`
+- **What to Do:**
+  1. Implement `cache.py` (SQLite 24h TTL keyed by `registered_domain`).
+  2. Implement `whois_age.py` (RDAP `https://rdap.org/domain/{domain}` first, `python-whois` fallback, 3s timeout; `<30d`, `30–180d`, `>180d`, or `"unknown"` on any failure/redaction).
+  3. Implement `tls_check.py` (port 443 `ssl` + `socket`, 3s timeout; invalid/expired/mismatched or `<14d`, or `"unknown"` on transient timeout).
+  4. Run RDAP and TLS in parallel (`ThreadPoolExecutor`) inside `phishcore/__init__.py` (`I4`) and test offline with mocks in `tests/test_whois_tls.py`.
+- **Vibe-Code vs Verify:** `Vibe-Code + Strict Audit` — confirm timeouts return `"unknown"` (never "safe") and mocks run in `< 1s` offline.
+  > **Copy-Paste Prompt (`p2_5`):**
+  > "Implement `backend/phishcore/cache.py` (SQLite 24h TTL keyed by `registered_domain`), `features/whois_age.py` (RDAP first, `python-whois` fallback, 3s timeout), and `features/tls_check.py` (port 443 `ssl`+`socket`, 3s timeout, checking expired/self-signed/hostname mismatch and age `< 14` days). CRITICAL: any timeout, error, or redacted creation date MUST return status `'unknown'` (never coerce to safe/old). Include `tests/test_whois_tls.py` mocking all network calls for `<30d`, `30-180d`, `>180d`, timeout->unknown, cert-expired, and cache-hit."
+- **Done Gate:**
+  ```powershell
+  pytest tests\test_whois_tls.py -v
+  ```
+  *Expected:* Offline mocked tests pass in `< 2s`, verifying `unknown` on timeouts and cache hits.
+
+---
+
+### Phase 3 — Brand Data, Allowlist, Snapshots & Offline Eval
+
+#### `p3_1` Brand Reference List (`brands.json`), Allowlist & Matcher (`C2`)
+- **Owner & Priority:** `Student C` · `SHOULD-HAVE` · `~60m`
+- **Files to Open:** `data/brands.json`, `data/allowlist.txt`, `backend/phishcore/features/brand.py`
+- **What to Do:**
+  1. Curate 20–30 target brands in `data/brands.json` (banks, mail, payment providers, university portal) with `official_domains` and `keywords`.
+  2. Populate `data/allowlist.txt` with popular legitimate registered domains (1 domain per line).
+  3. Implement `brand.py` (exact + typo/similarity check against `official_domains`) and add unit tests (`tests/test_brand.py`) for official domains, unrelated names, and misspellings.
+- **Vibe-Code vs Verify:** `Vibe-Code + Strict Audit` — ensure `paypal.com` does NOT trigger `brand_mismatch`, while `paypal-secure.evil.example` does.
+  > **Copy-Paste Prompt (`p3_1`):**
+  > "Populate `data/brands.json` with 25 realistic brands (banks, email, payment, cloud, university) having `official_domains` and `keywords`, and `data/allowlist.txt` with popular trusted domains. Implement `backend/phishcore/features/brand.py` checking URL subdomains/paths and page titles/brand_hits against `brands.json` using exact and `difflib` similarity matching (only flagging when `registered_domain` is NOT an official domain). Add `tests/test_brand.py`."
+- **Done Gate:**
+  ```powershell
+  pytest tests\test_brand.py -v
+  ```
+  *Expected:* Official domain tests pass negative; look-alike subdomains and titles trigger brand mismatch.
+
+---
+
+#### `p3_2` Collect Labelled Dataset & Freeze 70/30 Domain-Grouped Split (`C3`, `C4`)
+- **Owner & Priority:** `Student C` · `MUST-HAVE` · `~90m`
+- **Files to Open:** `eval/collect.py`, `docs/interfaces/I5_dataset_record.json`
+- **What to Do:**
+  1. Download public phishing URLs (PhishTank / OpenPhish) and legitimate URLs (Tranco + **real login pages & deep URLs** of banks/mail/universities). Aim `>= 500`/class.
+  2. Normalize and deduplicate URLs.
+  3. Group by `registered_domain` (`tldextract`) BEFORE splitting **70% `eval/datasets/dev.jsonl`** and **30% `eval/datasets/heldout_test.jsonl`**.
+  4. Verify zero domain overlap and lock `heldout_test.jsonl` untouched until `p5_2`.
+- **Vibe-Code vs Verify:** `Write / Verify Manually` — never use random `train_test_split` without domain grouping!
+  > **Copy-Paste Prompt (`p3_2`):**
+  > "Implement `eval/collect.py` matching `docs/interfaces/I5_dataset_record.json`. Support ingesting public phishing URLs (PhishTank/OpenPhish CSV/JSON) and legitimate URLs (Tranco + curated real login/deep URLs). Normalize and deduplicate URLs, extract `registered_domain` via `tldextract`, and perform a deterministic 70/30 group split by `registered_domain` into `eval/datasets/dev.jsonl` and `eval/datasets/heldout_test.jsonl`. Add `--verify-no-leakage` asserting zero domain overlap and printing class counts."
+- **Done Gate:**
+  ```powershell
+  python eval\collect.py --verify-no-leakage
+  ```
+  *Expected:* Prints class counts and `0` shared `registered_domain` values between `dev.jsonl` and `heldout_test.jsonl`.
+
+---
+
+#### `p3_3` Collect Safe Snapshots & Run Offline Eval + Dev Tuning (`B8`, `C5`, `C6`, `C7`)
+- **Owner & Priority:** `Student C` & `Student B` · `MUST-HAVE` · `~90m`
+- **Files to Open:** `eval/snapshot.py`, `eval/run_eval.py`, `backend/phishcore/__init__.py`
+- **What to Do:**
+  1. In an isolated VM/container (short timeouts, no credentials, no downloads), run `eval/snapshot.py` to save `I5` DOM/domain/TLS facts and count unreachable URLs honestly.
+  2. Wire `phishcore.analyze(url, signals, options)` (`I4`) in `backend/phishcore/__init__.py` supporting `options={"offline": True, "use_allowlist": ...}`.
+  3. Implement `eval/run_eval.py` calling `phishcore.analyze()` directly (no HTTP!) to output Confusion Matrix, Recall, FPR, Precision, F1, ROC/AUC, median `took_ms`, and **Allowlist ON vs OFF** into `eval/results/`.
+  4. Inspect dev FP/FN mistakes and tune `weights.json` on `dev.jsonl` only, logging every change in `eval/results/tuning_log.md`.
+- **Vibe-Code vs Verify:** `Vibe-Code + Strict Audit` — verify `run_eval.py` imports `phishcore` directly and never reads `heldout_test.jsonl` during tuning.
+  > **Copy-Paste Prompt (`p3_3`):**
+  > "Finish `backend/phishcore/__init__.py` (`analyze(url, signals, options)` supporting `offline=True` and `use_allowlist`) and implement `eval/snapshot.py` + `eval/run_eval.py`. `snapshot.py` saves `I5` snapshots with short timeouts and logs unreachable URL counts without dropping them. `run_eval.py` calls `phishcore.analyze()` directly (no HTTP), computes Confusion Matrix, Recall, FPR, Precision, F1, ROC/AUC, and median `took_ms` for BOTH Allowlist ON and OFF, and saves `eval/results/metrics_{split}.json` plus `eval/results/roc_{split}.png`."
+- **Done Gate:**
+  ```powershell
+  python eval\run_eval.py --split dev --compare-allowlist
+  ```
+  *Expected:* One command deterministically outputs `eval/results/metrics_dev.json` and `roc_dev.png` with Allowlist ON vs OFF metrics.
+
+---
+
+#### `p3_4` Optional ML Comparison (`C8`, `B9`) — *Skip If Short on Time!*
+- **Owner & Priority:** `Student C` & `Student B` · `OPTIONAL` · `~60m`
+- **Files to Open:** `eval/ml.py`, `backend/phishcore/__init__.py`
+- **What to Do:**
+  1. Only start after `p3_3` passes cleanly.
+  2. Train `LogisticRegression` / `RandomForest` with 5-fold cross-validation on `dev.jsonl` only.
+  3. Expose behind `ENABLE_ML=1` (`use_ml` option) returning `model_proba` separately without changing rule scores when off.
+- **Vibe-Code vs Verify:** `Vibe-Code + Strict Audit` — never let ML silently overwrite rule scores or touch `heldout_test.jsonl`.
+- **Done Gate:**
+  ```powershell
+  python eval\ml.py --cv 5 --compare-rules
+  ```
+  *Expected:* Side-by-side comparison table printed; `use_ml=False` leaves rule scores 100% unchanged.
+
+---
+
+### Phase 4 — Hardening, Live Monitor & Replay Demo
+
+#### `p4_1` Harden Flask API: SSRF Guard, Scheme Check, Size Limit & CORS (`B7`)
+- **Owner & Priority:** `Student B` · `MUST-HAVE` · `~45m`
+- **Files to Open:** `backend/app.py`, `tests/test_api_security.py`
+- **What to Do:**
+  1. Reject non-`http`/`https` schemes and payloads `> 64 KB`.
+  2. Resolve hostname via `socket.getaddrinfo` and reject any loopback, private, link-local, multicast, or reserved IP (`ipaddress.is_global == False`) **before** any outbound TLS/RDAP lookup.
+  3. Restrict CORS to configured extension origin(s) and `/dashboard`.
+  4. Wire `POST /api/v1/analyze` to real `phishcore.analyze()` and write `tests/test_api_security.py`.
+- **Vibe-Code vs Verify:** `Write / Verify Manually` — test DNS rebinding / loopback / cloud metadata (`169.254.169.254`) explicitly!
+  > **Copy-Paste Prompt (`p4_1`):**
+  > "Harden `backend/app.py` before calling `phishcore.analyze()`: (1) enforce `MAX_CONTENT_LENGTH = 64 * 1024`, (2) validate Contract I1 JSON, (3) allow ONLY `http` and `https` schemes, (4) resolve host via `socket.getaddrinfo` and reject any non-global IP (`127.0.0.1`, `10.x`, `172.16-31.x`, `192.168.x`, `169.254.169.254`, `::1`) with HTTP 400 BEFORE any outbound socket/RDAP call, and (5) restrict CORS to extension origins. Write `tests/test_api_security.py` verifying rejection occurs before outbound calls."
+- **Done Gate:**
+  ```powershell
+  pytest tests\test_api_security.py -v
+  ```
+  *Expected:* `http://127.0.0.1`, `http://169.254.169.254`, `http://10.0.0.1`, and `file:///etc/passwd` all return HTTP `400`.
+
+---
+
+#### `p4_2` Connect Edge Extension to Live Flask API (`A6`, `A7`)
+- **Owner & Priority:** `Student A` · `MUST-HAVE` · `~60m`
+- **Files to Open:** `extension/background.js`, `extension/popup/popup.js`, `extension/content.js`
+- **What to Do:**
+  1. Listen for page navigation in `background.js`, show grey `?` checking badge, request `I2` signals from `content.js`.
+  2. Call `POST http://127.0.0.1:5000/api/v1/analyze` with `AbortController` **4000 ms** timeout and cache result per tab.
+  3. Display live score/level/Top-3 reasons in `popup.js`, and show an explicit **Backend Offline** (`⏻`) state when Flask is stopped.
+- **Vibe-Code vs Verify:** `Vibe-Code + Strict Audit` — stop Flask and confirm the extension never stays stuck on checking or shows green!
+  > **Copy-Paste Prompt (`p4_2`):**
+  > "Update `extension/background.js` and `extension/popup/popup.js` so tab navigation collects `I2` signals from `content.js`, shows a grey `?` badge, calls `POST http://127.0.0.1:5000/api/v1/analyze` with a 4000ms `AbortController` timeout, caches results per tab, and updates the badge (`✓`, `!`, `✕`, `?`, `⏻`). If the fetch times out or fails, immediately store and display an explicit Offline state (never green/safe)."
+- **Done Gate:**
+  *Browse 3 safe sites in Edge with Flask running, then press `Ctrl+C` on Flask and reload a tab.*
+  *Expected:* Live sites display scores; stopped Flask shows visible `Offline` UI within `<= 4.2s`.
+
+---
+
+#### `p4_3` Build `GET /dashboard` Monitor & Popup Replay Demo Mode (`A9`)
+- **Owner & Priority:** `Student B` (`/dashboard`) & `Student A` (`Replay Mode`) · `SHOULD-HAVE` · `~75m`
+- **Files to Open:** `backend/app.py`, `backend/templates/dashboard.html`, `extension/popup/popup.js`
+- **What to Do:**
+  1. Add an in-memory rolling log of the last 50 scans + `GET /api/v1/telemetry` in `backend/app.py`.
+  2. Build `backend/templates/dashboard.html` (vanilla HTML/CSS/JS, zero external CDNs) displaying live scans, median `took_ms`, cache hit %, `unknown` rate, 19-indicator breakdown, safe fixture tester, and `eval/results/metrics_*.json` viewer.
+  3. Add a **Replay Demo Mode** toggle in `popup.html`/`popup.js` loading saved safe/phishing fixtures for the live *soutenance* without visiting live malware.
+- **Vibe-Code vs Verify:** `Safe to Vibe-Code` (verify `/dashboard` works with internet off).
+  > **Copy-Paste Prompt (`p4_3`):**
+  > "Add an in-memory rolling buffer (last 50 scans) and `GET /api/v1/telemetry` + `GET /api/v1/eval-summary` in `backend/app.py`, and build `backend/templates/dashboard.html` (single-file vanilla HTML/CSS/JS, zero external CDNs). Display live scan feed, median `took_ms`, SQLite cache hit rate, `unknown` rate, clickable 19-indicator breakdown, safe manual sandbox tester, and latest `eval/results/metrics_*.json` viewer."
+- **Done Gate:**
+  ```powershell
+  start msedge "http://127.0.0.1:5000/dashboard"
+  ```
+  *Expected:* `/dashboard` updates live after extension scans and displays eval metrics cleanly; Popup Replay Mode demonstrates a phishing alert completely offline.
+
+---
+
+### Phase 5 — Usability Test, Final Held-Out Eval & Soutenance
+
+#### `p5_1` Run 5-Classmate Usability Test & Refine Alert Wording (`A8`)
+- **Owner & Priority:** `Student A` · `MUST-HAVE` · `~45m`
+- **Files to Open:** `extension/popup/popup.html`, `backend/phishcore/scoring/indicators.json`
+- **What to Do:**
+  1. Ask 5 classmates to inspect 3 safe or replayed pages each (normal site, legitimate login, replayed phishing).
+  2. Ask what each warning means and which clue triggered it; note confusing words.
+  3. Improve plain-English sentences in `indicators.json` / `popup.html` and save a short before/after table for the report.
+- **Vibe-Code vs Verify:** `Manual` (real human feedback!).
+- **Done Gate:**
+  *Expected:* 5 × 3 usability table recorded with concrete wording improvements applied.
+
+---
+
+#### `p5_2` Freeze `weights.json` & Run Held-Out 30% Test Set ONCE (`C9`)
+- **Owner & Priority:** `Student C` · `MUST-HAVE` · `~45m`
+- **Files to Open:** `backend/phishcore/scoring/weights.json`, `eval/run_eval.py`, `eval/results/`
+- **What to Do:**
+  1. Confirm all code, indicators, and `weights.json` are frozen—make zero further edits afterward.
+  2. Run `eval/run_eval.py` on `heldout` **once** with `--compare-allowlist`.
+  3. Assemble report sections (`A`, `B`, `C`) with TP/FN/FP/TN, Recall, FPR, Precision, F1, AUC, unreachable URL count, and Allowlist ON vs OFF.
+- **Vibe-Code vs Verify:** `Write / Verify Manually` (integrity rule: run held-out only ONCE!).
+- **Done Gate:**
+  ```powershell
+  python eval\run_eval.py --split heldout --compare-allowlist
+  ```
+  *Expected:* `eval/results/metrics_heldout.json` and `roc_heldout.png` generated cleanly.
+
+---
+
+#### `p5_3` Fresh-Clone Check & Rehearse 4-Step Soutenance Script (`A9`, `B10`)
+- **Owner & Priority:** `All` · `MUST-HAVE` · `~60m`
+- **Files to Open:** `README.md`, `docs/DELIVERABLES.md`
+- **What to Do:**
+  1. Have a teammate clone into a clean folder and follow `README.md` (`uv venv`, `uv pip install -r requirements.txt`, `pytest`, `node --test`, Edge load unpacked).
+  2. Rehearse the 4-step live demo (see Section 4).
+- **Done Gate:**
+  ```powershell
+  pytest -v; node --test tests\test_url_js.mjs
+  ```
+  *Expected:* Full Python + JS test suite green on a fresh setup; 4-step demo runs smoothly in under 3 minutes.
+
+---
+
+## Section 3 — 2-Tier UI & Monitoring Blueprint
+
+Building React/Vite would waste days. Two plain HTML/CSS/vanilla-JS interfaces cover **100%** of user and jury needs:
+
+1. **Tier 1 — MV3 Extension Popup & Badge (`extension/popup/`):**
+   - **Toolbar Badge:** Symbol + color (`✓` low, `!` suspicious, `✕` likely phishing, `?` checking/unknown, `⏻` offline).
+   - **Popup Layout:** Plain-word risk level + numeric `score/100` + `registered_domain` + **Top 3 reasons** sorted by points + collapsed **Details** accordion (`reasons[3:]`, `unknown` warnings, `took_ms`, `model_proba`) + explicit **Offline** banner + **Replay Demo Mode** selector.
+2. **Tier 2 — Flask Live Monitor (`GET /dashboard` in `backend/templates/dashboard.html`):**
+   - Served directly by `backend/app.py` (zero build tools): live URL scan feed, median `took_ms`, 24h SQLite cache hit rate, RDAP/TLS `unknown` tracker, clickable 19-indicator breakdown, safe manual sandbox tester, and `eval/results/` metrics + ROC viewer.
+3. **Optional Tier 3 (`Drop-If-Rushed`):** Full-page blocking warning (`score >= 60`) only if Phases 0–5 finish early.
+
+---
+
+## Section 4 — Team Sync (Balanced A/B/C) & Soutenance Checklist
+
+### Balanced 3-Person Ownership (`B6` Reassigned → `C2b`)
+
+| Student | Owned Files & Tasks | Branch & Review Rule |
 | --- | --- | --- |
-| **Solo Fast-Track** | Follow Phases 0 → 5 strictly in order; skip Optional ML & Tier-3 interstitial unless ahead. | Work on feature branches or `main` cleanly; commit after each Done Gate. |
-| **Student A (Browser & Content)** | `extension/*`, `backend/phishcore/features/content.py`, `tests/test_content.py`, `tests/test_url_js.mjs`, `I2`, usability test (`A8`), packaging (`A9`) | Branch `feat/student-a-A3-content-signals` → PR reviewed & run by **B**. |
-| **Student B (Backend, Lookups & Monitor)** | `requirements.txt`, `backend/__init__.py`, `backend/app.py`, `backend/templates/dashboard.html`, `phishcore/{__init__.py,cache.py}`, `features/{__init__.py,url.py,whois_age.py,tls_check.py}`, `testvectors/url_features.json`, `tests/{test_url.py,test_whois_tls.py,test_api_security.py}`, `I1, I4, I6` (`B1–B5, B7–B10`) | Branch `feat/student-b-B7-api-core` → PR reviewed & run by **C**. |
-| **Student C (Scoring, Data & Eval)** | `data/{brands.json,allowlist.txt}`, `phishcore/features/brand.py`, `phishcore/scoring/{__init__.py,rules.py,indicators.json,weights.json}`, `tests/test_scoring.py`, `eval/*`, `I3, I5`, optional `ml.py`, report assembly (`C1, C2, C2b [formerly B6], C3–C9`) | Branch `feat/student-c-C2b-scoring` → PR reviewed & run by **A**. |
+| **Student A** *(Browser & Content)* | `extension/*`, `backend/phishcore/features/content.py`, `tests/test_content.py`, `tests/test_url_js.mjs` (`A1–A9`) | `feat/student-a-...` → reviewed & run by **B** |
+| **Student B** *(Server, Security & Lookups)* | `requirements.txt`, `backend/__init__.py`, `backend/app.py`, `backend/templates/dashboard.html`, `phishcore/{__init__.py,cache.py}`, `features/{__init__.py,url.py,whois_age.py,tls_check.py}`, `testvectors/url_features.json`, `tests/{test_url.py,test_whois_tls.py,test_api_security.py}` (`B1–B5, B7–B10`) | `feat/student-b-...` → reviewed & run by **C** |
+| **Student C** *(Scoring, Data & Eval)* | `data/{brands.json,allowlist.txt}`, `features/brand.py`, **`scoring/{__init__.py,rules.py,indicators.json,weights.json}`**, **`tests/test_scoring.py`**, `eval/{collect.py,snapshot.py,run_eval.py,ml.py}` (`C1, C2, C2b [formerly B6], C3–C9`) | `feat/student-c-...` → reviewed & run by **A** |
 
-> **Ownership Boundary Reminder:** Student A owns *both* `content.js` and `backend/phishcore/features/content.py` so there is never a mismatch between extracted signals and Python rules. Student C owns `data/` (`brands.json`, `allowlist.txt`), `brand.py`, `scoring/` (`rules.py`, `indicators.json`, `weights.json`, `test_scoring.py` — `C2b`), and `eval/`. Student B integrates A's `content.py`, C's `brand.py`, and C's `scoring/rules.py` inside `phishcore.analyze()` without duplicating them.
+> **Remember:** Student B's `phishcore.analyze()` integrates Student A's `content.py`, Student C's `brand.py`, and Student C's `scoring/rules.py` without duplicating rules. Always run `git` inside `C:\Users\kito\Desktop\LinkShield` (never `C:\Users\kito`).
 
----
+### Rehearsed 4-Step Soutenance Demo (Safe & Crash-Proof)
 
-## 5. Vibe-Coding Guardrails & Prompt Pack
-
-AI coding assistants make you 5× faster on boilerplate — and 10× faster at creating silent security/evaluation bugs if you prompt blindly. Use this classification table for every file in LinkShield:
-
-### 5.1 Module-by-Module Vibe-Coding Matrix
-
-| Module / File | Safety Tier | Why (The Trap If Blindly Vibe-Coded) |
-| --- | --- | --- |
-| `extension/manifest.json`, `popup.html`, `popup.css`, `fixtures/demo_responses.json` | **Safe to Vibe-Code** | Standard MV3 boilerplate & CSS; just check minimal permissions and symbol+color accessibility. |
-| `backend/templates/dashboard.html` | **Safe to Vibe-Code** | Self-contained HTML/CSS/vanilla JS UI consuming `GET /api/v1/telemetry` & `eval/results/metrics.json`. Verify zero external CDN dependencies if offline demo is needed. |
-| `backend/phishcore/cache.py`, `README.md`, `eval/run_eval.py` plotting | **Safe to Vibe-Code** | Standard SQLite TTL CRUD and matplotlib charts; verify `registered_domain` key and 24h expiry test. |
-| `extension/content.js` & `background.js` | **Vibe-Code + Strict Audit** | LLMs often accidentally add `input.value` checks, `*://*/*` overly broad data exfiltration, or forget the 4s timeout / offline state (making offline look green!). |
-| `backend/phishcore/features/whois_age.py` & `tls_check.py` | **Vibe-Code + Strict Audit** | LLMs love returning `0` or `None` coerced to "safe" on timeout instead of `unknown`, or calling RDAP + TLS sequentially (6s+) instead of in parallel (`ThreadPoolExecutor`). |
-| `backend/phishcore/features/brand.py` & `scoring/rules.py` | **Vibe-Code + Strict Audit** | LLMs often hardcode weights instead of reading `weights.json`/`indicators.json`, or mis-implement the Allowlist cap (`<= 10` ONLY when no 3rd-party form action!). |
-| `backend/phishcore/features/url.py` & `extension/lib/urlFeatures.js` | **Write / Verify Manually** | Naive `.split('.')` breaks `.co.uk`, IPv6 `[::1]`, ports, `@` userinfo, and Punycode. Must pass 100% of `testvectors/url_features.json` in **both** Python and JS. |
-| `backend/app.py` (SSRF & CORS guard) | **Write / Verify Manually** | LLMs routinely check only `url.startswith("http")` or check string `"127.0.0.1"` without DNS resolution (`getaddrinfo`), leaving SSRF wide open. |
-| `eval/collect.py` & 70/30 splitting logic | **Write / Verify Manually** | Random `train_test_split` leaks subdomains (`evil.com/1` in dev, `evil.com/2` in test), ignores duplicates, or hides unreachable URLs. |
-
----
-
-### 5.2 Copy-Paste Prompt Pack (Aligned with Contracts I1–I6)
-
-#### Prompt 1 — MV3 Popup + Replay Mode (`extension/popup/` & `background.js`)
-> **Prompt:**
-> "Build a Chrome/Edge Manifest V3 popup (`extension/popup/popup.html`, `popup.css`, `popup.js`) and `extension/background.js` for LinkShield.
-> Constraints:
-> 1. Strict Contract I1 response format: `{score, level, reasons:[{id,points,text}], unknown:[...], model_proba, took_ms}`. Levels: `low` (`0-29`), `suspicious` (`30-59`), `likely_phishing` (`60-100`).
-> 2. Display: risk level in plain words + symbol (`✓`, `!`, `✕`, `?`, `⏻`) + color + `score/100` + Top 3 reasons sorted by points + collapsible Details accordion for remaining reasons and `unknown` checks.
-> 3. Include a Replay Demo Mode dropdown loading 5 fixtures from `extension/fixtures/demo_responses.json` (`low`, `suspicious`, `high`, `unknown`, `offline`).
-> 4. `background.js` calls `POST http://127.0.0.1:5000/api/v1/analyze` with `AbortController` 4000ms timeout and per-tab cache. If offline or timed out, display an explicit Offline state — NEVER display green/safe. No external CDNs."
->
-> **Verify immediately:** Load unpacked in `edge://extensions`, toggle all 5 Replay states, then stop Flask and confirm the popup shows `Offline` (`⏻`).
-
-#### Prompt 2 — Privacy-Safe Content Extractor (`extension/content.js` + `backend/phishcore/features/content.py`)
-> **Prompt:**
-> "Write `extension/content.js` and `backend/phishcore/features/content.py` adhering strictly to Contract I2:
-> `{has_password_field: bool, form_action_domains: string[], title: string, brand_hits: string[], hidden_iframes: int, offdomain_link_ratio: float}`.
-> Rules:
-> - NEVER access `.value` on any `<input>`, `<textarea>`, or form element, and NEVER read cookies or localStorage.
-> - Handle missing/malformed `form.action`, relative URLs, `javascript:` links, and pages with 0 links safely (ratio `0.0`).
-> - In `content.py`, return indicator IDs matching `indicators.json` (`password_field`, `form_third_party`, `brand_mismatch`, `hidden_iframe`, `offdomain_links`) and include `tests/test_content.py` with positive, negative, and missing-field unit tests."
->
-> **Verify immediately:** Grep `content.js` for `.value` (must return 0 matches!) and run `pytest tests/test_content.py -v`.
-
-#### Prompt 3 — Shared URL Features with Python/JS Parity (`url.py` + `lib/urlFeatures.js` + `I6`)
-> **Prompt:**
-> "Generate `testvectors/url_features.json` with 45 diverse test cases (normal URLs, `.co.uk`/`.gouv.fr` multi-part TLDs, IPv4, IPv6 `[::1]`, `@` userinfo, `xn--` Punycode, mixed-script homoglyphs, >3 subdomain levels, >75 chars, suspicious keywords, suspicious TLDs, HTTP vs HTTPS, custom ports).
-> Then implement `backend/phishcore/features/url.py` (using `urllib.parse`, `tldextract`, `ipaddress`, `idna`) and `extension/lib/urlFeatures.js` (vanilla JS, zero npm runtime deps) plus `tests/test_url.py` and `tests/test_url_js.mjs` so both languages produce identical outputs on all 45 vectors. Do NOT implement scoring inside JS."
->
-> **Verify immediately:** Run `pytest tests/test_url.py -v && node --test tests/test_url_js.mjs`.
-
-#### Prompt 4 — Parallel RDAP/WHOIS + TLS + 24h SQLite Cache (`whois_age.py`, `tls_check.py`, `cache.py`)
-> **Prompt:**
-> "Implement `backend/phishcore/cache.py` (SQLite 24h TTL keyed by `registered_domain`), `whois_age.py` (RDAP via `https://rdap.org/domain/{domain}` first, `python-whois` fallback, 3s timeout), and `tls_check.py` (port 443 `ssl`+`socket`, 3s timeout, checks expired/self-signed/hostname mismatch and cert age `< 14` days).
-> Critical rule: ANY timeout, network error, or GDPR-redacted missing creation date MUST return status `'unknown'` (never coerce to old/safe). Run RDAP and TLS in parallel via `ThreadPoolExecutor`. Include `tests/test_whois_tls.py` mocking all network calls for `<30d`, `30-180d`, `>180d`, timeout->unknown, cert-expired, and cache-hit."
->
-> **Verify immediately:** Disconnect/mock network in `pytest tests/test_whois_tls.py -v` — must finish in `< 1s` and pass all timeout/unknown cases.
-
-#### Prompt 5 — Hardened Flask API + Monitoring Console (`backend/app.py` + `templates/dashboard.html`)
-> **Prompt:**
-> "Create `backend/app.py` with `GET /health`, `POST /api/v1/analyze` (Contract I1), `GET /api/v1/telemetry`, and `GET /dashboard` serving `backend/templates/dashboard.html`.
-> Security requirements BEFORE calling `phishcore.analyze()`:
-> 1. Reject JSON payloads > 64 KB (`413`) and invalid I1 payloads (`400`).
-> 2. Allow ONLY `http` and `https` schemes.
-> 3. Resolve host DNS via `socket.getaddrinfo` and reject any loopback, private, link-local, multicast, or reserved IP (`ipaddress.is_global == False`) with `400` BEFORE any outbound TLS/RDAP lookup.
-> 4. Restrict CORS to configured extension origins (plus same-origin `/dashboard`).
-> 5. Store the last 50 scans in memory for `/dashboard` showing live scan feed, median `took_ms`, SQLite cache hit rate, `unknown` rate, 19-indicator breakdown, safe fixture tester, and `eval/results/metrics.json` viewer (zero external CDNs)."
->
-> **Verify immediately:** Run `pytest tests/test_api_security.py -v` (testing `http://127.0.0.1:5000`, `http://169.254.169.254`, `file:///etc/passwd`, `http://10.0.0.1`) and open `http://127.0.0.1:5000/dashboard` in Edge.
-
-#### Prompt 6 — Leakage-Free Evaluation Pipeline (`eval/collect.py`, `eval/run_eval.py`)
-> **Prompt:**
-> "Write `eval/collect.py` (collection + dedupe + 70/30 split) and `eval/run_eval.py`.
-> Rules:
-> 1. Deduplicate normalized URLs before splitting.
-> 2. Group by `registered_domain` (`GroupShuffleSplit`) into 70% `dev.jsonl` and 30% `heldout_test.jsonl` so no domain spans both splits.
-> 3. `run_eval.py` imports `phishcore.analyze(url, signals, {'offline': True, 'use_allowlist': ...})` directly (no HTTP requests).
-> 4. Report Confusion Matrix, Recall, FPR, Precision, F1, ROC/AUC, median `took_ms`, unreachable URL count, and side-by-side Allowlist ON vs OFF results. Save JSON to `eval/results/metrics_{split}.json` and ROC plot to `eval/results/roc_{split}.png`."
->
-> **Verify immediately:** Run `python eval/run_eval.py --split dev --compare-allowlist` twice and assert identical JSON outputs (100% deterministic) and zero domain overlap between `dev.jsonl` and `heldout_test.jsonl`.
+1. **Trusted Website:** Open a normal site → green `✓ Low Risk` badge and popup.
+2. **Legitimate Login Page:** Open a real login page (e.g., university/GitHub) → proves password box alone does **not** trigger phishing (`low` / allowlist cap `<= 10`).
+3. **Saved Phishing Replay + Live Monitor:** Switch popup to **Replay Demo Mode** → red `✕ Likely Phishing`, Top 3 plain-English reasons; switch to `http://127.0.0.1:5000/dashboard` to show live telemetry + confusion matrix/ROC.
+4. **Backend Stopped Test:** Press `Ctrl+C` on Flask → show the extension visibly reports **`⏻ Offline`** instead of pretending the page is safe.

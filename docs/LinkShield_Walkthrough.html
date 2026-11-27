@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LinkShield Studio — Interactive Walkthrough & UI Strategy</title>
+<title>LinkShield Studio — Start Here &amp; Step-by-Step Build Guide</title>
 <style>
   :root {
     --bg-root: #070b14;
@@ -49,10 +49,7 @@
     outline-offset: 2px;
   }
 
-  code, pre, .mono {
-    font-family: var(--font-mono);
-  }
-
+  code, pre, .mono { font-family: var(--font-mono); }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
 
@@ -84,17 +81,8 @@
     padding-bottom: 12px;
     border-bottom: 1px solid var(--border);
   }
-  .brand-title {
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: 0.2px;
-  }
-  .brand-sub {
-    font-size: 11px;
-    color: var(--accent);
-    text-transform: uppercase;
-    letter-spacing: 0.9px;
-  }
+  .brand-title { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+  .brand-sub { font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.9px; }
 
   .progress-box {
     background: var(--bg-card);
@@ -138,11 +126,7 @@
   }
   .phase-mini-item.done { color: var(--safe); }
 
-  .nav-list {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
+  .nav-list { display: flex; flex-direction: column; gap: 4px; }
   .nav-link {
     display: flex;
     align-items: center;
@@ -155,22 +139,13 @@
     border: 1px solid transparent;
     transition: all 0.15s ease;
   }
-  .nav-link:hover {
-    background: var(--bg-card);
-    color: var(--text-main);
-    text-decoration: none;
-  }
+  .nav-link:hover { background: var(--bg-card); color: var(--text-main); text-decoration: none; }
   .nav-link.active {
     background: var(--accent-dim);
     color: var(--accent);
     border-color: rgba(34, 211, 238, 0.35);
   }
-  .nav-num {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--text-dim);
-    margin-right: 6px;
-  }
+  .nav-num { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-right: 6px; }
 
   .sidebar-actions {
     margin-top: auto;
@@ -182,11 +157,7 @@
   }
 
   /* Main Content */
-  .main-wrap {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
+  .main-wrap { display: flex; flex-direction: column; min-width: 0; }
 
   .topbar {
     position: sticky;
@@ -203,12 +174,7 @@
     justify-content: space-between;
   }
 
-  .topbar-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex: 1 1 280px;
-  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; flex: 1 1 260px; }
 
   .mobile-menu-btn {
     display: none;
@@ -233,12 +199,7 @@
   }
   .search-input::placeholder { color: var(--text-dim); }
 
-  .filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-  }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
   .pill-btn {
     background: var(--bg-card);
@@ -252,11 +213,7 @@
     transition: all 0.15s ease;
   }
   .pill-btn:hover { border-color: var(--accent); color: var(--text-main); }
-  .pill-btn.active {
-    background: var(--accent-dim);
-    border-color: var(--accent);
-    color: var(--accent);
-  }
+  .pill-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
 
   .content {
     padding: 24px;
@@ -268,12 +225,12 @@
     gap: 32px;
   }
 
-  /* Hero */
+  /* Hero & Start Here Banner */
   .hero {
     background: linear-gradient(135deg, #0d1629 0%, #0a101f 65%, #0e1d35 100%);
     border: 1px solid var(--border-strong);
     border-radius: 14px;
-    padding: 24px;
+    padding: 22px 24px;
     box-shadow: var(--shadow);
   }
   .hero-top {
@@ -283,21 +240,14 @@
     gap: 16px;
     align-items: flex-start;
   }
-  .hero h1 {
-    margin: 0 0 8px 0;
-    font-size: 24px;
-    line-height: 1.25;
-  }
-  .hero p {
-    margin: 0;
-    color: var(--text-muted);
-    max-width: 780px;
-  }
+  .hero h1 { margin: 0 0 8px 0; font-size: 23px; line-height: 1.25; }
+  .hero p { margin: 0; color: var(--text-muted); max-width: 800px; }
+
   .kpi-strip {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
     gap: 12px;
-    margin-top: 18px;
+    margin-top: 16px;
   }
   .kpi-card {
     background: rgba(9, 16, 30, 0.72);
@@ -306,8 +256,36 @@
     padding: 12px;
   }
   .kpi-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.6px; }
-  .kpi-val { font-size: 18px; font-weight: 700; margin-top: 4px; color: var(--text-main); }
+  .kpi-val { font-size: 17px; font-weight: 700; margin-top: 4px; color: var(--text-main); }
   .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  .start-banner {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .status-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .status-panel.ready { border-color: rgba(16, 185, 129, 0.45); background: linear-gradient(180deg, rgba(16,185,129,0.06), var(--bg-panel) 55%); }
+  .status-panel.next { border-color: rgba(34, 211, 238, 0.55); background: linear-gradient(180deg, rgba(34,211,238,0.07), var(--bg-panel) 55%); }
+  .status-panel h3 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .ready-list {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--text-muted);
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ready-list strong { color: var(--text-main); }
 
   /* Sections & Cards */
   section.studio-section {
@@ -325,13 +303,7 @@
     border-bottom: 1px solid var(--border);
     padding-bottom: 10px;
   }
-  .section-header h2 {
-    margin: 0;
-    font-size: 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
+  .section-header h2 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 10px; }
   .section-kicker {
     font-family: var(--font-mono);
     font-size: 12px;
@@ -349,13 +321,7 @@
     border-radius: var(--radius);
     padding: 18px;
   }
-  .card h3 {
-    margin: 0 0 10px 0;
-    font-size: 16px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+  .card h3 { margin: 0 0 10px 0; font-size: 16px; display: flex; align-items: center; gap: 8px; }
 
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -393,6 +359,8 @@
   .badge-safe { background: var(--safe-dim); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
   .badge-warn { background: var(--warn-dim); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
   .badge-danger { background: var(--danger-dim); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+  .badge-next { background: var(--accent-dim); color: var(--accent); border-color: rgba(34, 211, 238, 0.55); }
+  .badge-phase { background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border-color: var(--border-strong); }
 
   /* Buttons & Code blocks */
   .btn {
@@ -444,32 +412,12 @@
 
   /* Tables */
   .table-wrap { overflow-x: auto; }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-  }
-  th, td {
-    text-align: left;
-    padding: 9px 10px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: top;
-  }
-  th {
-    color: var(--text-muted);
-    font-size: 11.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    background: var(--bg-card);
-  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; background: var(--bg-card); }
 
   /* URL Dissector */
-  .url-input-row {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-  }
+  .url-input-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
   .text-input {
     flex: 1 1 320px;
     background: var(--bg-input);
@@ -480,278 +428,141 @@
     font-family: var(--font-mono);
     font-size: 13px;
   }
-  .anatomy-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 10px;
-    margin-top: 12px;
-  }
-  .anatomy-cell {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 10px;
-  }
+  .anatomy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
+  .anatomy-cell { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; }
   .anatomy-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; }
   .anatomy-val { font-family: var(--font-mono); font-size: 13px; margin-top: 4px; word-break: break-all; }
   .anatomy-why { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
 
   /* 19-Indicator Simulator */
-  .sim-layout {
-    display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    gap: 18px;
-    align-items: start;
-  }
-  .ind-group {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 12px;
-    margin-bottom: 12px;
-  }
+  .sim-layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start; }
+  .ind-group { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 12px; }
   .ind-group-title {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--accent);
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    margin-bottom: 8px;
-    display: flex;
-    justify-content: space-between;
+    font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.6px;
+    margin-bottom: 8px; display: flex; justify-content: space-between;
   }
-  .ind-item {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 6px 4px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 12.5px;
-  }
+  .ind-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 6px 4px; border-radius: 4px; cursor: pointer; font-size: 12.5px; }
   .ind-item:hover { background: rgba(255, 255, 255, 0.03); }
-  .ind-item label {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    cursor: pointer;
-    flex: 1;
-  }
-  .ind-pts {
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    color: var(--warn);
-    white-space: nowrap;
-  }
+  .ind-item label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; flex: 1; }
+  .ind-pts { font-family: var(--font-mono); font-size: 11.5px; color: var(--warn); white-space: nowrap; }
 
-  .gauge-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    padding: 16px;
-    position: sticky;
-    top: 74px;
-  }
-  .gauge-wrap {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 12px;
-  }
+  .gauge-card { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 16px; position: sticky; top: 74px; }
+  .gauge-wrap { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
 
   /* Tabs */
-  .tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 10px;
-    margin-bottom: 14px;
-  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
   .tab-btn {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    padding: 6px 12px;
-    border-radius: var(--radius-sm);
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
+    background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted);
+    padding: 6px 12px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 600; cursor: pointer;
   }
-  .tab-btn.active {
-    background: var(--accent-dim);
-    border-color: var(--accent);
-    color: var(--accent);
-  }
+  .tab-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
 
   /* Extension Popup Simulator */
-  .popup-stage {
-    display: grid;
-    grid-template-columns: 380px 1fr;
-    gap: 18px;
-    align-items: start;
-  }
+  .popup-stage { display: grid; grid-template-columns: 380px 1fr; gap: 18px; align-items: start; }
   .browser-popup {
-    width: 100%;
-    max-width: 370px;
-    background: #0f172a;
-    border: 1px solid var(--border-strong);
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: var(--shadow);
+    width: 100%; max-width: 370px; background: #0f172a; border: 1px solid var(--border-strong);
+    border-radius: 12px; overflow: hidden; box-shadow: var(--shadow);
   }
   .browser-chrome {
-    background: #090e1a;
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
+    background: #090e1a; padding: 8px 12px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; font-size: 12px;
   }
-  .ext-badge-pill {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 4px;
-  }
+  .ext-badge-pill { font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
   .popup-body { padding: 14px; }
-  .popup-verdict {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px;
-    border-radius: var(--radius-sm);
-    border: 1px solid;
-    margin-bottom: 12px;
-  }
-  .popup-reason-list {
-    margin: 0;
-    padding-left: 18px;
-    font-size: 12.5px;
-    color: #e2e8f0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
+  .popup-verdict { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: var(--radius-sm); border: 1px solid; margin-bottom: 12px; }
+  .popup-reason-list { margin: 0; padding-left: 18px; font-size: 12.5px; color: #e2e8f0; display: flex; flex-direction: column; gap: 6px; }
 
-  /* Phase Checklists */
-  .phase-card {
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-  }
+  /* Action Cards & Phases */
+  .phase-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
   .phase-header {
-    background: var(--bg-card);
-    padding: 14px 18px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
+    background: var(--bg-card); padding: 14px 18px; border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer;
   }
   .phase-title { font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
   .phase-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
-  .phase-steps { padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .phase-steps { padding: 14px 18px; display: flex; flex-direction: column; gap: 14px; }
   .phase-card.collapsed .phase-steps { display: none; }
 
   .step-item {
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 12px 14px;
+    border-radius: var(--radius);
+    padding: 15px 16px;
     transition: border-color 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
-  .step-item.checked {
-    border-color: rgba(16, 185, 129, 0.45);
-    background: rgba(16, 185, 129, 0.05);
-  }
+  .step-item.do-next { border-color: rgba(34, 211, 238, 0.55); box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.14); }
+  .step-item.checked { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.05); }
   .step-item.hidden-by-filter { display: none; }
 
-  .step-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-  }
-  .step-check-label {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 14px;
-  }
+  .step-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .step-check-label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-weight: 700; font-size: 14.5px; }
   .step-check-label input[type="checkbox"] {
-    margin-top: 3px;
-    width: 16px;
-    height: 16px;
-    accent-color: var(--safe);
-    cursor: pointer;
+    margin-top: 3px; width: 16px; height: 16px; accent-color: var(--safe); cursor: pointer; flex-shrink: 0;
+  }
+  .step-id-pill {
+    font-family: var(--font-mono); font-size: 11px; color: var(--accent);
+    background: var(--bg-input); border: 1px solid var(--border-strong);
+    padding: 1px 6px; border-radius: 4px; margin-right: 6px;
   }
   .step-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .step-why {
-    margin: 8px 0 0 26px;
-    font-size: 12.5px;
-    color: var(--text-muted);
-  }
-  .step-gate {
-    margin: 8px 0 0 26px;
-    font-size: 12px;
-    padding: 6px 10px;
-    background: rgba(16, 185, 129, 0.08);
-    border-left: 3px solid var(--safe);
-    border-radius: 0 4px 4px 0;
-    color: #a7f3d0;
-  }
 
-  /* Vibe Matrix */
-  .vibe-prompt-box {
-    margin-top: 8px;
-    background: var(--bg-input);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    padding: 10px;
+  .action-body { margin-left: 26px; display: flex; flex-direction: column; gap: 10px; }
+  .action-row-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--text-dim); margin-bottom: 4px;
   }
+  .file-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .file-chip {
+    font-family: var(--font-mono); font-size: 11.5px; color: #cbd5e1;
+    background: var(--bg-input); border: 1px solid var(--border-strong);
+    padding: 3px 8px; border-radius: 4px;
+  }
+  .file-note { font-size: 11.5px; color: var(--text-muted); }
+  .todo-list {
+    margin: 0; padding-left: 18px; font-size: 13px; color: #e2e8f0;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .vibe-box {
+    background: rgba(9, 16, 30, 0.72);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+  .vibe-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .vibe-check-note { color: var(--text-muted); margin-top: 6px; }
+  .prompt-details { margin-top: 8px; }
+  .prompt-details summary { cursor: pointer; color: var(--accent); font-size: 12.5px; font-weight: 600; }
+
+  .done-gate-box {
+    background: rgba(16, 185, 129, 0.06);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+  .gate-expected { margin-top: 6px; font-size: 12px; color: #a7f3d0; }
 
   /* Toast */
   .toast {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--accent);
-    color: var(--text-main);
-    padding: 10px 14px;
-    border-radius: var(--radius-sm);
-    font-size: 12.5px;
-    box-shadow: var(--shadow);
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(10px);
-    transition: all 0.2s ease;
-    z-index: 100;
+    position: fixed; bottom: 20px; right: 20px; background: var(--bg-elevated); border: 1px solid var(--accent);
+    color: var(--text-main); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12.5px;
+    box-shadow: var(--shadow); opacity: 0; pointer-events: none; transform: translateY(10px);
+    transition: all 0.2s ease; z-index: 100;
   }
   .toast.show { opacity: 1; transform: translateY(0); }
 
   /* Responsive */
   @media (max-width: 1024px) {
     .app-shell { grid-template-columns: 1fr; }
-    .sidebar {
-      position: fixed;
-      left: -300px;
-      width: 280px;
-      transition: left 0.2s ease;
-    }
+    .sidebar { position: fixed; left: -300px; width: 280px; transition: left 0.2s ease; }
     .sidebar.open { left: 0; box-shadow: 10px 0 40px rgba(0, 0, 0, 0.7); }
     .mobile-menu-btn { display: inline-flex; }
-    .sim-layout, .popup-stage, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .sim-layout, .popup-stage, .grid-2, .grid-3, .start-banner { grid-template-columns: 1fr; }
     .gauge-card { position: static; }
+    .action-body { margin-left: 0; }
   }
 </style>
 </head>
@@ -767,7 +578,7 @@
       </svg>
       <div>
         <div class="brand-title">LinkShield Studio</div>
-        <div class="brand-sub">Offline Command Center</div>
+        <div class="brand-sub">Coding Coach · Offline</div>
       </div>
     </div>
 
@@ -783,21 +594,21 @@
     </div>
 
     <nav class="nav-list" aria-label="Sections">
-      <a class="nav-link active" href="#sec-audit"><span><span class="nav-num">01</span>Folder &amp; GitHub Audit</span></a>
-      <a class="nav-link" href="#sec-lab"><span><span class="nav-num">02</span>Beginner Domain Lab</span></a>
+      <a class="nav-link active" href="#sec-guide"><span><span class="nav-num">01</span>Start Here &amp; Build Guide</span></a>
+      <a class="nav-link" href="#sec-lab"><span><span class="nav-num">02</span>10-Min Domain Lab</span></a>
       <a class="nav-link" href="#sec-ui"><span><span class="nav-num">03</span>UI &amp; Monitor Strategy</span></a>
-      <a class="nav-link" href="#sec-checklists"><span><span class="nav-num">04</span>Fast-Track Checklists</span></a>
-      <a class="nav-link" href="#sec-vibe"><span><span class="nav-num">05</span>Vibe-Coding Playbook</span></a>
+      <a class="nav-link" href="#sec-team"><span><span class="nav-num">04</span>Team Sync &amp; Soutenance</span></a>
     </nav>
 
     <div class="card" style="padding: 10px; font-size: 12px;">
-      <div style="font-weight: 700; color: var(--accent); margin-bottom: 4px;">Scope Rule (p. 19–20)</div>
-      <div style="color: var(--text-muted);">Ship the <strong>rule-based detector + clean eval</strong> first. Drop ML or full-page blocks before sacrificing tests or the 70/30 held-out split.</div>
+      <div style="font-weight: 700; color: var(--accent); margin-bottom: 4px;">Time-Saver Rule</div>
+      <div style="color: var(--text-muted);">Short on time? Select <strong>MUST-HAVE Only</strong> in the top bar. Ship rules + 70/30 eval first; ML is optional.</div>
     </div>
 
     <div class="sidebar-actions">
-      <button class="btn btn-sm" id="btn-export-progress" type="button" title="Copy or download your progress JSON">Export JSON</button>
-      <button class="btn btn-sm btn-danger" id="btn-reset-progress" type="button" title="Reset all completed steps">Reset</button>
+      <button class="btn btn-sm" id="btn-export-progress" type="button" title="Copy your progress JSON">Export JSON</button>
+      <button class="btn btn-sm" id="btn-reset-repo" type="button" title="Reset to current repo state (P0 + p1_1 ready)">Repo Reset</button>
+      <button class="btn btn-sm btn-danger" id="btn-reset-progress" type="button" title="Uncheck every step" style="grid-column: 1 / -1;">Clear All Checkboxes</button>
     </div>
   </aside>
 
@@ -806,7 +617,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Toggle Menu">&#9776; Menu</button>
-        <input type="search" class="search-input" id="global-search" placeholder="Filter steps, indicators, contracts, prompts..." aria-label="Search walkthrough">
+        <input type="search" class="search-input" id="global-search" placeholder="Search steps, files, prompts, contracts..." aria-label="Search walkthrough">
       </div>
       <div class="filter-bar" role="group" aria-label="Role and Priority Filters">
         <button class="pill-btn active" data-role-filter="all" type="button">All / Solo Fast-Track</button>
@@ -823,152 +634,96 @@
     </header>
 
     <main class="content">
-      <!-- HERO -->
-      <div class="hero">
-        <div class="hero-top">
-          <div>
-            <h1>LinkShield — Beginner-First Walkthrough &amp; UI Strategy Studio</h1>
-            <p>Self-contained offline studio built from <code>Sujet-1-Cybersécurité-Détecteur-de-pages-de-phishing.pdf</code> and <code>Phishing_Detector_Refined_Architecture_and_Student_Plan.pdf</code>. Learn every cybersecurity concept interactively, inspect Contracts I1–I6, simulate the 19-indicator scorer, and follow copy-paste Windows PowerShell steps to ship fast.</p>
+      <!-- SECTION 1: START HERE & STEP-BY-STEP BUILD GUIDE -->
+      <section class="studio-section" id="sec-guide">
+        <div class="hero">
+          <div class="hero-top">
+            <div>
+              <h1>LinkShield — Start Here &amp; Step-by-Step Build Guide</h1>
+              <p>Your repo skeleton is already set up and pushed. Follow each linear action card below in order: <strong>Open the listed files</strong> (read the beginner guide comment at the top), <strong>write or vibe-code with the locked prompt</strong>, and <strong>run the Done Gate check</strong> before moving on.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <span class="badge badge-safe">Phase 0 + I1–I6 Ready</span>
+              <span class="badge badge-next">Next Step: p1_2 (Flask)</span>
+            </div>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <span class="badge badge-must">Target: Edge MV3 + Flask</span>
-            <span class="badge badge-safe">100% Offline Ready</span>
-          </div>
-        </div>
-        <div class="kpi-strip">
-          <div class="kpi-card">
-            <div class="kpi-label">Workspace State</div>
-            <div class="kpi-val">Repo Linked (0 Commits)</div>
-            <div class="kpi-sub">2 PDFs + .gitignore ready</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Scoring Engine</div>
-            <div class="kpi-val">19 Indicators + 15 Bonus</div>
-            <div class="kpi-sub">0–29 Low · 30–59 Susp · 60–100 Phish</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Shared Contracts</div>
-            <div class="kpi-val">I1 – I6 Frozen First</div>
-            <div class="kpi-sub">Single Python phishcore truth</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Fast-Track UI</div>
-            <div class="kpi-val">Popup + Flask /dashboard</div>
-            <div class="kpi-sub">Zero React/Vite build overhead</div>
-          </div>
-        </div>
-      </div>
 
-      <!-- SECTION 1: FOLDER AUDIT & GITHUB SYNC CENTER -->
-      <section class="studio-section" id="sec-audit">
+          <div class="kpi-strip">
+            <div class="kpi-card">
+              <div class="kpi-label">Current Repo State</div>
+              <div class="kpi-val">36 Starter Files Ready</div>
+              <div class="kpi-sub">.venv installed · pushed to main</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Begin Right Here</div>
+              <div class="kpi-val">p1_2 → p1_3</div>
+              <div class="kpi-sub">backend/app.py → extension/ in Edge</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Scoring Engine</div>
+              <div class="kpi-val">19 Indicators + 15 Bonus</div>
+              <div class="kpi-sub">0–29 Low · 30–59 Susp · 60–100 Phish</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Contracts</div>
+              <div class="kpi-val">I1 – I6 Frozen</div>
+              <div class="kpi-sub">Saved in docs/interfaces/</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CURRENT WORKSPACE STATUS BANNER -->
+        <div class="start-banner">
+          <div class="status-panel ready">
+            <h3><span class="badge badge-safe">ALREADY DONE ON YOUR MACHINE</span> Skip Setup &amp; Start Coding</h3>
+            <ul class="ready-list">
+              <li><strong>Python <code>.venv</code> ready:</strong> All required packages are already installed (<code>flask</code>, <code>flask-cors</code>, <code>tldextract</code>, <code>python-whois</code>, <code>httpx</code>, <code>requests</code>, <code>beautifulsoup4</code>, <code>jsonschema</code>, <code>pandas</code>, <code>numpy</code>, <code>matplotlib</code>, <code>pytest</code>).</li>
+              <li><strong>Isolated Git &amp; GitHub linked:</strong> <code>C:\Users\kito\Desktop\LinkShield\.git</code> is pushed to <code>kito-sql/LinkShield</code> (<code>main</code>), separate from <code>C:\Users\kito\.git</code>.</li>
+              <li><strong>36 commented starter files exist:</strong> Every <code>.py</code>, <code>.js</code>, and <code>.json</code> file already has a plain-English header comment explaining what it does and who it connects to.</li>
+              <li><strong>Contracts <code>I1–I6</code> frozen:</strong> JSON schemas and specs live in <code>docs/interfaces/</code> so Extension, Backend, and Eval never clash.</li>
+            </ul>
+          </div>
+
+          <div class="status-panel next">
+            <h3><span class="badge badge-next">BEGIN RIGHT HERE → PHASE 1</span> Launch in 30 Seconds</h3>
+            <div style="font-size:13px; color:var(--text-muted);">
+              Open PowerShell, activate the existing <code>.venv</code>, and jump straight to <strong>Step <code>p1_2</code> (<code>backend/app.py</code>)</strong> followed by <strong>Step <code>p1_3</code> (<code>extension/</code> in Edge)</strong>:
+            </div>
+            <div class="cmd-block" style="margin-top:2px;">
+              <div class="cmd-header"><span>1. Activate .venv in LinkShield</span><button class="btn btn-sm copy-btn" data-copy-target="cmd-quick-launch" type="button">Copy</button></div>
+              <pre class="cmd-pre" id="cmd-quick-launch">cd "C:\Users\kito\Desktop\LinkShield"
+.\.venv\Scripts\Activate.ps1
+pytest --version</pre>
+            </div>
+            <div style="font-size:12.5px; color:#a7f3d0;">
+              <strong>Working solo?</strong> Keep <em>All / Solo Fast-Track</em> active and follow cards top-to-bottom from <code>p1_2</code>. <strong>Splitting 3-ways?</strong> Click your Student pill above to show only your cards.
+            </div>
+          </div>
+        </div>
+
         <div class="section-header">
           <div>
-            <h2><span class="section-kicker">SEC 01</span> Folder Audit &amp; GitHub Sync Center</h2>
-            <p class="section-desc">Exact verified state of <code>C:\Users\kito\Desktop\LinkShield</code> and Windows toolchain.</p>
+            <h2><span class="section-kicker">SEC 01</span> Linear Action Cards (Phases 0–5)</h2>
+            <p class="section-desc">Phase 0 is collapsed because it is already complete on your machine (click to inspect). Phase 1 starts open at <code>p1_2</code>.</p>
           </div>
         </div>
 
-        <div class="alert alert-danger" role="alert">
-          <span aria-hidden="true">&#9888;&#65039;</span>
-          <div>
-            <strong>PUBLIC REPO &amp; PARENT GIT CAUTION:</strong>
-            <code>https://github.com/kito-sql/LinkShield.git</code> is currently <strong>PUBLIC</strong> and empty. Check with your instructor before pushing the 2 course PDFs (keep them untracked or check license first). Also, <code>C:\Users\kito</code> has a parent <code>.git</code> folder — <strong>ALWAYS</strong> use <code>git -C "C:\Users\kito\Desktop\LinkShield" ...</code> and NEVER run <code>git add -A</code> from <code>C:\Users\kito</code>!
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <h3>Current Folder &amp; Git Audit</h3>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Item</th><th>Status / Exact Details</th></tr></thead>
-                <tbody>
-                  <tr>
-                    <td><code>.git/</code></td>
-                    <td><span class="badge badge-safe">ISOLATED</span> <code>rev-parse --show-toplevel</code> = <code>C:/Users/kito/Desktop/LinkShield</code>, branch <code>main</code> (no commits yet).</td>
-                  </tr>
-                  <tr>
-                    <td><code>origin</code></td>
-                    <td><code>https://github.com/kito-sql/LinkShield.git</code> (empty remote, public repo).</td>
-                  </tr>
-                  <tr>
-                    <td><code>user.email</code></td>
-                    <td>Fixed locally to <code>yamifromtheblackbulls@gmail.com</code> (removed leading space).</td>
-                  </tr>
-                  <tr>
-                    <td><code>.gitignore</code></td>
-                    <td>Created (670 B): ignores <code>.venv/</code>, <code>node_modules/</code>, <code>*.sqlite*</code>, <code>eval/snapshots/*.html</code>, <code>eval/datasets/*.jsonl</code>, <code>eval/results/*.png</code>; tracks code, <code>docs/</code>, <code>testvectors/</code>, <code>data/</code>.</td>
-                  </tr>
-                  <tr>
-                    <td>PDFs Present</td>
-                    <td><code>Sujet-1-...pdf</code> (2 pp., 62 KB) &amp; <code>Phishing_Detector_Refined...pdf</code> (25 pp., 92 KB).</td>
-                  </tr>
-                  <tr>
-                    <td>Missing Codebase</td>
-                    <td><code>extension/</code>, <code>backend/</code>, <code>data/</code>, <code>testvectors/</code>, <code>eval/</code>, <code>tests/</code>, <code>README.md</code>, <code>requirements.txt</code>.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>Windows Tooling &amp; Environment Readiness</h3>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Tool</th><th>Availability</th><th>Action Needed</th></tr></thead>
-                <tbody>
-                  <tr><td>Python + uv</td><td><span class="badge badge-safe">READY</span> Python 3.14.6, <code>uv 0.11.29</code></td><td>Create isolated <code>.venv</code> with <code>uv venv</code>.</td></tr>
-                  <tr><td>Node / npm</td><td><span class="badge badge-safe">READY</span> Node v24.16.0, npm 11.12.1</td><td>Run JS I6 vector test script with <code>node</code>.</td></tr>
-                  <tr><td>Git / GitHub</td><td><span class="badge badge-safe">READY</span> git 2.53.0, <code>gh</code> (kito-sql)</td><td>Stage only safe files; push <code>main</code>.</td></tr>
-                  <tr><td>Browsers</td><td><span class="badge badge-warn">EDGE / FIREFOX</span> Chrome absent</td><td>Load MV3 unpacked in <strong>Microsoft Edge</strong> (<code>edge://extensions</code>).</td></tr>
-                  <tr><td>Project Deps</td><td><span class="badge badge-must">INSTALL IN .venv</span></td><td><code>flask</code>, <code>flask-cors</code>, <code>requests</code>, <code>httpx</code>, <code>tldextract</code>, <code>python-whois</code>, <code>idna</code>, <code>jsonschema</code>, <code>beautifulsoup4</code>, <code>pandas</code>, <code>numpy</code>, <code>matplotlib</code>, <code>pytest</code>.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>One-Click PowerShell Setup &amp; Safe Git Commands</h3>
-          <div class="grid-2">
-            <div>
-              <div class="cmd-block">
-                <div class="cmd-header"><span>1. Verify isolated Git &amp; create project .venv (uv)</span><button class="btn btn-sm copy-btn" data-copy-target="cmd-git-uv" type="button">Copy</button></div>
-                <pre class="cmd-pre" id="cmd-git-uv">cd "C:\Users\kito\Desktop\LinkShield"
-git -C "C:\Users\kito\Desktop\LinkShield" status -sb
-git -C "C:\Users\kito\Desktop\LinkShield" remote -v
-uv venv .venv
-.\.venv\Scripts\Activate.ps1
-uv pip install flask flask-cors requests httpx tldextract python-whois idna jsonschema beautifulsoup4 pandas numpy matplotlib pytest</pre>
-              </div>
-            </div>
-            <div>
-              <div class="cmd-block">
-                <div class="cmd-header"><span>2. First safe commit &amp; push (without accidentally leaking PDFs)</span><button class="btn btn-sm copy-btn" data-copy-target="cmd-git-push" type="button">Copy</button></div>
-                <pre class="cmd-pre" id="cmd-git-push">git -C "C:\Users\kito\Desktop\LinkShield" add .gitignore docs/
-git -C "C:\Users\kito\Desktop\LinkShield" status -sb
-git -C "C:\Users\kito\Desktop\LinkShield" commit -m "chore: add gitignore and walkthrough docs"
-git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div id="phases-container" style="display:flex; flex-direction:column; gap:16px;"></div>
       </section>
 
-      <!-- SECTION 2: INTERACTIVE BEGINNER DOMAIN LAB -->
+      <!-- SECTION 2: 10-MIN DOMAIN LAB -->
       <section class="studio-section" id="sec-lab">
         <div class="section-header">
           <div>
-            <h2><span class="section-kicker">SEC 02</span> Interactive Beginner Domain Lab</h2>
-            <p class="section-desc">Learn URL anatomy, test the 19-indicator scoring formula live, and inspect Contracts I1–I6.</p>
+            <h2><span class="section-kicker">SEC 02</span> 10-Min Domain Lab (Learn by Testing)</h2>
+            <p class="section-desc">Understand URL tricks, test the 19-indicator scoring formula live, and inspect Contracts <code>I1–I6</code> before coding.</p>
           </div>
         </div>
 
         <!-- 2A. URL Anatomy Dissector -->
         <div class="card">
           <h3>2A. URL Anatomy Dissector (Why Naive <code>.split('.')</code> Fails)</h3>
-          <p style="color:var(--text-muted); margin-top:0;">Click a preset or type any URL below. Watch how naive string splitting gets fooled by <code>.co.uk</code>, <code>@</code> userinfo traps, raw IPs, and Punycode <code>xn--</code>.</p>
+          <p style="color:var(--text-muted); margin-top:0;">Click a preset or type any URL. See how naive string splitting gets fooled by <code>.co.uk</code>, <code>@</code> userinfo traps, raw IPs, and Punycode <code>xn--</code>.</p>
           <div class="url-input-row">
             <button class="pill-btn url-preset active" data-url="https://accounts.google.com/signin/v2/identifier" type="button">Normal Login</button>
             <button class="pill-btn url-preset" data-url="http://192.0.2.45:8080/secure/login.php" type="button">Raw IP Host</button>
@@ -986,7 +741,7 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
         <!-- 2B. 19-Indicator Live Risk Score & Allowlist Simulator -->
         <div class="card">
           <h3>2B. 19-Indicator Live Risk Score &amp; Allowlist Simulator</h3>
-          <p style="color:var(--text-muted); margin-top:0;">Toggle indicators to see exact <code>phishcore</code> arithmetic: sum of triggered weights + <strong>+15 combo bonus</strong> (when password field + domain &lt; 30d OR brand mismatch) + <strong>allowlist cap &le; 10</strong> (unless 3rd-party form action!) + clamp <code>0–100</code>.</p>
+          <p style="color:var(--text-muted); margin-top:0;">Toggle indicators to verify exact <code>phishcore</code> arithmetic: sum of triggered weights + <strong>+15 combo bonus</strong> (when password field + domain &lt; 30d OR brand mismatch) + <strong>allowlist cap &le; 10</strong> (unless 3rd-party form action!) + clamp <code>0–100</code>.</p>
 
           <div class="url-input-row" style="margin-bottom:14px;">
             <button class="btn btn-sm sim-preset" data-preset="legit-login" type="button">Preset: Legitimate Bank Login</button>
@@ -1040,7 +795,6 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
                 </marker>
               </defs>
-              <!-- Boxes -->
               <rect x="10" y="25" width="145" height="72" rx="8" fill="#111b30" stroke="#2b4069" stroke-width="1.5"/>
               <text x="82" y="52" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700">content.js (A)</text>
               <text x="82" y="70" text-anchor="middle" fill="#94a3b8" font-size="10.5">DOM signals only</text>
@@ -1058,8 +812,8 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
 
               <rect x="615" y="15" width="175" height="92" rx="8" fill="#0f233d" stroke="#10b981" stroke-width="1.8"/>
               <text x="702" y="40" text-anchor="middle" fill="#6ee7b7" font-size="12.5" font-weight="700">phishcore (B + A + C)</text>
-              <text x="702" y="58" text-anchor="middle" fill="#e2e8f0" font-size="10.5">url · content · brand</text>
-              <text x="702" y="74" text-anchor="middle" fill="#e2e8f0" font-size="10.5">rdap/tls (B) · rules (C)</text>
+              <text x="702" y="58" text-anchor="middle" fill="#e2e8f0" font-size="10.5">url (B) · content (A) · brand (C)</text>
+              <text x="702" y="74" text-anchor="middle" fill="#e2e8f0" font-size="10.5">rdap/tls (B) · scoring/rules (C)</text>
               <text x="702" y="92" text-anchor="middle" fill="#22d3ee" font-size="10">I3 (C) · I4 analyze() (B)</text>
 
               <rect x="825" y="25" width="145" height="72" rx="8" fill="#111b30" stroke="#a78bfa" stroke-width="1.5"/>
@@ -1067,16 +821,14 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
               <text x="897" y="68" text-anchor="middle" fill="#94a3b8" font-size="10.5">Offline snapshots (C)</text>
               <text x="897" y="84" text-anchor="middle" fill="#22d3ee" font-size="10">Contract I5 + I6</text>
 
-              <!-- Lower boxes -->
               <rect x="400" y="135" width="175" height="54" rx="8" fill="#111b30" stroke="#f59e0b" stroke-width="1.4"/>
               <text x="487" y="158" text-anchor="middle" fill="#fcd34d" font-size="11.5" font-weight="700">GET /dashboard</text>
-              <text x="487" y="175" text-anchor="middle" fill="#94a3b8" font-size="10.5">Flask telemetry + eval UI</text>
+              <text x="487" y="175" text-anchor="middle" fill="#94a3b8" font-size="10.5">Flask telemetry + eval UI (B)</text>
 
               <rect x="615" y="135" width="175" height="54" rx="8" fill="#111b30" stroke="#2b4069" stroke-width="1.4"/>
-              <text x="702" y="158" text-anchor="middle" fill="#f1f5f9" font-size="11.5" font-weight="700">SQLite 24h Cache</text>
+              <text x="702" y="158" text-anchor="middle" fill="#f1f5f9" font-size="11.5" font-weight="700">SQLite 24h Cache (B)</text>
               <text x="702" y="175" text-anchor="middle" fill="#94a3b8" font-size="10.5">Keyed by registered domain</text>
 
-              <!-- Arrows -->
               <line x1="155" y1="61" x2="191" y2="61" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#arrow)"/>
               <line x1="360" y1="61" x2="396" y2="61" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#arrow)"/>
               <line x1="575" y1="61" x2="611" y2="61" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#arrow)"/>
@@ -1098,12 +850,12 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
         </div>
       </section>
 
-      <!-- SECTION 3: BEST UI & MONITORING STRATEGY SHOWCASE -->
+      <!-- SECTION 3: UI & MONITORING STRATEGY -->
       <section class="studio-section" id="sec-ui">
         <div class="section-header">
           <div>
-            <h2><span class="section-kicker">SEC 03</span> Best UI &amp; Monitoring Strategy Showcase</h2>
-            <p class="section-desc">2-Part UI Strategy: MV3 Popup for end-users + Flask-served <code>GET /dashboard</code> for live telemetry &amp; soutenance proof.</p>
+            <h2><span class="section-kicker">SEC 03</span> UI &amp; Monitoring Strategy</h2>
+            <p class="section-desc">2-Part UI Strategy: MV3 Popup for end-users (Student A) + Flask <code>GET /dashboard</code> for live telemetry &amp; soutenance proof (Student B).</p>
           </div>
         </div>
 
@@ -1123,7 +875,7 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
             <div class="browser-popup" aria-live="polite">
               <div class="browser-chrome">
                 <span><strong>LinkShield</strong> MV3</span>
-                <span class="ext-badge-pill" id="sim-ext-badge">OK · 8</span>
+                <span class="ext-badge-pill" id="sim-ext-badge">OK · 10</span>
               </div>
               <div class="popup-body" id="sim-popup-body"></div>
             </div>
@@ -1133,12 +885,12 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
               <ul style="color:var(--text-muted); padding-left:18px; margin:0; display:flex; flex-direction:column; gap:8px;">
                 <li><strong>Symbol + Word + Number (Never Color Alone):</strong> Accessible to color-blind users and fast to scan in a 5-person usability test.</li>
                 <li><strong>Top 3 Reasons + Details Drawer:</strong> Non-experts immediately see why a site was flagged without scrolling through 19 checks.</li>
-                <li><strong>Fail-Honest Offline &amp; Unknown States:</strong> Stopping Flask or timing out RDAP/TLS turns grey/amber with explicit uncertainty — <em>never green</em>.</li>
-                <li><strong>Built-In Replay Demo Mode:</strong> Lets you demonstrate a full phishing warning safely during soutenance without visiting live malicious URLs (p. 22).</li>
+                <li><strong>Fail-Honest Offline &amp; Unknown States:</strong> Stopping Flask or timing out RDAP/TLS turns grey/purple with explicit uncertainty — <em>never green</em>.</li>
+                <li><strong>Built-In Replay Demo Mode:</strong> Lets you demonstrate a full phishing warning safely during soutenance without visiting live malicious URLs.</li>
               </ul>
               <div class="alert alert-info" style="margin-top:12px;">
                 <span>&#128161;</span>
-                <div><strong>Skip Full-Page Blocking Interstitials Initially:</strong> Page 20 explicitly marks full-page blocking warnings as <strong>Optional</strong>. Nail the 6 popup states first!</div>
+                <div><strong>Skip Full-Page Blocking Interstitials Initially:</strong> Keep full-page blocking warnings as Optional until the 6 popup states pass cleanly.</div>
               </div>
             </div>
           </div>
@@ -1150,7 +902,7 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
           <div class="alert alert-safe" style="margin-bottom:14px;">
             <span>&#9889;</span>
             <div>
-              <strong>Why Flask Single-Page <code>GET /dashboard</code> Beats React/Vite:</strong> Zero Node bundler, zero CORS headaches on same origin, zero extra server process, and direct access to Flask's SQLite cache &amp; <code>eval/results/</code> JSON. You can build it in ~2 hours and impress the jury with real latency &amp; metrics!
+              <strong>Why Flask Single-Page <code>GET /dashboard</code> Beats React/Vite:</strong> Zero Node bundler, zero CORS headaches on same origin, and direct access to Flask's SQLite cache &amp; <code>eval/results/</code> JSON.
             </div>
           </div>
 
@@ -1190,45 +942,105 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
         </div>
       </section>
 
-      <!-- SECTION 4: FAST-TRACK STEP-BY-STEP BUILD CHECKLISTS -->
-      <section class="studio-section" id="sec-checklists">
+      <!-- SECTION 4: TEAM SYNC & SOUTENANCE -->
+      <section class="studio-section" id="sec-team">
         <div class="section-header">
           <div>
-            <h2><span class="section-kicker">SEC 04</span> Fast-Track Step-by-Step Build Checklists</h2>
-            <p class="section-desc">6 chronological phases with Windows PowerShell commands, beginner explanations, and Done Gates. Progress saves automatically in your browser.</p>
-          </div>
-        </div>
-
-        <div id="phases-container" style="display:flex; flex-direction:column; gap:16px;"></div>
-      </section>
-
-      <!-- SECTION 5: VIBE-CODING PLAYBOOK & PROMPT VAULT -->
-      <section class="studio-section" id="sec-vibe">
-        <div class="section-header">
-          <div>
-            <h2><span class="section-kicker">SEC 05</span> Vibe-Coding Playbook &amp; Prompt Vault</h2>
-            <p class="section-desc">Know exactly what is safe to generate with AI vs what you must verify line-by-line against Contracts I1–I6.</p>
+            <h2><span class="section-kicker">SEC 04</span> Team Sync (Balanced A / B / C) &amp; Soutenance</h2>
+            <p class="section-desc">Clean file ownership (with <code>B6 &rarr; C2b</code> balanced between B and C), Git safety guard, Windows tooling, and 4-step defense checklist.</p>
           </div>
         </div>
 
         <div class="grid-3">
-          <div class="alert alert-safe">
-            <span>&#128994;</span>
-            <div><strong>Safe to Vibe-Code:</strong> Boilerplate UI, Flask routing/CORS setup, SQLite table CRUD, matplotlib plots, README scaffolding.</div>
+          <div class="card">
+            <h3><span class="badge badge-role">Student A</span> Extension &amp; UI</h3>
+            <p style="font-size:12.5px; color:var(--text-muted); margin-top:0;">Tasks <code>A1–A9</code> · Browser UX, DOM rules &amp; JS URL parity.</p>
+            <div class="file-chips">
+              <span class="file-chip">extension/manifest.json</span>
+              <span class="file-chip">extension/background.js</span>
+              <span class="file-chip">extension/content.js</span>
+              <span class="file-chip">extension/lib/urlFeatures.js</span>
+              <span class="file-chip">extension/popup/popup.*</span>
+              <span class="file-chip">backend/phishcore/features/content.py</span>
+              <span class="file-chip">tests/test_content.py</span>
+              <span class="file-chip">tests/test_url_js.mjs</span>
+            </div>
           </div>
-          <div class="alert alert-warn">
-            <span>&#128993;</span>
-            <div><strong>Vibe + Strict Review:</strong> DOM extraction (must never read <code>input.value</code>!), network timeouts (3s RDAP/TLS), brand matching, dataset collection.</div>
+
+          <div class="card">
+            <h3><span class="badge badge-role">Student B</span> Backend, URL &amp; Lookups</h3>
+            <p style="font-size:12.5px; color:var(--text-muted); margin-top:0;">Tasks <code>B1–B5, B7–B10</code> · API, SSRF, URL parity, RDAP/TLS, cache &amp; <code>/dashboard</code>.</p>
+            <div class="file-chips">
+              <span class="file-chip">requirements.txt</span>
+              <span class="file-chip">backend/__init__.py</span>
+              <span class="file-chip">backend/app.py</span>
+              <span class="file-chip">backend/templates/dashboard.html</span>
+              <span class="file-chip">backend/phishcore/__init__.py</span>
+              <span class="file-chip">backend/phishcore/cache.py</span>
+              <span class="file-chip">backend/phishcore/features/__init__.py</span>
+              <span class="file-chip">backend/phishcore/features/url.py</span>
+              <span class="file-chip">backend/phishcore/features/whois_age.py</span>
+              <span class="file-chip">backend/phishcore/features/tls_check.py</span>
+              <span class="file-chip">testvectors/url_features.json</span>
+              <span class="file-chip">tests/test_url.py</span>
+              <span class="file-chip">tests/test_whois_tls.py</span>
+              <span class="file-chip">tests/test_api_security.py</span>
+            </div>
           </div>
-          <div class="alert alert-danger">
-            <span>&#128308;</span>
-            <div><strong>Write / Verify Manually:</strong> URL parser + JS/Python parity on all 40+ I6 vectors, <code>rules.py</code> scoring + caps, SSRF IP/DNS guard, 70/30 domain-grouped split.</div>
+
+          <div class="card">
+            <h3><span class="badge badge-role">Student C</span> Scoring, Data &amp; Eval</h3>
+            <p style="font-size:12.5px; color:var(--text-muted); margin-top:0;">Tasks <code>C1, C2, C2b (formerly B6), C3–C9</code> · Scoring, brands, allowlist &amp; 70/30 eval.</p>
+            <div class="file-chips">
+              <span class="file-chip">data/brands.json</span>
+              <span class="file-chip">data/allowlist.txt</span>
+              <span class="file-chip">backend/phishcore/features/brand.py</span>
+              <span class="file-chip">backend/phishcore/scoring/__init__.py</span>
+              <span class="file-chip">backend/phishcore/scoring/rules.py</span>
+              <span class="file-chip">backend/phishcore/scoring/indicators.json</span>
+              <span class="file-chip">backend/phishcore/scoring/weights.json</span>
+              <span class="file-chip">tests/test_scoring.py</span>
+              <span class="file-chip">eval/collect.py</span>
+              <span class="file-chip">eval/snapshot.py</span>
+              <span class="file-chip">eval/run_eval.py</span>
+              <span class="file-chip">eval/ml.py</span>
+            </div>
           </div>
         </div>
 
-        <div class="card">
-          <h3>Module-by-Module Matrix &amp; Copy-Paste Prompts</h3>
-          <div id="vibe-matrix-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+        <div class="alert alert-danger" role="alert">
+          <span aria-hidden="true">&#9888;&#65039;</span>
+          <div>
+            <strong>PUBLIC REPO &amp; PARENT GIT GUARD:</strong>
+            <code>https://github.com/kito-sql/LinkShield.git</code> is <strong>PUBLIC</strong> — keep the 2 course PDFs untracked locally unless your instructor approves sharing them. Also, <code>C:\Users\kito</code> has a parent <code>.git</code> folder — <strong>ALWAYS</strong> run <code>git -C "C:\Users\kito\Desktop\LinkShield" ...</code> and NEVER run <code>git add -A</code> from <code>C:\Users\kito</code>!
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Windows Tooling &amp; Environment</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tool</th><th>Verified Status</th><th>Usage</th></tr></thead>
+                <tbody>
+                  <tr><td>Python + uv</td><td><span class="badge badge-safe">READY</span> Python 3.14.6, <code>uv</code></td><td><code>.\.venv\Scripts\Activate.ps1</code></td></tr>
+                  <tr><td>Node / npm</td><td><span class="badge badge-safe">READY</span> Node v24.16.0</td><td><code>node --test tests\test_url_js.mjs</code></td></tr>
+                  <tr><td>Git / GitHub</td><td><span class="badge badge-safe">LINKED</span> <code>main</code> pushed</td><td>Always use <code>git -C "C:\Users\kito\Desktop\LinkShield"</code></td></tr>
+                  <tr><td>Browser</td><td><span class="badge badge-warn">EDGE</span> Chrome absent</td><td>Load unpacked MV3 in <code>edge://extensions</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>4-Step Safe Soutenance Demo Script</h3>
+            <ol class="todo-list" style="margin-top:4px;">
+              <li><strong>Normal Site:</strong> Browse a popular site (e.g. <code>github.com</code>) &rarr; popup shows green <code>LOW RISK</code> (allowlist cap &le; 10).</li>
+              <li><strong>Legitimate Login:</strong> Open a real login page &rarr; password field fires (+10) without panic, showing clear plain-English reason.</li>
+              <li><strong>Replay Phishing Snapshot:</strong> Trigger Replay Demo Mode in the popup &rarr; red <code>LIKELY PHISHING</code> warning with zero live malicious traffic.</li>
+              <li><strong>Backend Offline Check:</strong> Stop Flask (`Ctrl+C`) &rarr; popup turns grey <code>BACKEND OFFLINE</code> within &le; 4.2s, plus show <code>GET /dashboard</code> telemetry &amp; Allowlist ON/OFF metrics.</li>
+            </ol>
+          </div>
         </div>
       </section>
     </main>
@@ -1273,37 +1085,37 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
     I1: {
       title: "Contract I1 — Flask API Request & Response (Owner: B)",
       summary: "Single HTTP boundary between browser extension and Flask backend: POST /api/v1/analyze (plus GET /health and GET /dashboard).",
-      freeze: "Freeze by end of Week 1 · Verified via tests/test_api_contract.py",
-      code: '// Request (Extension -> Flask)\n{\n  "url": "https://example-login.test/verify",\n  "content": {\n    "has_password_field": true,\n    "form_action_domains": ["collector.test"],\n    "title": "Sign in to your account",\n    "brand_hits": ["examplebank"],\n    "hidden_iframes": 0,\n    "offdomain_link_ratio": 0.40\n  }\n}\n\n// Response (Flask -> Extension) — Illustrative PDF p.6 snippet (under 0-29/30-59/60-100 thresholds, 65 maps to "likely_phishing")\n{\n  "score": 65,\n  "level": "suspicious", // "low" | "suspicious" | "likely_phishing"\n  "reasons": [\n    { "id": "form_third_party", "points": 25, "text": "Your data would be sent to another website." }\n  ],\n  "unknown": ["whois"],  // e.g. ["whois", "tls"]\n  "model_proba": null,   // null when optional ML disabled\n  "took_ms": 840\n}'
+      freeze: "Frozen in docs/interfaces/I1_analyze_api.json",
+      code: '// Request (Extension -> Flask)\n{\n  "url": "https://example-login.test/verify",\n  "content": {\n    "has_password_field": true,\n    "form_action_domains": ["collector.test"],\n    "title": "Sign in to your account",\n    "brand_hits": ["examplebank"],\n    "hidden_iframes": 0,\n    "offdomain_link_ratio": 0.40\n  }\n}\n\n// Response (Flask -> Extension)\n{\n  "score": 65,\n  "level": "likely_phishing", // "low" (0-29) | "suspicious" (30-59) | "likely_phishing" (60-100)\n  "reasons": [\n    { "id": "form_third_party", "points": 25, "text": "Your data would be sent to another website." }\n  ],\n  "unknown": ["whois"],  // e.g. ["whois", "tls"]\n  "model_proba": null,   // null when optional ML disabled\n  "took_ms": 840\n}'
     },
     I2: {
       title: "Contract I2 — Extension Content Signals (Owner: A)",
       summary: "Exact DOM fields extracted by extension/content.js. Privacy invariant: NEVER read input.value or user keystrokes.",
-      freeze: "Freeze by end of Week 1 · Verified on >=20 real sites + schema test",
+      freeze: "Frozen in docs/interfaces/I2_content_signals.json",
       code: '{\n  "has_password_field": true,\n  "form_action_domains": ["collector.example"],\n  "title": "Sign in to your account",\n  "brand_hits": ["examplebank"],\n  "hidden_iframes": 1,\n  "offdomain_link_ratio": 0.62\n}'
     },
     I3: {
       title: "Contract I3 — Indicator Catalogue & Weights (Owner: C)",
-      summary: "C owns stable IDs and plain-English texts in indicators.json PLUS tunable point values in weights.json (with Student A usability input on wording), read by C's scoring/rules.py.",
-      freeze: "Freeze IDs Week 1 · Tune weights on 70% dev set in Week 3",
+      summary: "Student C owns stable IDs and plain-English texts in indicators.json PLUS tunable point values in weights.json (with Student A usability input on wording), read by C's scoring/rules.py.",
+      freeze: "Frozen IDs in docs/interfaces/I3_indicators_weights.md · Tune weights on 70% dev set",
       code: '// backend/phishcore/scoring/weights.json (excerpt)\n{\n  "ip_host": 25,\n  "punycode_mixed_script": 20,\n  "brand_in_subdomain_or_path": 20,\n  "domain_age_lt_30d": 25,\n  "form_third_party": 25,\n  "brand_mismatch_content": 25,\n  "combo_bonus": 15,\n  "allowlist_cap": 10,\n  "thresholds": { "suspicious": 30, "likely_phishing": 60 }\n}'
     },
     I4: {
       title: "Contract I4 — Shared phishcore Python API (Owner: B)",
-      summary: "B's phishcore/__init__.py orchestrates B's URL/lookup features, A's content rules, and C's brand + scoring/rules.py so Flask /api/v1/analyze and eval/run_eval.py never diverge.",
-      freeze: "Freeze Week 1 · Offline snapshot option tested in B8",
+      summary: "B's phishcore/__init__.py orchestrates B's URL/lookup features, A's content rules, and C's brand + scoring/rules.py so Flask and eval/run_eval.py never diverge.",
+      freeze: "Frozen in docs/interfaces/I4_phishcore_api.md",
       code: 'def analyze(\n    url: str,\n    signals: dict,\n    options: dict | None = None  # {"offline_facts": {...}, "use_allowlist": True, "use_ml": False}\n) -> dict:\n    """Returns I1-compatible dict: score, level, reasons, unknown, model_proba, took_ms."""'
     },
     I5: {
       title: "Contract I5 — Dataset & Snapshot Record (Owner: C)",
       summary: "Every labelled URL stores source, collection timestamp, registered domain (for group-splitting), and optional offline facts.",
-      freeze: "Freeze Week 1 · Must track unreachable URLs honestly",
+      freeze: "Frozen in docs/interfaces/I5_dataset_record.json",
       code: '{\n  "url": "http://198.51.100.10/login",\n  "label": 1,\n  "source": "openphish",\n  "collected_at": "2026-11-26T10:00:00Z",\n  "registered_domain": "198.51.100.10",\n  "split": "dev",\n  "reachable": true,\n  "signals": { "has_password_field": true, "form_action_domains": [], "title": "Login", "brand_hits": [], "hidden_iframes": 0, "offdomain_link_ratio": 0.0 },\n  "offline_facts": { "domain_age_days": null, "tls_valid": false, "tls_age_days": null }\n}'
     },
     I6: {
       title: "Contract I6 — Shared URL Test Vectors (>=40 cases, Owner: B)",
       summary: "Single JSON vector file read by BOTH pytest (Python url.py) and Node (extension/lib/urlFeatures.js) to guarantee 100% parity.",
-      freeze: "Complete >=40 vectors by mid-Week 2 · Covers IP, @, Punycode, .co.uk, ports",
+      freeze: "Spec in docs/interfaces/I6_testvectors_spec.md · testvectors/url_features.json",
       code: '[\n  {\n    "url": "https://www.paypal.com@evil-verify.tk/signin",\n    "expected": {\n      "scheme": "https",\n      "host": "evil-verify.tk",\n      "registered_domain": "evil-verify.tk",\n      "is_ip": false,\n      "has_at_symbol": true,\n      "has_punycode": false,\n      "subdomain_depth": 0,\n      "suspicious_tld": true\n    }\n  }\n]'
     }
   };
@@ -1386,136 +1198,264 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
     }
   };
 
-  /* -------------------- DATA: 6 BUILD PHASES -------------------- */
+  /* -------------------- DATA: DEFAULT REPO STATE & 6 PHASES -------------------- */
+  var DEFAULT_COMPLETED = {
+    p0_1: true,
+    p0_2: true,
+    p0_3: true,
+    p1_1: true
+  };
+
   var PHASES = [
     {
       id: "P0",
-      title: "Phase 0 — Environment, Repo & Tooling Setup",
-      time: "~45 min",
+      title: "Phase 0 — Environment, Repo & Starter Files (Already Ready)",
+      time: "Done",
+      collapsedByDefault: true,
       steps: [
         {
           id: "p0_1",
-          title: "Verify isolated Git repo & create Python .venv with uv",
+          statusTag: "ALREADY READY",
+          title: "Isolated Git repo & Python .venv with uv",
           role: "Solo / All",
           priority: "MUST-HAVE",
-          time: "15m",
-          why: "C:\\Users\\kito has a home-level .git with no commits. Using -C and an isolated .venv prevents polluting your global Python or accidentally staging personal files.",
-          cmd: 'cd "C:\\Users\\kito\\Desktop\\LinkShield"\ngit -C "C:\\Users\\kito\\Desktop\\LinkShield" rev-parse --show-toplevel\nuv venv .venv\n.\\.venv\\Scripts\\Activate.ps1\nuv pip install flask flask-cors requests httpx tldextract python-whois idna jsonschema beautifulsoup4 pandas numpy matplotlib pytest',
-          gate: "Done Gate: `rev-parse --show-toplevel` prints `C:/Users/kito/Desktop/LinkShield` and `pytest --version` succeeds inside `.venv`."
+          time: "Done",
+          files: [".venv/", ".gitignore"],
+          todos: [
+            "Open PowerShell inside C:\\Users\\kito\\Desktop\\LinkShield.",
+            "Activate the already-installed environment with .\\.venv\\Scripts\\Activate.ps1.",
+            "Always pass git -C \"C:\\Users\\kito\\Desktop\\LinkShield\" so you never touch C:\\Users\\kito\\.git."
+          ],
+          vibeTier: "SAFE",
+          vibeLabel: "🟢 Safe Boilerplate",
+          vibeRule: "Environment is already configured. Do not install global packages outside .venv.",
+          prompt: "No AI generation needed — verify `.venv` exists and activate it in PowerShell.",
+          cmd: 'cd "C:\\Users\\kito\\Desktop\\LinkShield"\n.\\.venv\\Scripts\\Activate.ps1\ngit -C "C:\\Users\\kito\\Desktop\\LinkShield" rev-parse --show-toplevel',
+          expected: "Prints `C:/Users/kito/Desktop/LinkShield` and activates `(.venv)`."
         },
         {
           id: "p0_2",
-          title: "Scaffold folder skeleton & freeze requirements.txt",
+          statusTag: "ALREADY READY",
+          title: "36 commented starter files & requirements.txt",
           role: "B",
           priority: "MUST-HAVE",
-          time: "15m",
-          why: "Creating the exact agreed folders from p. 23 + WALKTHROUGH.md keeps Student A, B, and C from colliding on files.",
-          cmd: 'mkdir extension, extension\\popup, extension\\lib, extension\\fixtures, backend, backend\\templates, backend\\phishcore, backend\\phishcore\\features, backend\\phishcore\\scoring, data, tests, testvectors, eval, eval\\datasets, eval\\snapshots, eval\\results, docs\\interfaces -Force\nuv pip freeze > requirements.txt',
-          gate: "Done Gate: All directories exist and `requirements.txt` is non-empty."
+          time: "Done",
+          files: ["requirements.txt", "backend/", "extension/", "data/", "eval/", "tests/"],
+          todos: [
+            "Notice all 36 skeleton files are already created with plain-English header comments.",
+            "Read the top comment of any file before editing it so you know its inputs, outputs, and owner.",
+            "Keep requirements.txt updated if you ever add a package."
+          ],
+          vibeTier: "SAFE",
+          vibeLabel: "🟢 Safe Boilerplate",
+          vibeRule: "Directory map is locked so Student A, B, and C never collide on the same file.",
+          prompt: "No AI generation needed — inspect `README.md` for the complete directory map.",
+          cmd: 'python -c "import flask, tldextract, whois, httpx, bs4, jsonschema, pandas, pytest; print(\'DEPS_OK\')"',
+          expected: "Prints `DEPS_OK` with zero import errors."
         },
         {
           id: "p0_3",
-          title: "Make initial safe commit & push to GitHub main",
+          statusTag: "ALREADY READY",
+          title: "Initial repo linked & pushed to GitHub main",
           role: "Solo / All",
           priority: "MUST-HAVE",
-          time: "15m",
-          why: "Your GitHub remote `kito-sql/LinkShield` is PUBLIC. Stage only safe config/docs first; double-check before committing course PDFs.",
-          cmd: 'git -C "C:\\Users\\kito\\Desktop\\LinkShield" add .gitignore requirements.txt docs/\ngit -C "C:\\Users\\kito\\Desktop\\LinkShield" commit -m "chore: initial project skeleton and docs"\ngit -C "C:\\Users\\kito\\Desktop\\LinkShield" push -u origin main',
-          gate: "Done Gate: `git -C ... status -sb` shows `## main...origin/main`."
+          time: "Done",
+          files: [".gitignore", "README.md", "docs/"],
+          todos: [
+            "Confirm origin points to https://github.com/kito-sql/LinkShield.git.",
+            "Keep the two course PDF files untracked locally (repo is public).",
+            "Commit only project files using explicit paths, never `git add -A` from home root."
+          ],
+          vibeTier: "SAFE",
+          vibeLabel: "🟢 Safe Boilerplate",
+          vibeRule: "Git remote and .gitignore are already configured and pushed.",
+          prompt: "No AI generation needed — verify remote status with `git -C ... status -sb`.",
+          cmd: 'git -C "C:\\Users\\kito\\Desktop\\LinkShield" status -sb',
+          expected: "Shows `## main...origin/main`."
         }
       ]
     },
     {
       id: "P1",
-      title: "Phase 1 — Freeze Contracts I1–I6 & End-to-End Vertical Slice",
-      time: "~2–3 h",
+      title: "Phase 1 — Start Here: Vertical Slice (Flask API + Edge Extension)",
+      time: "~1.5–2 h",
+      collapsedByDefault: false,
       steps: [
         {
           id: "p1_1",
-          title: "Commit sample JSON contracts (I1, I2, I3, I5) in docs/interfaces/",
+          statusTag: "ALREADY READY",
+          title: "Frozen Contracts I1–I6 in docs/interfaces/",
           role: "All",
           priority: "MUST-HAVE",
-          time: "30m",
-          why: "Freezing field names first stops Student A from sending `hasPassword` while Student B expects `has_password_field`.",
-          cmd: '# Save sample JSON files in docs/interfaces/i1_request.json, i1_response.json, i2_content.json, i5_dataset.json\npython -c "import json, glob; [json.load(open(f)) for f in glob.glob(\'docs/interfaces/*.json\')]; print(\'All contracts valid JSON\')"',
-          gate: "Done Gate: Valid JSON examples exist for I1–I5 in `docs/interfaces/` and a schema test validates them."
+          time: "Done",
+          files: ["docs/interfaces/I1_analyze_api.json", "docs/interfaces/I2_content_signals.json", "docs/interfaces/I3_indicators_weights.md", "docs/interfaces/I4_phishcore_api.md", "docs/interfaces/I5_dataset_record.json", "docs/interfaces/I6_testvectors_spec.md"],
+          todos: [
+            "Skim the 6 contract files once so field names stay identical across JS and Python.",
+            "Never rename JSON keys (e.g., keep `has_password_field`, never `hasPassword`).",
+            "Use Section 02 (Domain Lab -> Contracts Explorer) whenever you need a quick schema copy."
+          ],
+          vibeTier: "MANUAL",
+          vibeLabel: "🔴 Frozen Boundary",
+          vibeRule: "Contracts I1–I6 are already written and valid JSON. Do not alter field names casually.",
+          prompt: "No changes needed unless the whole team agrees. Validate all JSON examples in `docs/interfaces/`.",
+          cmd: 'python -c "import json, glob; [json.load(open(f, encoding=\'utf-8\')) for f in glob.glob(\'docs/interfaces/*.json\')]; print(\'I1/I2/I5_JSON_OK\')"',
+          expected: "Prints `I1/I2/I5_JSON_OK`."
         },
         {
           id: "p1_2",
-          title: "Build Flask skeleton: GET /health & dummy POST /api/v1/analyze (B1)",
+          statusTag: "DO NEXT",
+          isNext: true,
+          title: "Build minimal Flask server: GET /health & POST /api/v1/analyze (B1)",
           role: "B",
           priority: "MUST-HAVE",
           time: "45m",
-          why: "Unblocks the extension immediately so Student A can test real HTTP calls + CORS before detection logic is finished.",
-          cmd: 'python backend\\app.py\n# In another PowerShell window:\nInvoke-RestMethod http://127.0.0.1:5000/health',
-          gate: "Done Gate: `GET /health` returns `{status: 'ok'}` and `POST /api/v1/analyze` returns valid Contract I1 JSON."
+          files: ["backend/app.py", "backend/phishcore/__init__.py", "docs/interfaces/I1_analyze_api.json"],
+          todos: [
+            "Open `backend/app.py` and read its top guide comment.",
+            "Implement `GET /health` returning `{\"status\": \"ok\"}` and `POST /api/v1/analyze` validating `{url, content}` (max 64 KB).",
+            "Call `phishcore.analyze(url, content)` (which can return a clean Contract I1 stub until Phase 2 rules land).",
+            "Enable `flask-cors` ONLY for `chrome-extension://*`, `moz-extension://*`, and `http://127.0.0.1:5000`."
+          ],
+          vibeTier: "SAFE",
+          vibeLabel: "🟢 Safe to Vibe-Code",
+          vibeRule: "Flask routing and CORS boilerplate are safe to generate; manually verify CORS origins and max body size.",
+          prompt: "Implement `backend/app.py` with Flask and `flask-cors`. Restrict CORS origins to `chrome-extension://*`, `moz-extension://*`, and `http://127.0.0.1:5000`. Enforce `MAX_CONTENT_LENGTH = 64 * 1024`. Add `GET /health` -> `{\"status\": \"ok\"}`, `POST /api/v1/analyze` validating Contract I1 `{url, content}` and returning `phishcore.analyze(url, content)` (with HTTP 400 on missing/invalid JSON), and `GET /dashboard` serving `backend/templates/dashboard.html`. Also add a minimal Contract I1 return in `backend/phishcore/__init__.py` so `/api/v1/analyze` works end-to-end immediately.",
+          cmd: 'python -m py_compile backend\\app.py backend\\phishcore\\__init__.py\npython backend\\app.py\n# In a 2nd PowerShell window:\nInvoke-RestMethod http://127.0.0.1:5000/health',
+          expected: "PowerShell prints `status : ok` and `POST /api/v1/analyze` returns valid Contract I1 JSON."
         },
         {
           id: "p1_3",
-          title: "Build Edge MV3 extension skeleton + 5-state Mock Popup (A1, A2)",
+          statusTag: "DO NEXT",
+          isNext: true,
+          title: "Wire Edge MV3 extension skeleton & 6-state Popup (A1, A2)",
           role: "A",
           priority: "MUST-HAVE",
           time: "60m",
-          why: "Chrome is not installed locally; Microsoft Edge loads MV3 extensions identically via `edge://extensions` (Developer Mode -> Load unpacked).",
-          cmd: 'start msedge "edge://extensions"\n# Toggle Developer Mode ON -> Load unpacked -> select C:\\Users\\kito\\Desktop\\LinkShield\\extension',
-          gate: "Done Gate: Extension loads with zero manifest errors and popup switches all 5 mock states cleanly."
+          files: ["extension/manifest.json", "extension/background.js", "extension/popup/popup.html", "extension/popup/popup.css", "extension/popup/popup.js"],
+          todos: [
+            "Open the 5 starter files in `extension/` and read their top guide comments.",
+            "Keep minimal MV3 permissions (`activeTab`, `storage`, `host_permissions` for `http://127.0.0.1:5000/*`).",
+            "Render symbol + word + score /100, Top 3 reasons, expandable Details drawer, and Replay Demo selector in `popup.js`.",
+            "Load the `extension/` folder unpacked in Microsoft Edge (`edge://extensions` -> Developer Mode -> Load unpacked)."
+          ],
+          vibeTier: "SAFE",
+          vibeLabel: "🟢 Safe to Vibe-Code",
+          vibeRule: "Popup HTML/CSS and MV3 wiring are safe to generate; verify all 6 states (Low, Suspicious, Phishing, Offline, Unknown, Replay) render clearly.",
+          prompt: "Complete `extension/manifest.json`, `extension/background.js`, and `extension/popup/popup.{html,css,js}` for Microsoft Edge MV3. Use minimal permissions (`activeTab`, `storage`, and `http://127.0.0.1:5000/*`). Consume Contract I1 JSON (`score`, `level`, `reasons`, `unknown`, `took_ms`) and render: symbol + label (`low`, `suspicious`, `likely_phishing`, `offline`, `unknown`), score/100, Top 3 reasons, expandable Details drawer, and a Replay Demo fixture switcher. Never show green when backend is offline or checks are unknown.",
+          cmd: 'node --check extension\\background.js\nnode --check extension\\popup\\popup.js\nstart msedge "edge://extensions"',
+          expected: "`node --check` passes with 0 errors and Edge loads `extension/` with 0 manifest warnings."
         }
       ]
     },
     {
       id: "P2",
-      title: "Phase 2 — Core Detection & Python/JS Parity",
+      title: "Phase 2 — Core Detection, Parity & Scoring Engine",
       time: "~4–5 h",
+      collapsedByDefault: false,
       steps: [
         {
           id: "p2_1",
-          title: "Write >=40 URL test vectors in testvectors/url_features.json (B2 / I6)",
+          statusTag: "PHASE 2",
+          title: "Write >=40 shared URL test vectors (B2 / Contract I6)",
           role: "B",
           priority: "MUST-HAVE",
           time: "45m",
-          why: "Naive `.split('.')` breaks on `.co.uk`, `@`, IPv6, ports, and `xn--` Punycode. Shared vectors prevent Python and JS from ever disagreeing.",
-          cmd: 'pytest tests\\test_url.py -v',
-          gate: "Done Gate: At least 40 vectors cover IP, `@`, `xn--`, deep `.co.uk`, ports, and long URLs."
+          files: ["testvectors/url_features.json", "docs/interfaces/I6_testvectors_spec.md"],
+          todos: [
+            "Open `testvectors/url_features.json` and `docs/interfaces/I6_testvectors_spec.md`.",
+            "Add at least 40 test cases covering IPv4, IPv6, `@` userinfo traps, `xn--` Punycode, `.co.uk`/`.com.au` PSL domains, deep subdomains (>3), ports, >75 chars, and suspicious TLDs.",
+            "Validate JSON syntax before writing Python and JS parsers against it."
+          ],
+          vibeTier: "MANUAL",
+          vibeLabel: "🔴 Write / Verify Manually",
+          vibeRule: "Verify every `expected` field by hand so bad test expectations do not corrupt both Python and JS.",
+          prompt: "Populate `testvectors/url_features.json` following `docs/interfaces/I6_testvectors_spec.md` with at least 45 diverse URL test vectors: normal HTTPS logins, HTTP pages, raw IPv4/IPv6 hosts, `@` userinfo deception, `xn--` Punycode, mixed-script Unicode, `.co.uk`/`.org.uk`/`.com.au` multi-part suffixes, >3 subdomain levels, ports, >75 character URLs, and suspicious TLDs.",
+          cmd: 'python -c "import json; v=json.load(open(\'testvectors/url_features.json\', encoding=\'utf-8\')); print(\'vectors:\', len(v))"',
+          expected: "Prints `vectors: 40` (or more) with valid JSON."
         },
         {
           id: "p2_2",
-          title: "Implement backend/phishcore/features/url.py & extension/lib/urlFeatures.js (B3, A5)",
+          statusTag: "PHASE 2",
+          title: "Implement Python url.py & JS urlFeatures.js with 100% I6 parity (B3, A5)",
           role: "B",
           priority: "MUST-HAVE",
           time: "75m",
-          why: "Using `urllib.parse` + `tldextract` in Python and `new URL()` + Public Suffix rules in JS ensures exact parity without making JS a second scoring authority.",
+          files: ["backend/phishcore/features/url.py", "extension/lib/urlFeatures.js", "tests/test_url.py", "tests/test_url_js.mjs"],
+          todos: [
+            "Read the top comments in `url.py` and `urlFeatures.js`.",
+            "Implement `extract_url_features(url)` in Python (`urllib.parse`, `tldextract`, `ipaddress`, `idna`) for the 8 URL indicators + HTTP check.",
+            "Mirror exact logic in `extension/lib/urlFeatures.js` WITHOUT putting scoring weights inside JS.",
+            "Run BOTH `pytest tests\\test_url.py` and `node --test tests\\test_url_js.mjs` against all I6 vectors."
+          ],
+          vibeTier: "MANUAL",
+          vibeLabel: "🔴 Write / Verify Manually",
+          vibeRule: "Never rely on naive `.split('.')`. Both Python and JS test suites must pass 100% of `testvectors/url_features.json`.",
+          prompt: "Implement `extract_url_features(url)` in `backend/phishcore/features/url.py` (`urllib.parse`, `tldextract`, `ipaddress`, `idna`) and mirror exact feature extraction in `extension/lib/urlFeatures.js` (NO scoring weights in JS). Write assertions in `tests/test_url.py` and `tests/test_url_js.mjs` verifying 100% parity on every entry in `testvectors/url_features.json`.",
           cmd: 'pytest tests\\test_url.py -v; node --test tests\\test_url_js.mjs',
-          gate: "Done Gate: Both `pytest` and `node --test` pass 100% of I6 vectors."
+          expected: "Both `pytest` and `node --test` pass 100% of I6 vectors with 0 failures."
         },
         {
           id: "p2_3",
+          statusTag: "PHASE 2",
           title: "Implement content.js DOM collector (I2) & content.py rules (A3, A4)",
           role: "A",
           priority: "MUST-HAVE",
           time: "60m",
-          why: "Content script inspects form actions, password presence, hidden iframes, and off-domain link ratio without ever reading typed `.value` fields.",
-          cmd: 'pytest tests\\test_content.py -v',
-          gate: "Done Gate: Tested on 20 normal pages without breaking them; each rule has positive + negative unit tests."
+          files: ["extension/content.js", "backend/phishcore/features/content.py", "tests/test_content.py", "docs/interfaces/I2_content_signals.json"],
+          todos: [
+            "Read the top comments in `extension/content.js` and `backend/phishcore/features/content.py`.",
+            "Extract ONLY Contract I2 fields (`has_password_field`, `form_action_domains`, `title`, `brand_hits`, `hidden_iframes`, `offdomain_link_ratio`).",
+            "STRICT PRIVACY CHECK: verify `content.js` NEVER reads `input.value`, `textarea.value`, cookies, or localStorage.",
+            "Implement the 5 DOM indicator rules in `content.py` with positive and negative unit tests in `tests/test_content.py`."
+          ],
+          vibeTier: "REVIEW",
+          vibeLabel: "🟡 Vibe + Strict Review",
+          vibeRule: "Audit `content.js` manually for `.value` (must be 0 hits) and wrap relative/malformed `form.action` URLs in `try/catch`.",
+          prompt: "Implement `extension/content.js` returning ONLY Contract I2 JSON (`has_password_field`, `form_action_domains`, `title`, `brand_hits`, `hidden_iframes`, `offdomain_link_ratio`). NEVER read `input.value`, `textarea.value`, cookies, or localStorage; wrap `new URL(action, location.href)` in try/catch. Implement the 5 DOM indicator checks in `backend/phishcore/features/content.py` and add unit tests in `tests/test_content.py`.",
+          cmd: 'Select-String -Path extension\\content.js -Pattern "\\.value"\npytest tests\\test_content.py -v',
+          expected: "`Select-String` prints nothing (0 hits for `.value`) and `pytest tests\\test_content.py` passes."
         },
         {
           id: "p2_4",
+          statusTag: "PHASE 2",
           title: "Build scoring/rules.py with weights.json, indicators.json, +15 bonus & allowlist cap (C2b, formerly B6)",
           role: "C",
           priority: "MUST-HAVE",
           time: "60m",
-          why: "Centralizes scoring in ONE place (`backend/phishcore/scoring/`), owned by Student C alongside `data/allowlist.txt` and `tests/test_scoring.py`. Enforces `<= 10` allowlist cap unless `form_third_party` fires, and ranks Top 3 reasons by points.",
+          files: ["backend/phishcore/scoring/__init__.py", "backend/phishcore/scoring/rules.py", "backend/phishcore/scoring/indicators.json", "backend/phishcore/scoring/weights.json", "data/allowlist.txt", "tests/test_scoring.py"],
+          todos: [
+            "Read the top comments in `scoring/rules.py`, `indicators.json`, `weights.json`, and `tests/test_scoring.py` (all owned by Student C).",
+            "Load weights from `weights.json`, plain-English texts from `indicators.json`, and trusted domains from `data/allowlist.txt`.",
+            "Add +15 combo bonus ONLY when `has_password_field` AND (`domain_age_lt_30d` OR `brand_mismatch_content`).",
+            "Cap score `<= 10` on `data/allowlist.txt` domains UNLESS `form_third_party` fires; clamp `0..100`, map `0-29 low` / `30-59 suspicious` / `60-100 likely_phishing`, sort reasons descending by points."
+          ],
+          vibeTier: "MANUAL",
+          vibeLabel: "🔴 Write / Verify Manually",
+          vibeRule: "Single scoring truth for live Flask and offline eval. Verify combo bonus, allowlist bypass, 0..100 clamp, and reason tie-breaking line by line.",
+          prompt: "Implement `backend/phishcore/scoring/rules.py` (Student C, Task C2b) loading weights from `weights.json`, messages from `indicators.json` (Contract I3), and domains from `data/allowlist.txt`. Apply +15 combo bonus ONLY when `has_password_field` AND (`domain_age_lt_30d` OR `brand_mismatch_content`). Apply allowlist cap (`<= 10`) ONLY when registered domain is in `data/allowlist.txt` AND `form_third_party` is False. Clamp `0..100`, map `0-29 low`, `30-59 suspicious`, `60-100 likely_phishing`, sort reasons descending by points, and write comprehensive tests in `tests/test_scoring.py`.",
           cmd: 'pytest tests\\test_scoring.py -v',
-          gate: "Done Gate: Unit tests verify +15 combo bonus, allowlist cap + bypass, score=100 cap, and deterministic reason ordering."
+          expected: "All tests pass verifying +15 combo bonus, allowlist cap + 3rd-party form bypass, 100 clamp, and deterministic Top 3 reasons."
         },
         {
           id: "p2_5",
-          title: "Implement RDAP/WHOIS age (3s timeout) + TLS check + SQLite 24h cache (B4, B5)",
+          statusTag: "PHASE 2",
+          title: "Implement RDAP/WHOIS age (3s timeout) + TLS check + 24h SQLite cache (B4, B5)",
           role: "B",
           priority: "SHOULD-HAVE",
           time: "75m",
-          why: "Network checks are slow and fail often (GDPR redaction, timeouts). Running RDAP + TLS concurrently with 3s limits and caching 24h by registered domain keeps latency fast.",
+          files: ["backend/phishcore/features/whois_age.py", "backend/phishcore/features/tls_check.py", "backend/phishcore/cache.py", "backend/phishcore/__init__.py", "tests/test_whois_tls.py"],
+          todos: [
+            "Read the top comments in `whois_age.py`, `tls_check.py`, `cache.py`, and `phishcore/__init__.py`.",
+            "Run RDAP/WHOIS and TLS checks concurrently via `ThreadPoolExecutor(max_workers=2)` with strict 3.0s timeouts.",
+            "Cache results by `registered_domain` in SQLite for 24 hours (`cache.py`), and support `options={'offline_facts': ...}` inside `phishcore.analyze()` (Contract I4).",
+            "On ANY timeout, GDPR redaction, or socket error, return `unknown` and append `'whois'` or `'tls'` to `unknown[]` — NEVER return 0-risk 'safe'."
+          ],
+          vibeTier: "REVIEW",
+          vibeLabel: "🟡 Vibe + Strict Review",
+          vibeRule: "Verify mocked timeout tests return `unknown` within <= 3.2s and never mark failed lookups as safe.",
+          prompt: "Implement `whois_age.py` (RDAP lookup, 3.0s timeout), `tls_check.py` (port 443 SSL/hostname/age < 14d check, 3.0s timeout), and `cache.py` (24h SQLite cache keyed by registered domain). Wire them concurrently in `backend/phishcore/__init__.py` (`analyze(url, signals, options)`) supporting `offline_facts` and `use_allowlist`. On any timeout or error, append `'whois'`/`'tls'` to `unknown[]` and test in `tests/test_whois_tls.py`.",
           cmd: 'pytest tests\\test_whois_tls.py -v',
-          gate: "Done Gate: Mocked timeout tests return `unknown` within <= 3.2s; cache hit avoids repeat network calls."
+          expected: "Mocked timeout & cache-hit tests pass within <= 3.2s."
         }
       ]
     },
@@ -1523,83 +1463,157 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
       id: "P3",
       title: "Phase 3 — Brand Data, Allowlist, Safe Snapshots & Offline Eval",
       time: "~4–5 h",
+      collapsedByDefault: false,
       steps: [
         {
           id: "p3_1",
+          statusTag: "PHASE 3",
           title: "Build data/brands.json (20–30 brands), data/allowlist.txt & brand.py (C2)",
           role: "C",
           priority: "SHOULD-HAVE",
           time: "60m",
-          why: "Catches `paypal-verify.example` and typosquatting via Levenshtein/similarity checks while respecting official domains.",
-          cmd: 'pytest tests\\test_brand.py -v',
-          gate: "Done Gate: Official domain returns no mismatch; fake subdomain/title mismatch triggers `brand_mismatch`."
+          files: ["data/brands.json", "data/allowlist.txt", "backend/phishcore/features/brand.py"],
+          todos: [
+            "Populate `data/brands.json` with 20–30 commonly impersonated brands and their official domains.",
+            "Populate `data/allowlist.txt` with popular legitimate domains (one registered domain per line, ignoring `#` comments).",
+            "Implement `brand.py` to detect brand keywords in subdomain/path/title or Levenshtein look-alike domains when NOT on the brand's official domain."
+          ],
+          vibeTier: "REVIEW",
+          vibeLabel: "🟡 Vibe + Strict Review",
+          vibeRule: "Verify official domains (e.g. `accounts.google.com`, `paypal.com`) NEVER trigger `brand_mismatch_content`.",
+          prompt: "Populate `data/brands.json` (25 top brands with official domains and aliases) and `data/allowlist.txt` (popular benign registered domains). Implement `backend/phishcore/features/brand.py` checking `brand_in_subdomain_or_path` and `brand_mismatch_content` (including Levenshtein similarity <= 2 while excluding official brand domains).",
+          cmd: 'python -c "import json; b=json.load(open(\'data/brands.json\', encoding=\'utf-8\')); print(\'brands:\', len(b))" ; python -m py_compile backend\\phishcore\\features\\brand.py',
+          expected: "Valid JSON with 20–30 brands and clean `py_compile`."
         },
         {
           id: "p3_2",
-          title: "Collect labelled dataset (PhishTank/OpenPhish + Tranco + legit logins) & freeze 70/30 split (C3, C4)",
+          statusTag: "PHASE 3",
+          title: "Collect labelled dataset & freeze 70/30 domain-grouped split (C3, C4)",
           role: "C",
           priority: "MUST-HAVE",
           time: "90m",
-          why: "Deduplicate and group by registered domain BEFORE splitting 70% dev / 30% held-out test (`eval/collect.py`). Never tune weights on the 30% held-out test set!",
+          files: ["eval/collect.py", "docs/interfaces/I5_dataset_record.json", "eval/datasets/"],
+          todos: [
+            "Open `eval/collect.py` and read its top guide comment.",
+            "Collect labelled phishing URLs (PhishTank/OpenPhish) + benign URLs (Tranco + real login pages).",
+            "Normalize and deduplicate URLs, then group by `registered_domain` BEFORE splitting 70% `dev.jsonl` / 30% `heldout_test.jsonl`.",
+            "Assert ZERO registered-domain overlap between dev and held-out splits."
+          ],
+          vibeTier: "MANUAL",
+          vibeLabel: "🔴 Write / Verify Manually",
+          vibeRule: "Data leakage (same domain in both dev and test) invalidates your entire report. Never tune weights on `heldout_test.jsonl`.",
+          prompt: "Implement `eval/collect.py` following Contract I5 (`docs/interfaces/I5_dataset_record.json`). Normalize and deduplicate URLs, extract `registered_domain`, perform a deterministic group-split (70% `eval/datasets/dev.jsonl`, 30% `eval/datasets/heldout_test.jsonl`) so no `registered_domain` appears in both splits, and print a `--verify-no-leakage` summary.",
           cmd: 'python eval\\collect.py --verify-no-leakage',
-          gate: "Done Gate: Split report prints zero domain overlap between dev and held-out test, with documented counts/sources."
+          expected: "Prints `0 domain overlaps` between `dev.jsonl` and `heldout_test.jsonl`."
         },
         {
           id: "p3_3",
-          title: "Collect safe offline snapshots (eval/snapshot.py) & build eval/run_eval.py (B8, C5, C6, C7)",
+          statusTag: "PHASE 3",
+          title: "Collect offline snapshots & run dev eval with Allowlist ON/OFF (B8, C5, C6, C7)",
           role: "C",
           priority: "MUST-HAVE",
           time: "90m",
-          why: "Phishing URLs die within hours. Offline snapshots let `run_eval.py` call `phishcore.analyze(..., options={'offline': True})` reproducibly and compare Allowlist ON vs OFF.",
+          files: ["eval/snapshot.py", "eval/run_eval.py", "eval/snapshots/", "eval/results/"],
+          todos: [
+            "Open `eval/snapshot.py` and `eval/run_eval.py` and read their top comments.",
+            "Save safe offline HTML/header/RDAP/TLS facts via `snapshot.py` (recording unreachable URLs honestly, never deleting them silently).",
+            "In `run_eval.py`, call `phishcore.analyze(url, signals, {'offline_facts': ..., 'use_allowlist': ...})` directly (no HTTP server needed).",
+            "Output Confusion Matrix, Recall, FPR, Precision, F1, median `took_ms`, ROC/AUC PNG, and Allowlist ON vs OFF comparison on `dev`."
+          ],
+          vibeTier: "MANUAL",
+          vibeLabel: "🔴 Write / Verify Manually",
+          vibeRule: "Verify `run_eval.py` compares Allowlist ON vs OFF honestly and logs unreachable URL counts.",
+          prompt: "Implement `eval/snapshot.py` (safe timeouts, record `reachable: bool`, extract Contract I2 DOM signals offline with BeautifulSoup) and `eval/run_eval.py`. In `run_eval.py`, call `phishcore.analyze()` directly with `offline_facts` (no HTTP), compute Confusion Matrix, Recall, FPR, Precision, F1, median `took_ms`, save a matplotlib ROC/AUC PNG + `eval/results/summary.json`, and support `--compare-allowlist`.",
           cmd: 'python eval\\snapshot.py --split dev\npython eval\\run_eval.py --split dev --compare-allowlist',
-          gate: "Done Gate: One command outputs Confusion Matrix, Recall, FPR, Precision, F1, median `took_ms`, and ROC/AUC plot."
+          expected: "Outputs metrics table, Allowlist ON vs OFF comparison, `summary.json`, and ROC PNG in `eval/results/`."
         },
         {
           id: "p3_4",
+          statusTag: "PHASE 3",
           title: "Optional: ML baseline comparison (LogisticRegression / RandomForest) (C8, B9)",
           role: "C",
           priority: "OPTIONAL",
           time: "60m",
-          why: "Only start after rule-based eval passes! Never replace the rule score silently — return `model_proba` alongside it and report honestly if ML does not help.",
+          files: ["eval/ml.py", "backend/phishcore/__init__.py"],
+          todos: [
+            "Skip this card unless all MUST-HAVE rule-based tests and dev eval already pass!",
+            "Train a lightweight baseline on `dev.jsonl` features in `eval/ml.py` and compare 5-fold CV against rules.",
+            "Expose `model_proba` in Contract I1 only when `use_ml=True`; keep `use_ml=False` identical to rule-only scoring."
+          ],
+          vibeTier: "REVIEW",
+          vibeLabel: "🟡 Vibe + Strict Review",
+          vibeRule: "Never silently replace rule scores with ML predictions; report honestly if rules outperform ML.",
+          prompt: "Implement `eval/ml.py` training a baseline LogisticRegression/RandomForest on `dev.jsonl` extracted features with 5-fold domain-grouped CV and printing a side-by-side comparison against the rule-based scorer.",
           cmd: 'python eval\\ml.py --cv 5 --compare-rules',
-          gate: "Done Gate: Turning `use_ml=False` yields bit-for-bit identical rule-only scores."
+          expected: "Prints CV comparison table; turning `use_ml=False` yields identical rule-only scores."
         }
       ]
     },
     {
       id: "P4",
-      title: "Phase 4 — Hardening, Monitoring Dashboard & Replay Demo",
+      title: "Phase 4 — Security Hardening, Live Extension & Dashboard",
       time: "~3–4 h",
+      collapsedByDefault: false,
       steps: [
         {
           id: "p4_1",
-          title: "Add SSRF guard (block loopback/private/link-local IPs), strict URL scheme & CORS (B7)",
+          statusTag: "PHASE 4",
+          title: "Add SSRF guard (block loopback/private/link-local IPs) & strict scheme check (B7)",
           role: "B",
           priority: "MUST-HAVE",
           time: "45m",
-          why: "An API that fetches TLS/RDAP for arbitrary URLs can be abused to scan `127.0.0.1` or `169.254.169.254` unless private/reserved IPs are rejected before socket calls.",
+          files: ["backend/app.py", "backend/phishcore/features/whois_age.py", "backend/phishcore/features/tls_check.py", "tests/test_api_security.py"],
+          todos: [
+            "Reject non-`http`/`https` schemes (e.g., `file://`, `javascript:`, `ftp://`) with HTTP 400.",
+            "Resolve hostname and block loopback (`127.0.0.1`), private (`10.x`, `172.16.x`, `192.168.x`), link-local (`169.254.x`), multicast, and reserved IPs BEFORE any RDAP/TLS socket call.",
+            "Write automated security tests in `tests/test_api_security.py`."
+          ],
+          vibeTier: "MANUAL",
+          vibeLabel: "🔴 Write / Verify Manually",
+          vibeRule: "Critical security boundary — verify private/loopback IPs are blocked BEFORE any outbound network call.",
+          prompt: "In Student B's SSRF guard (`backend/app.py` and lookup helpers), enforce `scheme in ('http', 'https')`, resolve host IPs via `socket.getaddrinfo`, and reject `is_loopback`, `is_private`, `is_link_local`, `is_multicast`, or `is_reserved` BEFORE any RDAP or TLS socket connection. Return HTTP 400 and test all blocked targets in `tests/test_api_security.py`.",
           cmd: 'pytest tests\\test_api_security.py -v',
-          gate: "Done Gate: `http://127.0.0.1`, `http://10.0.0.1`, and `file:///etc/passwd` return HTTP 400 before any outbound lookup."
+          expected: "`http://127.0.0.1`, `http://10.0.0.1`, and `file:///etc/passwd` return HTTP 400 and all tests pass."
         },
         {
           id: "p4_2",
-          title: "Connect Edge extension to live Flask API with 4s timeout + honest offline state (A6, A7)",
+          statusTag: "PHASE 4",
+          title: "Connect Edge extension to live Flask API with 4s timeout + honest offline UI (A6, A7)",
           role: "A",
           priority: "MUST-HAVE",
           time: "60m",
-          why: "Stopping Flask must immediately display an honest 'Backend Offline' banner instead of spinning forever or looking green.",
-          cmd: '# Start Flask, browse 5 normal/login sites in Edge, then Ctrl+C Flask and re-check popup',
-          gate: "Done Gate: Live sites score cleanly; stopping Flask triggers visible offline UI within <= 4.2s."
+          files: ["extension/background.js", "extension/content.js", "extension/popup/popup.js"],
+          todos: [
+            "Send `{url, content}` from `background.js` to `http://127.0.0.1:5000/api/v1/analyze` using `AbortController` with a 4,000 ms timeout.",
+            "Cache tab verdicts briefly and update the extension badge color/text cleanly.",
+            "Stop Flask (`Ctrl+C`) and verify the popup switches to grey `BACKEND OFFLINE` within <= 4.2s (never green!)."
+          ],
+          vibeTier: "REVIEW",
+          vibeLabel: "🟡 Vibe + Strict Review",
+          vibeRule: "Test both Flask running and Flask stopped in Microsoft Edge.",
+          prompt: "Wire `extension/background.js` to collect Contract I2 signals from `content.js` and POST `{url, content}` to `http://127.0.0.1:5000/api/v1/analyze` with a 4,000 ms `AbortController` timeout. On timeout or network failure, run `urlFeatures.js` quick checks and return an honest `offline` state to `popup.js`.",
+          cmd: 'python backend\\app.py\n# Browse 3–5 sites in Edge, check popup, then Ctrl+C Flask and re-open popup',
+          expected: "Live sites score in < 1s; stopping Flask triggers visible `BACKEND OFFLINE` state within <= 4.2s."
         },
         {
           id: "p4_3",
-          title: "Add Flask GET /dashboard Telemetry & Eval Console + Replay Demo Mode (A9)",
+          statusTag: "PHASE 4",
+          title: "Build Flask GET /dashboard Telemetry Console & Replay Demo Mode (A9)",
           role: "A / B",
           priority: "SHOULD-HAVE",
           time: "75m",
-          why: "Gives your jury live proof of `took_ms` latency, cache hits, RDAP unknown rate, and offline TP/FP metrics — plus safe Replay phishing demo.",
+          files: ["backend/templates/dashboard.html", "backend/app.py", "extension/popup/popup.js"],
+          todos: [
+            "Keep an in-memory ring buffer of recent `/api/v1/analyze` scans in `backend/app.py` (Student B).",
+            "Render recent scans, SQLite cache stats, `unknown` rate, and `eval/results/summary.json` metrics in `backend/templates/dashboard.html` (no external CDNs).",
+            "Add Replay Demo fixtures in `extension/popup/popup.js` (Student A) so you can demonstrate phishing detection offline."
+          ],
+          vibeTier: "SAFE",
+          vibeLabel: "🟢 Safe to Vibe-Code",
+          vibeRule: "Dashboard HTML/JS and replay UI are safe to vibe-code; verify zero external CDN URLs in `dashboard.html`.",
+          prompt: "Build `backend/templates/dashboard.html` (single self-contained HTML file with inline CSS/JS, zero CDN links) served by `GET /dashboard` in `backend/app.py`. Show recent scan logs (URL, score, level, top reason, `unknown[]`, `took_ms`), SQLite cache hit counts, and Allowlist ON/OFF metrics loaded from `eval/results/summary.json`.",
           cmd: 'start msedge "http://127.0.0.1:5000/dashboard"',
-          gate: "Done Gate: `/dashboard` renders live scan logs & eval summary; Replay Demo triggers phishing popup without internet."
+          expected: "`/dashboard` renders live scan telemetry & eval summary cleanly with 0 console errors."
         }
       ]
     },
@@ -1607,121 +1621,76 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
       id: "P5",
       title: "Phase 5 — Usability Test, Final Held-Out Eval & Soutenance",
       time: "~3 h",
+      collapsedByDefault: false,
       steps: [
         {
           id: "p5_1",
-          title: "Run 5-classmate usability test on 3 safe/replayed cases & refine wording (A8)",
+          statusTag: "PHASE 5",
+          title: "Run 5-classmate usability test on 3 cases & refine alert wording (A8)",
           role: "A",
           priority: "MUST-HAVE",
           time: "45m",
-          why: "Engineering score criteria explicitly grade 'ergonomie de l'alerte'. Recording before/after wording improvements proves user-centered design.",
-          cmd: '# Record 5 users x 3 cases in docs/usability_notes.md and update indicators.json wording',
-          gate: "Done Gate: Before/after wording table completed; all 5 classmates identify why the alert fired."
+          files: ["docs/usability_notes.md", "backend/phishcore/scoring/indicators.json"],
+          todos: [
+            "Test 5 classmates on 3 safe/replayed cases (normal login, suspicious URL, replayed phishing).",
+            "Ask each person what the verdict means and why it fired without explaining it first.",
+            "Log before/after wording improvements in `docs/usability_notes.md` and coordinate any clearer text updates in Student C's `indicators.json`."
+          ],
+          vibeTier: "MANUAL",
+          vibeLabel: "🔴 Human Evaluation",
+          vibeRule: "Real 5x3 classmate feedback directly proves alert ergonomics in your report.",
+          prompt: "Create a concise markdown template for `docs/usability_notes.md` recording 5 testers x 3 scenarios, comprehension score, and before/after reason-text improvements.",
+          cmd: '# Save findings in docs/usability_notes.md and validate indicators.json:\npython -c "import json; json.load(open(\'backend/phishcore/scoring/indicators.json\', encoding=\'utf-8\')); print(\'INDICATORS_JSON_OK\')"',
+          expected: "Before/after wording table completed; all 5 testers understand why alerts fired."
         },
         {
           id: "p5_2",
+          statusTag: "PHASE 5",
           title: "Freeze weights.json and run held-out 30% test set ONCE (C9)",
           role: "C",
           priority: "MUST-HAVE",
           time: "45m",
-          why: "Running the held-out test set only once after freezing weights keeps your reported Recall and FPR scientifically honest.",
-          cmd: 'python eval\\run_eval.py --split heldout --compare-allowlist',
-          gate: "Done Gate: Final metrics, confusion matrix, unreachable URL count, and allowlist ON/OFF table saved."
+          files: ["backend/phishcore/scoring/weights.json", "eval/run_eval.py", "eval/datasets/heldout_test.jsonl", "eval/results/"],
+          todos: [
+            "Stop all weight tuning and freeze `backend/phishcore/scoring/weights.json`.",
+            "Run offline snapshots and `eval/run_eval.py` on `--split heldout` ONCE with `--compare-allowlist`.",
+            "Record final Recall, FPR, Confusion Matrix, unreachable URL count, and Allowlist ON vs OFF table in your report."
+          ],
+          vibeTier: "MANUAL",
+          vibeLabel: "🔴 Scientific Integrity",
+          vibeRule: "Running the held-out 30% split only once after freezing weights keeps your evaluation metrics scientifically honest.",
+          prompt: "No new code needed — execute `eval/snapshot.py --split heldout` and `eval/run_eval.py --split heldout --compare-allowlist` once, and archive the resulting metrics.",
+          cmd: 'python eval\\snapshot.py --split heldout\npython eval\\run_eval.py --split heldout --compare-allowlist',
+          expected: "Final Confusion Matrix, Recall, FPR, unreachable URL count, and Allowlist ON/OFF table saved."
         },
         {
           id: "p5_3",
-          title: "Rehearse 4-step safe live soutenance script on fresh setup (A9, B10)",
+          statusTag: "PHASE 5",
+          title: "Run full test suite & rehearse 4-step live soutenance demo (A9, B10)",
           role: "All",
           priority: "MUST-HAVE",
           time: "60m",
-          why: "Rehearsing (1) normal site, (2) legit login, (3) Replay phishing snapshot, (4) Flask stopped offline test eliminates live-demo panic.",
+          files: ["tests/", "README.md", "backend/app.py", "extension/"],
+          todos: [
+            "Run the complete Python + Node test suites (`pytest -q` and `node --test tests\\test_url_js.mjs`).",
+            "Verify a teammate can follow `README.md` from scratch on a clean terminal.",
+            "Rehearse the 4-step demo: (1) normal site, (2) legit login, (3) Replay phishing snapshot, (4) Flask stopped offline check."
+          ],
+          vibeTier: "MANUAL",
+          vibeLabel: "🔴 Final Verification",
+          vibeRule: "Confirm every test passes after your final edit and rehearse the exact 4-step demo script.",
+          prompt: "No new code needed — run full regression tests and rehearse the 4-step soutenance flow.",
           cmd: 'pytest -q; node --test tests\\test_url_js.mjs',
-          gate: "Done Gate: Teammate clones fresh, installs via README, passes all tests, and runs the 4-step demo smoothly."
+          expected: "100% of pytest and Node tests pass with 0 failures; 4-step demo runs smoothly."
         }
       ]
     }
   ];
 
-  /* -------------------- DATA: VIBE-CODING MATRIX -------------------- */
-  var VIBE_MATRIX = [
-    {
-      file: "extension/manifest.json & extension/popup/*",
-      tier: "SAFE",
-      tierLabel: "🟢 Safe to Vibe-Code",
-      owner: "Student A",
-      why: "Standard MV3 permissions (`activeTab`, `tabs`, `storage`, `host_permissions` for `http://127.0.0.1:5000/*`) and accessible popup HTML/CSS.",
-      verify: "Load unpacked in `edge://extensions` -> check 0 warnings + test all 6 popup states.",
-      prompt: "Create a Chrome/Edge Manifest V3 extension skeleton in `extension/` (`manifest.json`, `popup/popup.html`, `popup/popup.css`, `popup/popup.js`). Request only minimal permissions (`activeTab`, `storage`, and host_permission `http://127.0.0.1:5000/*`). In `popup.js`, consume Contract I1 JSON (`score`, `level`, `reasons`, `unknown`, `took_ms`) and display: symbol + text level (`low`, `suspicious`, `likely_phishing`, `offline`, `unknown`), numeric score /100, Top 3 reasons, an expandable Details drawer for remaining reasons, and a Replay Demo fixture selector. Use high-contrast colors plus symbols (never color alone)."
-    },
-    {
-      file: "backend/app.py (/health, /dashboard, CORS)",
-      tier: "SAFE",
-      tierLabel: "🟢 Safe to Vibe-Code",
-      owner: "Student B",
-      why: "Flask HTTP wiring, JSON validation, and serving the self-contained `/dashboard` HTML telemetry view are standard boilerplate (SSRF check reviewed separately).",
-      verify: "`Invoke-RestMethod http://127.0.0.1:5000/health` and open `http://127.0.0.1:5000/dashboard`.",
-      prompt: "Create `backend/app.py` with Flask and `flask-cors`. Restrict CORS to browser extension origins (`chrome-extension://*`, `moz-extension://*`) and `http://127.0.0.1:5000`. Limit request body to 64 KB. Implement `GET /health`, `POST /api/v1/analyze` (validating Contract I1 JSON `{url, content}` and calling `phishcore.analyze`), and `GET /dashboard` serving a single-file HTML/JS telemetry view reading recent scan logs from an in-memory ring buffer + SQLite stats + `eval/results/summary.json`. Include zero external CDN links."
-    },
-    {
-      file: "extension/content.js (DOM Signal Collector)",
-      tier: "REVIEW",
-      tierLabel: "🟡 Vibe + Strict Review",
-      owner: "Student A",
-      why: "Safe to draft with AI, but you MUST manually audit that it NEVER accesses `.value` of any `<input>`, never transmits page text/cookies, and safely handles malformed `form.action` URLs.",
-      verify: "Grep `content.js` for `.value` (must be 0 hits) and test on 20 real sites.",
-      prompt: "Write `extension/content.js` to extract ONLY Contract I2 JSON: `{has_password_field: bool, form_action_domains: string[], title: string, brand_hits: string[], hidden_iframes: number, offdomain_link_ratio: number}`. STRICT PRIVACY RULE: NEVER read `input.value`, `textarea.value`, cookies, or localStorage. Wrap `new URL(action, location.href)` in try/catch for relative/malformed actions. Return `hidden_iframes` counting `display:none`, `visibility:hidden`, or `width/height <= 1`."
-    },
-    {
-      file: "backend/phishcore/features/whois_age.py & tls_check.py",
-      tier: "REVIEW",
-      tierLabel: "🟡 Vibe + Strict Review",
-      owner: "Student B",
-      why: "Network timeouts, GDPR redactions, and SSL socket errors can hang Flask or silently return false safety if not audited.",
-      verify: "Run `pytest tests/test_whois_tls.py -v` with mocked timeouts -> must return `unknown`, never `safe`.",
-      prompt: "Implement `whois_age.py` (RDAP HTTP lookup with 3.0s timeout, fallback safe failure) and `tls_check.py` (`ssl` + `socket` on port 443 with 3.0s timeout checking expiry, self-signed/verification failure, hostname mismatch, and cert age < 14 days). Run both concurrently via `ThreadPoolExecutor(max_workers=2)` and cache by registered domain in SQLite for 24h. On ANY timeout, network error, or missing registration date, return status `'unknown'` and append `'whois'` or `'tls'` to `unknown[]` — NEVER return 0-risk 'safe'."
-    },
-    {
-      file: "backend/phishcore/features/url.py & extension/lib/urlFeatures.js",
-      tier: "MANUAL",
-      tierLabel: "🔴 Write / Verify Manually",
-      owner: "B & A",
-      why: "Naive `.split('.')` fails on `.co.uk`, IPv6, `@` userinfo, and Punycode. Python and JS must agree 100% on every vector in `testvectors/url_features.json` (I6).",
-      verify: "`pytest tests/test_url.py -v && node --test tests/test_url_js.mjs` (all >=40 pass).",
-      prompt: "Implement `extract_url_features(url)` in Python (`urllib.parse` + `tldextract` + `ipaddress` + `idna`) and mirror exact feature extraction in `extension/lib/urlFeatures.js` WITHOUT implementing scoring in JS. Test BOTH against `testvectors/url_features.json` (>=40 edge cases: IPv4/IPv6, `@` userinfo, `xn--` Punycode, mixed-script Unicode, `.co.uk` multi-level PSL, ports, >75 chars) via `tests/test_url.py` and `tests/test_url_js.mjs`. Both test suites must pass 100%."
-    },
-    {
-      file: "backend/phishcore/scoring/{__init__.py,rules.py,indicators.json,weights.json} & tests/test_scoring.py",
-      tier: "MANUAL",
-      tierLabel: "🔴 Write / Verify Manually",
-      owner: "Student C",
-      why: "Single scoring authority (Task C2b, formerly B6). One typo in weights, combo bonus, or `data/allowlist.txt` cap breaks detection accuracy across live Flask and offline eval.",
-      verify: "`pytest tests/test_scoring.py -v`.",
-      prompt: "Write `backend/phishcore/scoring/rules.py` loading weights from `weights.json`, text from `indicators.json` (Contract I3), and domains from `data/allowlist.txt`. Apply +15 combo bonus ONLY when `has_password_field` AND (`domain_age_lt_30d` OR `brand_mismatch_content`). Apply allowlist cap (`<= 10`) ONLY when registered domain is in `data/allowlist.txt` AND `form_third_party` is False. Clamp score `0..100`, map `0-29 low`, `30-59 suspicious`, `60-100 likely_phishing`, sort reasons descending by points, and cover all cases in `tests/test_scoring.py`."
-    },
-    {
-      file: "SSRF Guard (backend/app.py & lookup sockets)",
-      tier: "MANUAL",
-      tierLabel: "🔴 Write / Verify Manually",
-      owner: "Student B",
-      why: "SSRF IP/DNS validation is a critical backend security boundary. Without it, attackers can abuse Flask to probe `127.0.0.1`, LAN, or cloud metadata IPs.",
-      verify: "`pytest tests/test_api_security.py -v`.",
-      prompt: "In Student B's SSRF guard (`backend/app.py` and lookup helpers), validate scheme is strictly `http` or `https`, resolve hostname, and reject loopback, private, link-local, multicast, or reserved IPs BEFORE any RDAP/TLS socket call. Return HTTP 400 cleanly and verify all blocked targets in `tests/test_api_security.py`."
-    },
-    {
-      file: "eval/collect.py, eval/snapshot.py & eval/run_eval.py",
-      tier: "MANUAL",
-      tierLabel: "🔴 Write / Verify Manually",
-      owner: "Student C",
-      why: "Data leakage (same registered domain in dev and held-out test), silent removal of dead URLs, or tuning on the 30% held-out split invalidates your entire evaluation report.",
-      verify: "Verify zero domain overlap between `dev` and `heldout` splits; inspect Allowlist ON vs OFF output.",
-      prompt: "Write `eval/collect.py`, `eval/snapshot.py`, and `eval/run_eval.py`. Deduplicate URLs by normalized URL, group by `registered_domain` (`GroupShuffleSplit`) before creating a deterministic 70% `dev.jsonl` / 30% `heldout_test.jsonl` split, and assert zero domain overlap. In `run_eval.py`, call `phishcore.analyze(url, signals, {'offline': True, 'use_allowlist': ...})` directly (no HTTP), report unreachable URL count honestly, output confusion matrix, Recall, FPR, Precision, F1, median `took_ms`, ROC/AUC PNG, and run with `--compare-allowlist`."
-    }
-  ];
-
   /* -------------------- STATE & STORAGE -------------------- */
-  var STORAGE_KEY = "linkshield_studio_progress_v1";
+  var STORAGE_KEY = "linkshield_studio_v2";
   var state = {
-    completed: {},
+    completed: Object.assign({}, DEFAULT_COMPLETED),
     roleFilter: "all",
     priorityFilter: "all",
     search: "",
@@ -1736,6 +1705,9 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") state.completed = parsed;
+      } else {
+        state.completed = Object.assign({}, DEFAULT_COMPLETED);
+        saveProgress();
       }
     } catch (e) { /* safe fallback on strict file:// origins */ }
   }
@@ -1883,7 +1855,7 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
 
     html += '<div class="ind-group" style="border-color: var(--accent);">' +
       '<div class="ind-group-title"><span>Safeguard &amp; Unknown Controls</span><span>Rule Modifiers</span></div>' +
-      '<div class="ind-item"><label><input type="checkbox" id="sim-allowlist"> <span><strong>Domain on Popular Allowlist (Tranco)</strong> — caps score &le; 10 UNLESS 3rd-party form action fires</span></label><span class="ind-pts" style="color:var(--accent);">CAP &le;10</span></div>' +
+      '<div class="ind-item"><label><input type="checkbox" id="sim-allowlist"> <span><strong>Domain on Popular Allowlist (data/allowlist.txt)</strong> — caps score &le; 10 UNLESS 3rd-party form action fires</span></label><span class="ind-pts" style="color:var(--accent);">CAP &le;10</span></div>' +
       '<div class="ind-item"><label><input type="checkbox" id="sim-unk-whois"> <span>Simulate <code>whois</code> lookup timeout (<code>unknown: ["whois"]</code>)</span></label><span class="ind-pts" style="color:var(--purple);">UNKNOWN</span></div>' +
       '<div class="ind-item"><label><input type="checkbox" id="sim-unk-tls"> <span>Simulate <code>tls</code> lookup failure (<code>unknown: ["tls"]</code>)</span></label><span class="ind-pts" style="color:var(--purple);">UNKNOWN</span></div>' +
     '</div>';
@@ -1928,7 +1900,6 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
       arcColor = "#f59e0b";
     }
 
-    // Update SVG Gauge (circumference = 2 * pi * 50 = 314.16)
     var circ = 314.16;
     var offset = circ - (finalScore / 100) * circ;
     var arc = document.getElementById("gauge-arc");
@@ -1959,7 +1930,6 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
       allowNoteEl.textContent = "";
     }
 
-    // Reasons sorted descending
     var reasons = triggered.map(function (ind) {
       return { id: ind.id, points: ind.points, text: ind.text };
     });
@@ -2088,36 +2058,80 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
     }).join("");
   }
 
-  /* -------------------- PHASES & CHECKLISTS -------------------- */
+  /* -------------------- PHASES & LINEAR ACTION CARDS -------------------- */
   function renderPhases() {
     var container = document.getElementById("phases-container");
     container.innerHTML = PHASES.map(function (phase) {
       var stepsHtml = phase.steps.map(function (step) {
         var checked = Boolean(state.completed[step.id]);
         var prioClass = step.priority === "MUST-HAVE" ? "badge-must" : (step.priority === "SHOULD-HAVE" ? "badge-should" : "badge-opt");
-        return '<div class="step-item ' + (checked ? "checked" : "") + '" data-step-id="' + step.id + '" data-role="' + escapeHtml(step.role) + '" data-priority="' + step.priority + '" data-search="' + escapeHtml((step.title + " " + step.why + " " + step.cmd + " " + step.gate).toLowerCase()) + '">' +
+        var statusClass = step.statusTag === "ALREADY READY" ? "badge-safe" : (step.statusTag === "DO NEXT" ? "badge-next" : "badge-phase");
+        var vibeClass = step.vibeTier === "SAFE" ? "badge-safe" : (step.vibeTier === "REVIEW" ? "badge-warn" : "badge-danger");
+        var searchHay = [step.id, step.title, step.files.join(" "), step.todos.join(" "), step.vibeRule, step.prompt, step.cmd, step.expected].join(" ").toLowerCase();
+
+        var filesHtml = step.files.map(function (f) {
+          return '<span class="file-chip">' + escapeHtml(f) + '</span>';
+        }).join("");
+
+        var todosHtml = step.todos.map(function (t) {
+          return '<li>' + escapeHtml(t) + '</li>';
+        }).join("");
+
+        return '<div class="step-item ' + (checked ? "checked" : "") + (step.isNext ? " do-next" : "") + '" data-step-id="' + step.id + '" data-role="' + escapeHtml(step.role) + '" data-priority="' + step.priority + '" data-search="' + escapeHtml(searchHay) + '">' +
           '<div class="step-top">' +
             '<label class="step-check-label">' +
               '<input type="checkbox" class="step-checkbox" data-step-id="' + step.id + '" ' + (checked ? "checked" : "") + '>' +
-              '<span>' + escapeHtml(step.title) + '</span>' +
+              '<span><span class="step-id-pill">' + escapeHtml(step.id) + '</span>' + escapeHtml(step.title) + '</span>' +
             '</label>' +
             '<div class="step-tags">' +
+              '<span class="badge ' + statusClass + '">' + escapeHtml(step.statusTag) + '</span>' +
               '<span class="badge badge-role">Owner: ' + escapeHtml(step.role) + '</span>' +
               '<span class="badge ' + prioClass + '">' + step.priority + '</span>' +
               '<span class="badge" style="border-color:var(--border); color:var(--text-muted);">' + escapeHtml(step.time) + '</span>' +
             '</div>' +
           '</div>' +
-          '<div class="step-why"><strong>Why this matters:</strong> ' + escapeHtml(step.why) + '</div>' +
-          '<div class="cmd-block" style="margin-left:26px;">' +
-            '<div class="cmd-header"><span>PowerShell / Verification Command</span><button class="btn btn-sm copy-btn" data-copy-target="cmd-' + step.id + '" type="button">Copy</button></div>' +
-            '<pre class="cmd-pre" id="cmd-' + step.id + '">' + escapeHtml(step.cmd) + '</pre>' +
+
+          '<div class="action-body">' +
+            '<div>' +
+              '<div class="action-row-label">1. Open These Files <span class="file-note">(read the guide comment at the top of each file first)</span></div>' +
+              '<div class="file-chips">' + filesHtml + '</div>' +
+            '</div>' +
+
+            '<div>' +
+              '<div class="action-row-label">2. What To Do</div>' +
+              '<ol class="todo-list">' + todosHtml + '</ol>' +
+            '</div>' +
+
+            '<div class="vibe-box">' +
+              '<div class="vibe-head">' +
+                '<span class="action-row-label" style="margin-bottom:0;">3. Vibe-Code vs Verify Rule</span>' +
+                '<span class="badge ' + vibeClass + '">' + escapeHtml(step.vibeLabel) + '</span>' +
+              '</div>' +
+              '<div class="vibe-check-note"><strong>Verify manually:</strong> ' + escapeHtml(step.vibeRule) + '</div>' +
+              '<details class="prompt-details">' +
+                '<summary>Copy-Paste Prompt (Locked to Contracts I1–I6)</summary>' +
+                '<div class="cmd-block">' +
+                  '<div class="cmd-header"><span>Contract-Locked AI Prompt (' + escapeHtml(step.id) + ')</span><button class="btn btn-sm copy-btn" data-copy-target="prompt-' + step.id + '" type="button">Copy Prompt</button></div>' +
+                  '<pre class="cmd-pre" id="prompt-' + step.id + '">' + escapeHtml(step.prompt) + '</pre>' +
+                '</div>' +
+              '</details>' +
+            '</div>' +
+
+            '<div class="done-gate-box">' +
+              '<div class="action-row-label" style="color:#6ee7b7;">4. Done Gate (Run This Check)</div>' +
+              '<div class="cmd-block" style="margin-top:4px;">' +
+                '<div class="cmd-header"><span>PowerShell Verification</span><button class="btn btn-sm copy-btn" data-copy-target="cmd-' + step.id + '" type="button">Copy</button></div>' +
+                '<pre class="cmd-pre" id="cmd-' + step.id + '">' + escapeHtml(step.cmd) + '</pre>' +
+              '</div>' +
+              '<div class="gate-expected"><strong>Expected result:</strong> ' + escapeHtml(step.expected) + '</div>' +
+            '</div>' +
           '</div>' +
-          '<div class="step-gate">' + escapeHtml(step.gate) + '</div>' +
         '</div>';
       }).join("");
 
-      return '<div class="phase-card" data-phase-id="' + phase.id + '">' +
-        '<div class="phase-header" tabindex="0" role="button" aria-expanded="true">' +
+      var isCollapsed = Boolean(phase.collapsedByDefault);
+      return '<div class="phase-card' + (isCollapsed ? " collapsed" : "") + '" data-phase-id="' + phase.id + '">' +
+        '<div class="phase-header" tabindex="0" role="button" aria-expanded="' + String(!isCollapsed) + '">' +
           '<div class="phase-title"><span>&#9662;</span> ' + escapeHtml(phase.title) + '</div>' +
           '<div class="phase-meta"><span class="mono" id="phase-count-' + phase.id + '">0 / ' + phase.steps.length + '</span><span>Est. ' + escapeHtml(phase.time) + '</span></div>' +
         '</div>' +
@@ -2138,14 +2152,6 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
       var searchMatch = !q || hay.indexOf(q) !== -1;
 
       el.classList.toggle("hidden-by-filter", !(roleMatch && prioMatch && searchMatch));
-    });
-
-    document.querySelectorAll(".vibe-row").forEach(function (el) {
-      var role = el.dataset.role || "";
-      var hay = (el.dataset.search || "");
-      var roleMatch = state.roleFilter === "all" || role.indexOf(state.roleFilter) !== -1;
-      var searchMatch = !q || hay.indexOf(q) !== -1;
-      el.classList.toggle("hidden-by-filter", !(roleMatch && searchMatch));
     });
   }
 
@@ -2175,32 +2181,15 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
     document.getElementById("phase-mini-list").innerHTML = miniHtml;
   }
 
-  /* -------------------- VIBE-CODING MATRIX -------------------- */
-  function renderVibeMatrix() {
-    var container = document.getElementById("vibe-matrix-container");
-    container.innerHTML = VIBE_MATRIX.map(function (row, idx) {
-      var badgeCls = row.tier === "SAFE" ? "badge-safe" : (row.tier === "REVIEW" ? "badge-warn" : "badge-danger");
-      return '<div class="step-item vibe-row" data-role="' + escapeHtml(row.owner) + '" data-search="' + escapeHtml((row.file + " " + row.why + " " + row.prompt + " " + row.owner).toLowerCase()) + '">' +
-        '<div class="step-top">' +
-          '<div>' +
-            '<div style="font-weight:700; font-size:14px;"><code>' + escapeHtml(row.file) + '</code></div>' +
-            '<div style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">' + escapeHtml(row.why) + '</div>' +
-          '</div>' +
-          '<div class="step-tags">' +
-            '<span class="badge ' + badgeCls + '">' + escapeHtml(row.tierLabel) + '</span>' +
-            '<span class="badge badge-role">' + escapeHtml(row.owner) + '</span>' +
-          '</div>' +
-        '</div>' +
-        '<div style="font-size:12px; color:#a7f3d0; margin-top:6px;"><strong>Verify:</strong> ' + escapeHtml(row.verify) + '</div>' +
-        '<details style="margin-top:8px;">' +
-          '<summary style="cursor:pointer; color:var(--accent); font-size:12.5px; font-weight:600;">Show Copy-Paste Contract-Locked Prompt</summary>' +
-          '<div class="cmd-block">' +
-            '<div class="cmd-header"><span>Vibe-Coding Prompt</span><button class="btn btn-sm copy-btn" data-copy-target="vibe-prompt-' + idx + '" type="button">Copy Prompt</button></div>' +
-            '<pre class="cmd-pre" id="vibe-prompt-' + idx + '">' + escapeHtml(row.prompt) + '</pre>' +
-          '</div>' +
-        '</details>' +
-      '</div>';
-    }).join("");
+  function syncCheckboxesFromState() {
+    document.querySelectorAll(".step-checkbox").forEach(function (cb) {
+      var id = cb.dataset.stepId;
+      var checked = Boolean(state.completed[id]);
+      cb.checked = checked;
+      var card = cb.closest(".step-item");
+      if (card) card.classList.toggle("checked", checked);
+    });
+    updateProgressUI();
   }
 
   function escapeHtml(str) {
@@ -2213,15 +2202,14 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
 
   /* -------------------- INIT & EVENT LISTENERS -------------------- */
   loadProgress();
+  renderPhases();
+  updateProgressUI();
   renderUrlDissector(document.getElementById("url-dissector-input").value);
   buildIndicatorControls();
   updateSimulator();
   renderContract("I1");
   renderPopupState("low");
   renderDashboardRows();
-  renderPhases();
-  renderVibeMatrix();
-  updateProgressUI();
 
   // Delegated copy buttons
   document.addEventListener("click", function (ev) {
@@ -2229,7 +2217,6 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
     if (copyBtn) {
       var target = document.getElementById(copyBtn.dataset.copyTarget);
       if (target) copyText(target.textContent);
-      return;
     }
   });
 
@@ -2340,21 +2327,23 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
     applyFilters();
   });
 
-  // Export & Reset
+  // Export & Resets
   document.getElementById("btn-export-progress").addEventListener("click", function () {
     copyText(JSON.stringify({ exportedAt: new Date().toISOString(), completed: state.completed }, null, 2));
+  });
+
+  document.getElementById("btn-reset-repo").addEventListener("click", function () {
+    state.completed = Object.assign({}, DEFAULT_COMPLETED);
+    saveProgress();
+    syncCheckboxesFromState();
+    showToast("Reset to current repo state (P0 + p1_1 ready)");
   });
 
   document.getElementById("btn-reset-progress").addEventListener("click", function () {
     state.completed = {};
     saveProgress();
-    document.querySelectorAll(".step-checkbox").forEach(function (cb) {
-      cb.checked = false;
-      var card = cb.closest(".step-item");
-      if (card) card.classList.remove("checked");
-    });
-    updateProgressUI();
-    showToast("Checklist progress reset");
+    syncCheckboxesFromState();
+    showToast("Cleared all checklist progress");
   });
 
   // Mobile Sidebar & Active Nav Highlight
