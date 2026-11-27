@@ -51,7 +51,7 @@ def analyze(
      - Brand checks (`features/brand.py`, owned by C)
      - Content signal rules (`features/content.py`, owned by A — B calls A's functions rather than duplicating content logic)
      - Domain age (`features/whois_age.py`, owned by B) & TLS check (`features/tls_check.py`, owned by B), run **in parallel** in live mode with a short timeout (~3s) and a **24-hour SQLite cache keyed by registered domain**.
-     - Scoring engine (`scoring/rules.py`, owned by B using I3 `indicators.json` + `weights.json`).
+     - Scoring engine (`scoring/rules.py`, owned by **Student C** using I3 `scoring/indicators.json` + `scoring/weights.json` + `data/allowlist.txt`, verified by `tests/test_scoring.py`).
 2. **Offline Snapshot Mode (`options["offline"] = True`):**
    - Makes **zero** outbound network requests (no DNS/RDAP/WHOIS/TLS).
    - Evaluates the exact same URL, brand, content, and scoring logic using `options["offline_facts"]`.

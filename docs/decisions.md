@@ -75,13 +75,13 @@ No developer may rename JSON keys, indicator IDs, or function arguments unilater
 - **Status:** Accepted (Frozen)
 - **Date:** 2026-11-27
 - **Owner / Proposer:** Team (Architecture Plan p. 5, p. 17, p. 21)
-- **Affected Files / Interfaces:** `backend/phishcore/scoring/rules.py`, `data/allowlist`, `eval/run_eval.py`, [`docs/interfaces/I3_indicators_weights.md`](./interfaces/I3_indicators_weights.md)
+- **Affected Files / Interfaces:** `backend/phishcore/scoring/rules.py`, `data/allowlist.txt`, `eval/run_eval.py`, [`docs/interfaces/I3_indicators_weights.md`](./interfaces/I3_indicators_weights.md)
 
 ### Context
 Legitimate high-traffic login pages (banks, email, universities) often have password fields, long URLs, or newly renewed TLS certs. At the same time, evaluating false positives solely against a Tranco allowlist can artificially inflate accuracy.
 
 ### Decision
-When `use_allowlist=True` and the page's `registered_domain` is in `data/allowlist`, the final score is capped at `10` **unless** `form_third_party` triggers (password/form submitting to a different registered domain). Additionally, `eval/run_eval.py` **must** support toggling `use_allowlist` and report metrics **both with allowlist ON and allowlist OFF**.
+When `use_allowlist=True` and the page's `registered_domain` is in `data/allowlist.txt`, the final score is capped at `10` **unless** `form_third_party` triggers (password/form submitting to a different registered domain). Additionally, `eval/run_eval.py` **must** support toggling `use_allowlist` and report metrics **both with allowlist ON and allowlist OFF**.
 
 ### Consequences
 Reduces false positives on benign logins while still catching third-party credential exfiltration, and prevents misleadingly optimistic FPR claims in the final report.
@@ -148,3 +148,21 @@ Local environment checks confirmed Python 3.14 (`uv`), Node 24, Microsoft Edge (
 
 ### Consequences
 Every teammate can run and verify both Python and JS checks natively on Windows without extra browser installs or accidental home-directory Git pollution.
+
+---
+
+## ADR-007: Rebalance Student B and Student C Workload (`B6` → `C2b`)
+
+- **Status:** Accepted (Frozen)
+- **Date:** 2026-11-27
+- **Owner / Proposer:** Team (Workload Rebalance)
+- **Affected Files / Interfaces:** `backend/phishcore/scoring/__init__.py`, `backend/phishcore/scoring/rules.py`, `backend/phishcore/scoring/indicators.json`, `backend/phishcore/scoring/weights.json`, `tests/test_scoring.py`, `data/allowlist.txt`, [`docs/interfaces/I3_indicators_weights.md`](./interfaces/I3_indicators_weights.md), [`docs/interfaces/I4_phishcore_api.md`](./interfaces/I4_phishcore_api.md)
+
+### Context
+In the initial task split, Student B owned the Flask API, `phishcore` orchestrator, URL features, RDAP/WHOIS age, TLS check, SQLite cache, `I6` test vectors, API security, offline mode, *and* the scoring engine (`B6`), creating an uneven workload while Student C already owned `weights.json`, `data/allowlist.txt`, tuning, and evaluation.
+
+### Decision
+Student A's workload stays completely unchanged. Consolidate `backend/phishcore/scoring/` (`__init__.py`, `rules.py`, `indicators.json`, `weights.json`) and `tests/test_scoring.py` (reassigned from `B6` to `C2b`) under **Student C**, while **Student B** keeps `backend/phishcore/__init__.py` (`I4` orchestrator), `backend/app.py`, `/dashboard`, `cache.py`, `url.py`, `whois_age.py`, `tls_check.py`, `testvectors/url_features.json`, and `tests/test_{url,whois_tls,api_security}.py`.
+
+### Consequences
+Student B and Student C have balanced `11` / `11` substantive file workloads. Student C owns the entire indicator catalogue, scoring rules, `data/allowlist.txt`, weight tuning, and evaluation loop end-to-end without waiting on Student B, while Student B integrates Student A's `content.py` and Student C's `brand.py` and `scoring/rules.py` inside `phishcore/__init__.py`.

@@ -1,8 +1,8 @@
 # Contract I3 — Indicator Catalogue & Tunable Weights
 
-- **Owners:**
-  - **Student B** owns `backend/phishcore/scoring/indicators.json` (stable indicator IDs, groups, and plain-English user-facing explanations).
-  - **Student C** owns `backend/phishcore/scoring/weights.json` (tunable point values, combo bonus, allowlist cap, and thresholds).
+- **Owner:**
+  - **Student C** owns `backend/phishcore/scoring/indicators.json` (stable indicator IDs, groups, and plain-English user-facing explanations), `backend/phishcore/scoring/weights.json` (tunable point values, combo bonus, allowlist cap, and thresholds), `backend/phishcore/scoring/rules.py` (scoring engine, task `C2b`, per [ADR-007](../decisions.md)), and `tests/test_scoring.py`.
+  - **Student B** integrates Student C's `scoring/rules.py` inside `backend/phishcore/__init__.py` (Contract I4 orchestrator).
 - **Freeze Rules:**
   - Indicator IDs are frozen at **End of Week 1 (M1)**.
   - Starting weights below come from PDF pp. 4–5 and are tuned **only on the 70% development set** in Week 3 (M3) with every change recorded in a tuning log.
@@ -38,7 +38,7 @@
    - Triggered when `has_password_field` is true **AND** (`domain_age_lt_30d` is true **OR** `brand_mismatch_content` is true).
    - Included in `reasons[]` with `id: "combo_bonus"` and `points: 15`.
 3. **Popular Allowlist Cap (`allowlist_cap: 10`):**
-   - If `use_allowlist` is enabled, the page's `registered_domain` appears in `data/allowlist`, **AND** `form_third_party` did **not** trigger, cap the score at `10` (`score = min(score, 10)`).
+   - If `use_allowlist` is enabled, the page's `registered_domain` appears in `data/allowlist.txt`, **AND** `form_third_party` did **not** trigger, cap the score at `10` (`score = min(score, 10)`).
    - Because compromised popular domains or third-party form exfiltration can still happen, `eval/run_eval.py` **must** report results both with allowlist ON and allowlist OFF.
 4. **Hard Cap (`max_score: 100`):** `score = min(score, 100)`.
 5. **Risk Levels:**

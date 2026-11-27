@@ -811,8 +811,8 @@
       <div class="filter-bar" role="group" aria-label="Role and Priority Filters">
         <button class="pill-btn active" data-role-filter="all" type="button">All / Solo Fast-Track</button>
         <button class="pill-btn" data-role-filter="A" type="button">Student A: Extension &amp; UI</button>
-        <button class="pill-btn" data-role-filter="B" type="button">Student B: Backend &amp; Core</button>
-        <button class="pill-btn" data-role-filter="C" type="button">Student C: Data &amp; Eval</button>
+        <button class="pill-btn" data-role-filter="B" type="button">Student B: Backend, URL &amp; Lookups</button>
+        <button class="pill-btn" data-role-filter="C" type="button">Student C: Scoring, Data &amp; Eval</button>
         <select id="priority-filter" class="pill-btn" aria-label="Priority filter" style="background: var(--bg-input);">
           <option value="all">All Priorities</option>
           <option value="MUST-HAVE">MUST-HAVE Only</option>
@@ -1059,8 +1059,8 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
               <rect x="615" y="15" width="175" height="92" rx="8" fill="#0f233d" stroke="#10b981" stroke-width="1.8"/>
               <text x="702" y="40" text-anchor="middle" fill="#6ee7b7" font-size="12.5" font-weight="700">phishcore (B + A + C)</text>
               <text x="702" y="58" text-anchor="middle" fill="#e2e8f0" font-size="10.5">url · content · brand</text>
-              <text x="702" y="74" text-anchor="middle" fill="#e2e8f0" font-size="10.5">rdap/whois · tls · rules</text>
-              <text x="702" y="92" text-anchor="middle" fill="#22d3ee" font-size="10">I3 weights · I4 analyze()</text>
+              <text x="702" y="74" text-anchor="middle" fill="#e2e8f0" font-size="10.5">rdap/tls (B) · rules (C)</text>
+              <text x="702" y="92" text-anchor="middle" fill="#22d3ee" font-size="10">I3 (C) · I4 analyze() (B)</text>
 
               <rect x="825" y="25" width="145" height="72" rx="8" fill="#111b30" stroke="#a78bfa" stroke-width="1.5"/>
               <text x="897" y="50" text-anchor="middle" fill="#ddd6fe" font-size="12" font-weight="700">eval/run_eval.py</text>
@@ -1283,14 +1283,14 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
       code: '{\n  "has_password_field": true,\n  "form_action_domains": ["collector.example"],\n  "title": "Sign in to your account",\n  "brand_hits": ["examplebank"],\n  "hidden_iframes": 1,\n  "offdomain_link_ratio": 0.62\n}'
     },
     I3: {
-      title: "Contract I3 — Indicator Catalogue & Weights (Owners: B & C)",
-      summary: "B owns stable IDs and plain-English texts in indicators.json; C owns tunable point values in weights.json.",
+      title: "Contract I3 — Indicator Catalogue & Weights (Owner: C)",
+      summary: "C owns stable IDs and plain-English texts in indicators.json PLUS tunable point values in weights.json (with Student A usability input on wording), read by C's scoring/rules.py.",
       freeze: "Freeze IDs Week 1 · Tune weights on 70% dev set in Week 3",
       code: '// backend/phishcore/scoring/weights.json (excerpt)\n{\n  "ip_host": 25,\n  "punycode_mixed_script": 20,\n  "brand_in_subdomain_or_path": 20,\n  "domain_age_lt_30d": 25,\n  "form_third_party": 25,\n  "brand_mismatch_content": 25,\n  "combo_bonus": 15,\n  "allowlist_cap": 10,\n  "thresholds": { "suspicious": 30, "likely_phishing": 60 }\n}'
     },
     I4: {
       title: "Contract I4 — Shared phishcore Python API (Owner: B)",
-      summary: "Both Flask /api/v1/analyze and eval/run_eval.py call this exact function so live and offline scoring never diverge.",
+      summary: "B's phishcore/__init__.py orchestrates B's URL/lookup features, A's content rules, and C's brand + scoring/rules.py so Flask /api/v1/analyze and eval/run_eval.py never diverge.",
       freeze: "Freeze Week 1 · Offline snapshot option tested in B8",
       code: 'def analyze(\n    url: str,\n    signals: dict,\n    options: dict | None = None  # {"offline_facts": {...}, "use_allowlist": True, "use_ml": False}\n) -> dict:\n    """Returns I1-compatible dict: score, level, reasons, unknown, model_proba, took_ms."""'
     },
@@ -1499,11 +1499,11 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
         },
         {
           id: "p2_4",
-          title: "Build scoring/rules.py with weights.json, +15 bonus & allowlist cap (B6)",
-          role: "B",
+          title: "Build scoring/rules.py with weights.json, indicators.json, +15 bonus & allowlist cap (C2b, formerly B6)",
+          role: "C",
           priority: "MUST-HAVE",
           time: "60m",
-          why: "Centralizes scoring in ONE place (`phishcore`). Enforces `<= 10` allowlist cap unless `form_third_party` fires, and ranks Top 3 reasons by points.",
+          why: "Centralizes scoring in ONE place (`backend/phishcore/scoring/`), owned by Student C alongside `data/allowlist.txt` and `tests/test_scoring.py`. Enforces `<= 10` allowlist cap unless `form_third_party` fires, and ranks Top 3 reasons by points.",
           cmd: 'pytest tests\\test_scoring.py -v',
           gate: "Done Gate: Unit tests verify +15 combo bonus, allowlist cap + bypass, score=100 cap, and deterministic reason ordering."
         },
@@ -1526,7 +1526,7 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
       steps: [
         {
           id: "p3_1",
-          title: "Build data/brands.json (20–30 brands), allowlist & brand.py (C2)",
+          title: "Build data/brands.json (20–30 brands), data/allowlist.txt & brand.py (C2)",
           role: "C",
           priority: "SHOULD-HAVE",
           time: "60m",
@@ -1561,7 +1561,7 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
           priority: "OPTIONAL",
           time: "60m",
           why: "Only start after rule-based eval passes! Never replace the rule score silently — return `model_proba` alongside it and report honestly if ML does not help.",
-          cmd: 'python eval\\train_ml.py --cv 5 --compare-rules',
+          cmd: 'python eval\\ml.py --cv 5 --compare-rules',
           gate: "Done Gate: Turning `use_ml=False` yields bit-for-bit identical rule-only scores."
         }
       ]
@@ -1690,13 +1690,22 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
       prompt: "Implement `extract_url_features(url)` in Python (`urllib.parse` + `tldextract` + `ipaddress` + `idna`) and mirror exact feature extraction in `extension/lib/urlFeatures.js` WITHOUT implementing scoring in JS. Test BOTH against `testvectors/url_features.json` (>=40 edge cases: IPv4/IPv6, `@` userinfo, `xn--` Punycode, mixed-script Unicode, `.co.uk` multi-level PSL, ports, >75 chars) via `tests/test_url.py` and `tests/test_url_js.mjs`. Both test suites must pass 100%."
     },
     {
-      file: "backend/phishcore/scoring/rules.py & SSRF Guard",
+      file: "backend/phishcore/scoring/{__init__.py,rules.py,indicators.json,weights.json} & tests/test_scoring.py",
+      tier: "MANUAL",
+      tierLabel: "🔴 Write / Verify Manually",
+      owner: "Student C",
+      why: "Single scoring authority (Task C2b, formerly B6). One typo in weights, combo bonus, or `data/allowlist.txt` cap breaks detection accuracy across live Flask and offline eval.",
+      verify: "`pytest tests/test_scoring.py -v`.",
+      prompt: "Write `backend/phishcore/scoring/rules.py` loading weights from `weights.json`, text from `indicators.json` (Contract I3), and domains from `data/allowlist.txt`. Apply +15 combo bonus ONLY when `has_password_field` AND (`domain_age_lt_30d` OR `brand_mismatch_content`). Apply allowlist cap (`<= 10`) ONLY when registered domain is in `data/allowlist.txt` AND `form_third_party` is False. Clamp score `0..100`, map `0-29 low`, `30-59 suspicious`, `60-100 likely_phishing`, sort reasons descending by points, and cover all cases in `tests/test_scoring.py`."
+    },
+    {
+      file: "SSRF Guard (backend/app.py & lookup sockets)",
       tier: "MANUAL",
       tierLabel: "🔴 Write / Verify Manually",
       owner: "Student B",
-      why: "Single scoring authority + SSRF IP validation are critical correctness & security boundaries. One typo breaks allowlist caps or lets attackers probe localhost/LAN.",
-      verify: "`pytest tests/test_scoring.py tests/test_api_security.py -v`.",
-      prompt: "Write `scoring/rules.py` loading weights from `weights.json` and text from `indicators.json` (Contract I3). Apply +15 combo bonus ONLY when `has_password_field` AND (`domain_age_lt_30d` OR `brand_mismatch_content`). Apply allowlist cap (`<= 10`) ONLY when registered domain is on allowlist AND `form_third_party` is False. Clamp score `0..100`, map `0-29 low`, `30-59 suspicious`, `60-100 likely_phishing`, and sort reasons descending by points. In SSRF guard, resolve hostname and reject loopback, private, link-local, multicast, or reserved IPs BEFORE any RDAP/TLS socket call."
+      why: "SSRF IP/DNS validation is a critical backend security boundary. Without it, attackers can abuse Flask to probe `127.0.0.1`, LAN, or cloud metadata IPs.",
+      verify: "`pytest tests/test_api_security.py -v`.",
+      prompt: "In Student B's SSRF guard (`backend/app.py` and lookup helpers), validate scheme is strictly `http` or `https`, resolve hostname, and reject loopback, private, link-local, multicast, or reserved IPs BEFORE any RDAP/TLS socket call. Return HTTP 400 cleanly and verify all blocked targets in `tests/test_api_security.py`."
     },
     {
       file: "eval/collect.py, eval/snapshot.py & eval/run_eval.py",
@@ -2119,7 +2128,7 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
 
   function applyFilters() {
     var q = state.search.trim().toLowerCase();
-    document.querySelectorAll(".step-item").forEach(function (el) {
+    document.querySelectorAll("#phases-container .step-item").forEach(function (el) {
       var role = el.dataset.role || "";
       var prio = el.dataset.priority || "";
       var hay = el.dataset.search || "";
@@ -2132,8 +2141,11 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
     });
 
     document.querySelectorAll(".vibe-row").forEach(function (el) {
+      var role = el.dataset.role || "";
       var hay = (el.dataset.search || "");
-      el.style.display = (!q || hay.indexOf(q) !== -1) ? "" : "none";
+      var roleMatch = state.roleFilter === "all" || role.indexOf(state.roleFilter) !== -1;
+      var searchMatch = !q || hay.indexOf(q) !== -1;
+      el.classList.toggle("hidden-by-filter", !(roleMatch && searchMatch));
     });
   }
 
@@ -2168,7 +2180,7 @@ git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
     var container = document.getElementById("vibe-matrix-container");
     container.innerHTML = VIBE_MATRIX.map(function (row, idx) {
       var badgeCls = row.tier === "SAFE" ? "badge-safe" : (row.tier === "REVIEW" ? "badge-warn" : "badge-danger");
-      return '<div class="step-item vibe-row" data-search="' + escapeHtml((row.file + " " + row.why + " " + row.prompt + " " + row.owner).toLowerCase()) + '">' +
+      return '<div class="step-item vibe-row" data-role="' + escapeHtml(row.owner) + '" data-search="' + escapeHtml((row.file + " " + row.why + " " + row.prompt + " " + row.owner).toLowerCase()) + '">' +
         '<div class="step-top">' +
           '<div>' +
             '<div style="font-weight:700; font-size:14px;"><code>' + escapeHtml(row.file) + '</code></div>' +

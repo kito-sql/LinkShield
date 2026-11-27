@@ -13,7 +13,7 @@ Imagine a friend looking over your shoulder while you browse the web:
 1. You open a webpage in Microsoft Edge or Chrome.
 2. Our **browser extension** (built by **Student A**) peeks at a few safe clues on the page—like whether there is a password box—without ever reading what you type.
 3. The extension sends the web address (URL) and those safe clues to a **local Python server** running on your own computer (built by **Student B**).
-4. The Python server checks the web address, how old the website domain is, whether its security certificate is valid, and whether the page looks like it is copying a famous brand (using lists prepared by **Student C**).
+4. The Python server checks the web address, how old the website domain is, and whether its security certificate is valid, while using brand lists and the scoring engine built by **Student C**.
 5. The server adds up risk points (`0` to `100`) and sends back a simple label (**Low**, **Suspicious**, or **Likely Phishing**) plus plain-English reasons (like *"Your password form sends data to a different website"*).
 6. Later, an **offline testing script** runs the exact same Python brain on hundreds of saved examples to measure how accurate our detector is.
 
@@ -57,18 +57,18 @@ flowchart LR
         BG <-->|"Shows result"| POP["extension/popup/<br/>(Score + Top 3 reasons)"]
     end
 
-    subgraph Server["2. On Your Computer (Student B)"]
+    subgraph Server["2. On Your Computer (Student B — Server & Lookups)"]
         API["backend/app.py<br/>(Checks safety rules first)"] --> CORE["backend/phishcore/<br/>(The ONE scoring brain)"]
         API --> DASH["backend/templates/dashboard.html<br/>(Live monitor at /dashboard)"]
         CORE --> URL["features/url.py (B)"]
         CORE --> CON["features/content.py (A)"]
         CORE --> BRD["features/brand.py (C)"]
-        CORE --> NET["whois_age.py + tls_check.py<br/>(3s limit + 24h cache)"]
-        URL & CON & BRD & NET --> RULES["scoring/rules.py<br/>(Adds points & writes reasons)"]
+        CORE --> NET["whois_age.py + tls_check.py (B)<br/>(3s limit + 24h cache)"]
+        URL & CON & BRD & NET --> RULES["scoring/rules.py (C)<br/>(Adds points & writes reasons)"]
     end
 
-    subgraph Testing["3. Offline Accuracy Check (Student C)"]
-        DATA["data/brands.json<br/>data/allowlist.txt"] --> BRD & RULES
+    subgraph Testing["3. Scoring, Data & Offline Check (Student C)"]
+        DATA["data/brands.json<br/>data/allowlist.txt<br/>scoring/weights.json + indicators.json"] --> BRD & RULES
         EVAL["eval/run_eval.py<br/>(Calls phishcore directly)"] --> CORE
     end
 
@@ -80,8 +80,8 @@ flowchart LR
 1. **Visit & Collect:** You open a webpage. `content.js` checks if there is a password box, where forms send data, the page title, hidden frames, and external links.
 2. **Send:** `background.js` sends the URL + clues to `http://127.0.0.1:5000/api/v1/analyze` and waits at most **4 seconds**.
 3. **Safety Check First:** `app.py` makes sure the URL starts with `http://` or `https://` and does **not** point to your own computer or private Wi-Fi network (SSRF protection).
-4. **Analyze:** `phishcore` runs URL checks, Student A's content rules, Student C's brand checks, and (if not already saved in our 24-hour SQLite cache) checks domain age and the TLS certificate in parallel with a **3-second** time limit.
-5. **Score & Explain:** `rules.py` adds up the points from `weights.json`, looks up friendly sentences from `indicators.json`, and returns the score + Top 3 reasons.
+4. **Analyze:** `phishcore` runs Student B's URL checks, Student A's content rules, Student C's brand checks, and (if not already saved in our 24-hour SQLite cache) checks domain age and the TLS certificate in parallel with a **3-second** time limit.
+5. **Score & Explain:** Student C's `scoring/rules.py` adds up the points from `weights.json`, looks up friendly sentences from `indicators.json`, and returns the score + Top 3 reasons.
 6. **Display:** The popup shows the risk level in words, the score, and the reasons. If the server is off or a lookup timed out, it tells you honestly (**Offline** or **Unknown**)—never pretending the page is safe.
 
 ---
@@ -107,9 +107,9 @@ Every single code file in LinkShield belongs to one main student. Open your file
 | `tests/test_content.py` | Automated tests checking your `content.py` rules with fake page clue examples (no browser needed). | Tests `features/content.py` |
 | `tests/test_url_js.mjs` | Node test runner checking that `urlFeatures.js` gets the exact same answers as Python on the 40+ shared test URLs. | Reads `testvectors/url_features.json`; tests `lib/urlFeatures.js` |
 
-### Student B — Python Backend, Shared Core & Security
+### Student B — Python Backend, Core Lookups, Security & Live Monitor
 
-*You build the Flask server, the `phishcore` brain, URL/domain-age/certificate checks, caching, and the live monitoring page.*
+*You build the Flask server, the `phishcore` coordinator, URL/domain-age/certificate checks, caching, and the live monitoring page.*
 
 | File | What It Does (In Plain Words) | Connects With |
 | --- | --- | --- |
@@ -117,31 +117,31 @@ Every single code file in LinkShield belongs to one main student. Open your file
 | `backend/__init__.py` | Tells Python that `backend/` is an importable folder ("package"), so scripts can load files from inside it cleanly. | Marks `backend/` package |
 | `backend/app.py` | The local Flask web server (`GET /health`, `POST /api/v1/analyze`, `GET /dashboard`). Checks URL safety (SSRF/CORS/size limits) before calling `phishcore`. | Called by `background.js`; calls `phishcore.analyze()` |
 | `backend/templates/dashboard.html` | A single-page live monitoring screen (`http://127.0.0.1:5000/dashboard`) showing recent scans, speed (`took_ms`), cache hits, `unknown` counts, and eval charts—no React/Vite needed! | Served by `backend/app.py` |
-| `backend/phishcore/__init__.py` | The main `analyze(url, signals, options)` function (and package marker for `phishcore/`). Coordinates URL, content, brand, domain age, and TLS checks, then asks `rules.py` for the score. | Called by `app.py` and `eval/run_eval.py` |
+| `backend/phishcore/__init__.py` | The main `analyze(url, signals, options)` function (and package marker for `phishcore/`). Coordinates Student B's URL/age/TLS checks, Student A's content rules, and Student C's brand & scoring modules. | Called by `app.py` and `eval/run_eval.py` |
 | `backend/phishcore/cache.py` | A small local SQLite file that remembers domain age and TLS results for **24 hours** so repeated visits stay fast. | Used by `whois_age.py` / `tls_check.py` / `__init__.py` |
 | `backend/phishcore/features/__init__.py` | Tells Python that `features/` is an importable subfolder so `phishcore` can import `url.py`, `content.py`, `brand.py`, `whois_age.py`, and `tls_check.py`. | Marks `features/` package |
 | `backend/phishcore/features/url.py` | Reads the URL carefully using the Public Suffix List (`tldextract`) to spot raw IP addresses, `@` traps, `xn--` look-alike names, deep subdomains, long URLs, lure words, and risky endings. | Called by `phishcore`; tested by `tests/test_url.py` |
 | `backend/phishcore/features/whois_age.py` | Looks up when a domain was registered (RDAP first, WHOIS backup, 3-second limit). If the lookup fails or is hidden, returns `unknown`—never "safe". | Called by `phishcore`; tested by `tests/test_whois_tls.py` |
 | `backend/phishcore/features/tls_check.py` | Connects to port 443 in parallel with the domain-age check (3-second limit) to catch missing, expired, self-signed, mismatched, or brand-new (`<14` days) HTTPS certificates. | Called by `phishcore`; tested by `tests/test_whois_tls.py` |
-| `backend/phishcore/scoring/__init__.py` | Tells Python that `scoring/` is an importable subfolder so `phishcore` can import `rules.py`. | Marks `scoring/` package |
-| `backend/phishcore/scoring/rules.py` | Reads point values from `weights.json`, adds the `+15` combo bonus, applies the allowlist cap (`<=10`), caps total at `100`, picks the risk level, and sorts the Top reasons. | Reads `indicators.json` & `weights.json`; tested by `tests/test_scoring.py` |
-| `backend/phishcore/scoring/indicators.json` | Master list of the 19 indicator IDs and the plain-English sentences shown to users in the popup. | Read by `rules.py` and `content.py` |
 | `testvectors/url_features.json` | At least 40 example URLs (normal + tricky edge cases) with their expected answers so Python and JavaScript agree 100%. | Tested by `tests/test_url.py` & `tests/test_url_js.mjs` |
 | `tests/test_url.py` | Checks `url.py` against all 40+ URLs in `testvectors/url_features.json`. | Tests `features/url.py` |
 | `tests/test_whois_tls.py` | Uses fake/mocked network replies (so tests work offline in `< 1s`) to check young domains, old domains, expired certs, cache hits, and timeouts → `unknown`. | Tests `whois_age.py`, `tls_check.py`, `cache.py` |
-| `tests/test_scoring.py` | Checks score math, `+15` combo bonus, allowlist cap (`<=10`, bypassed on 3rd-party forms), `100` cap, and risk level names. | Tests `scoring/rules.py` |
 | `tests/test_api_security.py` | Tries dangerous URLs (`127.0.0.1`, `192.168.1.1`, `169.254.169.254`, `file://`, huge JSON) to prove `app.py` blocks them before making any network calls. | Tests `backend/app.py` |
 
-### Student C — Reference Data, Brand Clues & Testing
+### Student C — Scoring Engine, Reference Data, Brand Clues & Testing
 
-*You prepare the brand list, safe website list, and labelled datasets, measure accuracy honestly, and tune point weights.*
+*You own the scoring engine (`scoring/`), brand & safe-website lists, labelled datasets, honest accuracy evaluation, and point-weight tuning.*
 
 | File | What It Does (In Plain Words) | Connects With |
 | --- | --- | --- |
 | `data/brands.json` | Curated list of 20–30 well-known brands (banks, email, payment sites, university portal) with their official domains and keywords. | Read by `features/brand.py` |
 | `data/allowlist.txt` | Plain list of popular trusted domains (e.g., from Tranco) used for the `<= 10` safeguard cap. | Read by `scoring/rules.py` |
 | `backend/phishcore/features/brand.py` | Checks if a page title or URL mentions a brand from `brands.json` (including small typos) while hosted on a different domain. | Called by `phishcore` (`url.py` / `__init__.py`) |
+| `backend/phishcore/scoring/__init__.py` | Tells Python that `scoring/` is an importable subfolder so `phishcore` can import `rules.py`. | Marks `scoring/` package |
+| `backend/phishcore/scoring/rules.py` | Reads point values from `weights.json`, adds the `+15` combo bonus, applies the allowlist cap (`<=10`), caps total at `100`, picks the risk level, and sorts the Top reasons. | Called by `phishcore/__init__.py`; reads `indicators.json`, `weights.json`, `data/allowlist.txt`; tested by `tests/test_scoring.py` |
+| `backend/phishcore/scoring/indicators.json` | Master list of the 19 indicator IDs and the plain-English sentences shown to users in the popup. | Read by `rules.py` and `content.py` |
 | `backend/phishcore/scoring/weights.json` | Stores the point value for every indicator ID so weights can be tuned in one place without rewriting code. | Read by `scoring/rules.py` |
+| `tests/test_scoring.py` | Checks score math, `+15` combo bonus, allowlist cap (`<=10`, bypassed on 3rd-party forms), `100` cap, and risk level names. | Tests `scoring/rules.py` |
 | `eval/collect.py` | Downloads public phishing URLs (PhishTank/OpenPhish) and real legitimate URLs (including real login pages!), removes duplicates, and creates the domain-grouped **70% dev / 30% held-out test** split. | Saves to `eval/datasets/` |
 | `eval/snapshot.py` | Safely saves page clues, domain age, and TLS facts once (inside an isolated VM/container) so we can still test phishing URLs after they go offline, and counts unreachable pages honestly. | Saves to `eval/snapshots/` |
 | `eval/run_eval.py` | Runs `phishcore.analyze(..., options={"offline": True})` on saved snapshots and prints Confusion Matrix, Recall, False-Positive Rate, Precision, F1, ROC/AUC, speed, and **Allowlist ON vs OFF**. | Calls `phishcore`; writes to `eval/results/` |

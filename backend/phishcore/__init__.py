@@ -2,10 +2,12 @@
 Owner: Student B (Backend & Core)
 
 What this file does:
-    This is the main heart of LinkShield's scoring library (`phishcore`),
-    implementing Contract I4 (`analyze(url, signals, options)`). It brings
-    together URL checks, Student A's page content rules, Student C's brand
-    checks, domain age + HTTPS certificate checks, and the final scoring math.
+    This is the main coordinator of LinkShield's shared analysis library
+    (`phishcore`), implementing Contract I4 (`analyze(url, signals, options)`).
+    It brings together Student B's URL, domain age, and HTTPS certificate
+    checks, Student A's page content rules (`features/content.py`), and
+    Student C's brand checks (`features/brand.py`) and scoring engine
+    (`scoring/rules.py`).
 
 Inputs / Outputs:
     - Inputs: A target `url` string, optional page `signals` from the browser

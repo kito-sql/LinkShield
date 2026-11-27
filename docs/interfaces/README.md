@@ -10,8 +10,8 @@ Interfaces (contracts) define the exact data shapes exchanged across the browser
 | --- | --- | --- | --- | --- | --- |
 | **I1** | Flask API Request & Response (`POST /api/v1/analyze`) | Student B | [`I1_analyze_api.json`](./I1_analyze_api.json) | End of Week 1 (M1) | `tests/test_api_contract.py` / `tests/test_api_security.py` |
 | **I2** | Extension DOM Content Signals | Student A | [`I2_content_signals.json`](./I2_content_signals.json) | End of Week 1 (M1) | `tests/test_content.py` + `content.js` on >=20 sites |
-| **I3** | Indicator Catalogue & Tunable Weights | Student B (`indicators.json`) & Student C (`weights.json`) | [`I3_indicators_weights.md`](./I3_indicators_weights.md) | IDs Week 1 (M1); Weights tuned Week 3 (M3, dev set only) | `tests/test_scoring.py` |
-| **I4** | Shared `phishcore.analyze()` Python API | Student B | [`I4_phishcore_api.md`](./I4_phishcore_api.md) | End of Week 1 (M1); offline mode Week 3 (M3) | `tests/test_scoring.py` + `eval/run_eval.py` |
+| **I3** | Indicator Catalogue & Tunable Weights | Student C (`scoring/indicators.json`, `scoring/weights.json`, `scoring/rules.py`) | [`I3_indicators_weights.md`](./I3_indicators_weights.md) | IDs Week 1 (M1); Weights tuned Week 3 (M3, dev set only) | `tests/test_scoring.py` (Student C) |
+| **I4** | Shared `phishcore.analyze()` Python API | Student B (`phishcore/__init__.py` orchestrator) | [`I4_phishcore_api.md`](./I4_phishcore_api.md) | End of Week 1 (M1); offline mode Week 3 (M3) | `tests/test_scoring.py` (Student C) + `eval/run_eval.py` (Student C) |
 | **I5** | Labelled Dataset & Snapshot Record | Student C | [`I5_dataset_record.json`](./I5_dataset_record.json) | End of Week 1 (M1); 70/30 split frozen Week 2 (M2) | `eval/collect.py` + schema check |
 | **I6** | Shared URL Test Vectors (`>= 40` URLs) | Student B | [`I6_testvectors_spec.md`](./I6_testvectors_spec.md) | Mid-Week 2 (M2) | Both `pytest` (`tests/test_url.py`) and `node --test` (`tests/test_url_js.mjs`) |
 
@@ -24,7 +24,7 @@ Interfaces (contracts) define the exact data shapes exchanged across the browser
    - `60–100` → `"likely_phishing"`
 3. **Combination Bonus & Caps:**
    - **Combo Bonus (`+15`):** Applied if `has_password_field` is `true` **AND** (`domain_age_lt_30d` OR `brand_mismatch_content` is `true`).
-   - **Popular Allowlist Cap (`<= 10`):** If `registered_domain` is on `data/allowlist` **AND** `form_third_party` did not fire (and allowlist is enabled), cap final `score` at `10`.
+   - **Popular Allowlist Cap (`<= 10`):** If `registered_domain` is on `data/allowlist.txt` **AND** `form_third_party` did not fire (and allowlist is enabled), cap final `score` at `10`.
    - **Hard Cap (`100`):** `score = min(score, 100)`.
 4. **Fail-Honest `unknown` Semantics:** Timed-out, unreachable, or redacted WHOIS/RDAP or TLS checks are **never** treated as safe. They are recorded in `unknown` (e.g., `["whois"]`, `["tls"]`, or `["whois", "tls"]`).
 

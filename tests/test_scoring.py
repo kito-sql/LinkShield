@@ -1,11 +1,12 @@
 """
-Owner: Student B (Backend & Core)
+Owner: Student C (Scoring, Data & Evaluation)
 
 What this file does:
-    Automated tests (`pytest tests/test_scoring.py`) for `rules.py` and the
-    main `phishcore.analyze()` function (Contracts I3 and I4). Verifies score
-    addition, the `+15` combo bonus, the `<= 10` popular-domain allowlist cap,
-    risk-level cutoffs (`0-29`, `30-59`, `60-100`), and `offline=True` mode.
+    Automated tests (`pytest tests/test_scoring.py`) for `scoring/rules.py` and
+    Student B's `phishcore.analyze()` orchestrator (Contracts I3 and I4). Verifies
+    score addition, the `+15` combo bonus, the `<= 10` popular-domain allowlist
+    cap (`data/allowlist.txt`), risk-level cutoffs (`0-29`, `30-59`, `60-100`),
+    and `offline=True` mode.
 
 Inputs / Outputs:
     - Inputs: Synthetic indicator sets, `data/allowlist.txt` cases, and

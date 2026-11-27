@@ -253,7 +253,7 @@ Without validation, an attacker (or malicious webpage) could send:
 **Scoring Combination Rules:**
 1. **Sum** all triggered indicator weights from `weights.json`.
 2. **Combination Bonus (+15):** Add `+15` if `has_password_field` is true **AND** (`domain_age < 30 days` **OR** `brand_mismatch` is true).
-3. **Popular Allowlist Cap (`<= 10`):** If the page's registered domain is on `data/allowlist` **AND** no form submits to a third-party domain, cap `score` at `10`.
+3. **Popular Allowlist Cap (`<= 10`):** If the page's registered domain is on `data/allowlist.txt` **AND** no form submits to a third-party domain, cap `score` at `10`.
 4. **Hard Cap (`100`):** `score = min(score, 100)`.
 5. **Risk Levels:** `0–29` → `"low"` | `30–59` → `"suspicious"` | `60–100` → `"likely_phishing"` *(agree exact string enum in I1, e.g. `"low"`, `"suspicious"`, `"high"` / `"likely_phishing"`, and keep it identical everywhere!)*.
 
@@ -287,7 +287,7 @@ Without validation, an attacker (or malicious webpage) could send:
   }
   ```
 - **I2 — Content Signals (`content.js` → `background.js`):** exact keys `{has_password_field, form_action_domains, title, brand_hits, hidden_iframes, offdomain_link_ratio}`.
-- **I3 — Indicator Catalogue & Weights:** `backend/phishcore/indicators.json` (stable IDs, groups, plain-English explanations) + `backend/phishcore/weights.json` (tunable point values).
+- **I3 — Indicator Catalogue & Weights:** `backend/phishcore/scoring/indicators.json` (stable IDs, groups, plain-English explanations — Student C) + `backend/phishcore/scoring/weights.json` (tunable point values — Student C).
 - **I4 — `phishcore` Python Entrypoint:** `analyze(url: str, signals: dict, options: dict | None = None) -> dict` supporting both `offline=False` (live RDAP/TLS) and `offline=True` (pre-saved snapshot facts).
 - **I5 — Dataset Record (`eval/datasets/*.jsonl`):** `{url, registered_domain, label, source, collected_at, split, unreachable, signals, domain_facts, tls_facts}`.
 - **I6 — Shared URL Test Vectors (`testvectors/url_features.json`):** `>= 40` URLs with expected feature booleans/counts tested by **both** `pytest` (Python) and `node --test` (JS).
@@ -397,16 +397,18 @@ C:\Users\kito\Desktop\LinkShield\
 │   └── phishcore/
 │       ├── __init__.py                   # Exports analyze(url, signals, options) (I4)
 │       ├── cache.py                      # 24h SQLite cache by registered domain
-│       ├── indicators.json               # Catalogue of 19 IDs + human text (I3)
-│       ├── weights.json                  # Tunable weights + thresholds (I3)
 │       ├── features/
-│       │   ├── url.py
-│       │   ├── content.py
-│       │   ├── brand.py
-│       │   ├── whois_age.py
-│       │   └── tls_check.py
-│       └── scoring/
-│           └── rules.py
+│       │   ├── __init__.py
+│       │   ├── url.py                    # Student B
+│       │   ├── content.py                # Student A
+│       │   ├── brand.py                  # Student C
+│       │   ├── whois_age.py              # Student B
+│       │   └── tls_check.py              # Student B
+│       └── scoring/                      # Student C: C2b (formerly B6)
+│           ├── __init__.py
+│           ├── rules.py
+│           ├── indicators.json           # Catalogue of 19 IDs + human text (I3)
+│           └── weights.json              # Tunable weights + thresholds (I3)
 ├── data/
 │   ├── brands.json                       # 20–30 brands + official domains + keywords
 │   └── allowlist.txt                     # Top popular legitimate registered domains
@@ -518,8 +520,8 @@ Goal: Implement real URL + Content + Scoring logic with **one shared authority (
 3. **Build `extension/content.js` & `backend/phishcore/features/content.py`:**
    - Extract strictly I2 fields (zero `.value` reads!).
    - Test `content.js` on >= 20 real normal websites (Wikipedia, GitHub, bank login pages, university portal) without console errors.
-4. **Build `indicators.json`, `weights.json`, `scoring/rules.py`, and `phishcore/__init__.py`:**
-   - Implement `analyze(url, signals, options)` combining URL + Content rules, `+15` bonus, `0–100` cap, and ranked `reasons`.
+4. **Build `scoring/indicators.json`, `scoring/weights.json`, `scoring/rules.py` (Student C: `C2b`), and `phishcore/__init__.py` (Student B):**
+   - Implement `analyze(url, signals, options)` combining URL + Content + Brand + Scoring rules, `+15` bonus, `0–100` cap, and ranked `reasons`.
 5. **Wire `extension/background.js` → `POST /api/v1/analyze`:**
    - Show grey `?` checking state → `AbortController` 4-second timeout → per-tab cache → honest `OFF` state when Flask is stopped.
 
@@ -616,11 +618,11 @@ Expected: SSRF & validation tests pass; `/dashboard` renders live scans and tele
 | Role / Track | Owns These Files | Daily Sync / Branch Rule |
 | --- | --- | --- |
 | **Solo Fast-Track** | Follow Phases 0 → 5 strictly in order; skip Optional ML & Tier-3 interstitial unless ahead. | Work on feature branches or `main` cleanly; commit after each Done Gate. |
-| **Student A (Browser & Content)** | `extension/*`, `backend/phishcore/features/content.py`, `I2`, usability test (`A8`), packaging (`A9`) | Branch `a/A3-content-signals` → PR reviewed & run by **B**. |
-| **Student B (Backend & Core)** | `backend/app.py`, `backend/templates/dashboard.html`, `phishcore/{__init__.py,cache.py,scoring/rules.py,indicators.json}`, `url.py`, `whois_age.py`, `tls_check.py`, `I1, I4, I6` | Branch `b/B6-scoring` → PR reviewed & run by **C**. |
-| **Student C (Data, Brands & Eval)** | `data/{brands.json,allowlist.txt}`, `phishcore/features/brand.py`, `weights.json`, `eval/*`, `I5`, optional `ml.py`, report assembly | Branch `c/C6-eval` → PR reviewed & run by **A**. |
+| **Student A (Browser & Content)** | `extension/*`, `backend/phishcore/features/content.py`, `tests/test_content.py`, `tests/test_url_js.mjs`, `I2`, usability test (`A8`), packaging (`A9`) | Branch `feat/student-a-A3-content-signals` → PR reviewed & run by **B**. |
+| **Student B (Backend, Lookups & Monitor)** | `requirements.txt`, `backend/__init__.py`, `backend/app.py`, `backend/templates/dashboard.html`, `phishcore/{__init__.py,cache.py}`, `features/{__init__.py,url.py,whois_age.py,tls_check.py}`, `testvectors/url_features.json`, `tests/{test_url.py,test_whois_tls.py,test_api_security.py}`, `I1, I4, I6` (`B1–B5, B7–B10`) | Branch `feat/student-b-B7-api-core` → PR reviewed & run by **C**. |
+| **Student C (Scoring, Data & Eval)** | `data/{brands.json,allowlist.txt}`, `phishcore/features/brand.py`, `phishcore/scoring/{__init__.py,rules.py,indicators.json,weights.json}`, `tests/test_scoring.py`, `eval/*`, `I3, I5`, optional `ml.py`, report assembly (`C1, C2, C2b [formerly B6], C3–C9`) | Branch `feat/student-c-C2b-scoring` → PR reviewed & run by **A**. |
 
-> **Ownership Boundary Reminder:** Student A owns *both* `content.js` and `backend/phishcore/features/content.py` so there is never a mismatch between extracted signals and Python rules. Student B integrates A's `content.py` and C's `brand.py` into `phishcore.analyze()` without duplicating them.
+> **Ownership Boundary Reminder:** Student A owns *both* `content.js` and `backend/phishcore/features/content.py` so there is never a mismatch between extracted signals and Python rules. Student C owns `data/` (`brands.json`, `allowlist.txt`), `brand.py`, `scoring/` (`rules.py`, `indicators.json`, `weights.json`, `test_scoring.py` — `C2b`), and `eval/`. Student B integrates A's `content.py`, C's `brand.py`, and C's `scoring/rules.py` inside `phishcore.analyze()` without duplicating them.
 
 ---
 

@@ -48,8 +48,8 @@ httpx
 requests
 
 # --- Automated Testing ---
-# pytest: Runs your automated unit and security tests (`pytest -v`) to prove
-#         your URL parser, WHOIS/TLS checks, scoring math, and SSRF blocks work.
+# pytest: Runs the automated unit and security tests (`pytest -v`) to prove
+#         URL parsing, WHOIS/TLS checks, SSRF blocks, and Student C's scoring math work.
 pytest
 
 # --- Optional Machine Learning Experiment (Milestone 4: Tasks B9 / C8) ---
