@@ -1,0 +1,109 @@
+{
+  "contract": "I1",
+  "name": "LinkShield Flask Analysis API",
+  "owner": "Student B",
+  "freeze_milestone": "End of Week 1 (M1)",
+  "endpoints": {
+    "analyze": "POST /api/v1/analyze",
+    "health": "GET /health",
+    "dashboard": "GET /dashboard"
+  },
+  "request_example": {
+    "url": "https://example-login.test/verify",
+    "content": {
+      "has_password_field": true,
+      "form_action_domains": [
+        "collector.test"
+      ],
+      "title": "Sign in to your account",
+      "brand_hits": [
+        "examplebank"
+      ],
+      "hidden_iframes": 0,
+      "offdomain_link_ratio": 0.4
+    }
+  },
+  "response_example": {
+    "score": 65,
+    "level": "suspicious",
+    "reasons": [
+      {
+        "id": "form_third_party",
+        "points": 25,
+        "text": "Your data would be sent to another website."
+      }
+    ],
+    "unknown": [
+      "whois"
+    ],
+    "model_proba": null,
+    "took_ms": 840
+  },
+  "pdf_example_note": "response_example reproduces the verbatim illustrative snippet from PDF p. 6. Under the agreed scoring thresholds (0-29 low, 30-59 suspicious, 60-100 likely_phishing), a score of 65 maps to 'likely_phishing'.",
+  "response_schema": {
+    "score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "low",
+        "suspicious",
+        "likely_phishing"
+      ],
+      "thresholds": {
+        "low": "0-29",
+        "suspicious": "30-59",
+        "likely_phishing": "60-100"
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "order": "descending by points",
+      "items": {
+        "id": "string (stable indicator ID from I3 indicators.json, or combo_bonus)",
+        "points": "integer",
+        "text": "string (plain-English explanation from I3 indicators.json)"
+      }
+    },
+    "unknown": {
+      "type": "array",
+      "items_enum": [
+        "whois",
+        "tls"
+      ],
+      "description": "External checks that failed, timed out, or were redacted; never treated as proof of safety."
+    },
+    "model_proba": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Optional ML phishing probability; null when ML is disabled or unavailable."
+    },
+    "took_ms": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "error_response_example": {
+    "error": "invalid_url",
+    "message": "Only http and https URLs targeting public hosts are allowed."
+  },
+  "error_codes": {
+    "400": "Malformed JSON, missing required fields, or non-http(s) / SSRF-blocked private/loopback URL",
+    "413": "Request body exceeds configured payload size limit",
+    "429": "Rate limit exceeded (if enabled)",
+    "500": "Unexpected internal error"
+  },
+  "security_requirements": [
+    "Accept only http:// and https:// URLs.",
+    "Reject private, loopback, and link-local IP addresses (including DNS resolution checks) before making outbound RDAP/WHOIS/TLS lookups (SSRF protection).",
+    "Enforce request size limit on POST /api/v1/analyze.",
+    "Restrict CORS origins to the browser extension (chrome-extension://*, moz-extension://*) and local dashboard origin as needed."
+  ]
+}

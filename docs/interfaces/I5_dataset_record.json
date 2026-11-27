@@ -1,0 +1,99 @@
+{
+  "contract": "I5",
+  "name": "Labelled Dataset & Offline Snapshot Record",
+  "owner": "Student C",
+  "freeze_milestone": "End of Week 1 (M1); 70/30 split frozen end of Week 2 (M2)",
+  "storage_format": "JSON Lines (.jsonl) in eval/datasets/",
+  "example_records": [
+    {
+      "url": "http://198.51.100.10/login",
+      "registered_domain": "198.51.100.10",
+      "label": 1,
+      "source": "openphish",
+      "collected_at": "2026-11-26T10:00:00Z",
+      "split": "dev",
+      "reachable": true,
+      "signals": {
+        "has_password_field": true,
+        "form_action_domains": [],
+        "title": "Login",
+        "brand_hits": [],
+        "hidden_iframes": 0,
+        "offdomain_link_ratio": 0.0
+      },
+      "offline_facts": {
+        "domain_age_days": null,
+        "whois_status": "unknown",
+        "tls_valid": false,
+        "tls_age_days": null,
+        "tls_status": "missing"
+      }
+    },
+    {
+      "url": "https://accounts.examplebank.com/signin",
+      "registered_domain": "examplebank.com",
+      "label": 0,
+      "source": "tranco_plus_curated_login",
+      "collected_at": "2026-11-26T10:05:00Z",
+      "split": "heldout",
+      "reachable": true,
+      "signals": {
+        "has_password_field": true,
+        "form_action_domains": [],
+        "title": "Sign in - ExampleBank",
+        "brand_hits": [
+          "examplebank"
+        ],
+        "hidden_iframes": 0,
+        "offdomain_link_ratio": 0.05
+      },
+      "offline_facts": {
+        "domain_age_days": 5400,
+        "whois_status": "ok",
+        "tls_valid": true,
+        "tls_age_days": 45,
+        "tls_status": "ok"
+      }
+    },
+    {
+      "url": "https://dead-phish-example.tk/verify",
+      "registered_domain": "dead-phish-example.tk",
+      "label": 1,
+      "source": "phishtank",
+      "collected_at": "2026-11-26T10:10:00Z",
+      "split": "dev",
+      "reachable": false,
+      "signals": null,
+      "offline_facts": {
+        "domain_age_days": null,
+        "whois_status": "unknown",
+        "tls_valid": null,
+        "tls_age_days": null,
+        "tls_status": "unknown"
+      }
+    }
+  ],
+  "fields": {
+    "url": "string (full collected URL)",
+    "registered_domain": "string (PSL-extracted registrable domain or IP literal; used as group key for 70/30 splitting)",
+    "label": "integer (1 = phishing, 0 = legitimate)",
+    "source": "string (e.g. 'phishtank', 'openphish', 'tranco', 'curated_login')",
+    "collected_at": "string (ISO-8601 UTC timestamp)",
+    "split": "string ('dev' for 70% tuning split | 'heldout' for 30% frozen test split)",
+    "reachable": "boolean (true if snapshot fetch succeeded; unreachable URLs MUST be counted and reported honestly, never silently deleted)",
+    "signals": "Contract I2 object or null if unreachable/not yet snapshotted",
+    "offline_facts": {
+      "domain_age_days": "integer | null",
+      "whois_status": "string ('ok' | 'unknown' | 'redacted')",
+      "tls_valid": "boolean | null",
+      "tls_age_days": "integer | null",
+      "tls_status": "string ('ok' | 'missing' | 'invalid' | 'unknown')"
+    }
+  },
+  "split_and_leakage_rules": [
+    "Deduplicate exact/near-identical URLs before splitting.",
+    "Group split by registered_domain so multiple URLs from the same domain never leak across dev and heldout.",
+    "Include legitimate login pages and deep URLs (not only homepages) to match phishing deep links fairly.",
+    "Freeze the 30% heldout split in Milestone M2; run weights/thresholds tuning ONLY on 'dev', and run 'heldout' once for the final report."
+  ]
+}

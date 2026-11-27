@@ -1,0 +1,67 @@
+{
+  "contract": "I2",
+  "name": "Extension Content Signals",
+  "owner": "Student A",
+  "freeze_milestone": "End of Week 1 (M1)",
+  "producer": "extension/content.js -> extension/background.js",
+  "consumer": "POST /api/v1/analyze (content field) -> backend/phishcore/features/content.py",
+  "example": {
+    "has_password_field": true,
+    "form_action_domains": [
+      "collector.example"
+    ],
+    "title": "Sign in to your account",
+    "brand_hits": [
+      "examplebank"
+    ],
+    "hidden_iframes": 1,
+    "offdomain_link_ratio": 0.62
+  },
+  "fields": {
+    "has_password_field": {
+      "type": "boolean",
+      "description": "True if the DOM contains at least one input[type='password'] element (or visible password-entry control).",
+      "default_on_missing": false
+    },
+    "form_action_domains": {
+      "type": "array",
+      "items": "string (lowercase host/domain extracted from <form action='...'> attributes)",
+      "description": "Unique domains to which page forms submit data. Empty array if no forms or all actions are same-origin/relative.",
+      "default_on_missing": []
+    },
+    "title": {
+      "type": "string",
+      "description": "Trimmed document.title (optionally paired with key heading text if agreed, kept bounded in length).",
+      "default_on_missing": ""
+    },
+    "brand_hits": {
+      "type": "array",
+      "items": "string (lowercase brand identifiers/keywords matched in page text/title)",
+      "description": "Brand keywords detected on the page for cross-checking against the page's registered domain.",
+      "default_on_missing": []
+    },
+    "hidden_iframes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Count of <iframe> elements hidden via display:none, visibility:hidden, opacity:0, or zero/tiny dimensions.",
+      "default_on_missing": 0
+    },
+    "offdomain_link_ratio": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Fraction of <a href='http(s)://...'> links whose registered domain differs from the current page's registered domain (0.0 if 0 external/valid links).",
+      "default_on_missing": 0.0
+    }
+  },
+  "privacy_invariants": [
+    "NEVER read input.value, typed form contents, passwords, payment card fields, or keystrokes.",
+    "NEVER send full raw HTML or unnecessary page body text in live extension requests.",
+    "NEVER store general browsing history."
+  ],
+  "acceptance_criteria": [
+    "Runs cleanly on >= 20 ordinary websites without breaking page layout or JS.",
+    "Handles missing/unusual DOM structures safely by falling back to typed defaults.",
+    "Validates against automated shape tests in tests/test_content.py."
+  ]
+}
