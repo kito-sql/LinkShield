@@ -44,3 +44,8 @@ desktop.ini
 .idea/
 *.swp
 *.swo
+
+# Local-only personal walkthroughs
+docs/WALKTHROUGH.md
+docs/LinkShield_Walkthrough.html
+
