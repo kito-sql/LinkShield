@@ -43,8 +43,7 @@ node --test tests/test_url_js.mjs    # Runs JS URL parity tests
 
 ## Documentation
 
-- [`docs/LinkShield_Walkthrough.html`](docs/LinkShield_Walkthrough.html) — Interactive offline studio (open in Edge or Firefox)
+- [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) — Beginner domain crash course, step-by-step build guide, and AI prompt guardrails
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Plain-English guide to how everything works and who owns each file
 - [`docs/DELIVERABLES.md`](docs/DELIVERABLES.md) — Student A/B/C tasks, weekly milestones (`M1–M4`), and *soutenance* checklist
 - [`docs/interfaces/README.md`](docs/interfaces/README.md) — Frozen data contracts (`I1–I6`)
-- [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) — Beginner domain crash course, step-by-step commands, and AI prompt guardrails
