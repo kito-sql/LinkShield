@@ -1,0 +1,46 @@
+# Python & virtual environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node & extension packaging artifacts
+node_modules/
+dist/
+build/
+*.zip
+*.crx
+*.xpi
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Local caches & databases (e.g. WHOIS/TLS 24h SQLite cache)
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+
+# Evaluation snapshots, large scraped datasets & generated plots
+# (Keep eval/*.py, testvectors/, data/, docs/, extension/, backend/, tests/ tracked)
+eval/snapshots/*.html
+eval/datasets/*.jsonl
+eval/datasets/*.csv
+eval/results/*.png
+
+# OS & editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

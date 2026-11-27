@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkShield Studio — Interactive Walkthrough & UI Strategy</title>
+<style>
+  :root {
+    --bg-root: #070b14;
+    --bg-panel: #0d1424;
+    --bg-card: #111b30;
+    --bg-elevated: #16223b;
+    --bg-input: #09101e;
+    --border: #1e2d4a;
+    --border-strong: #2b4069;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --accent: #22d3ee;
+    --accent-dim: rgba(34, 211, 238, 0.14);
+    --safe: #10b981;
+    --safe-dim: rgba(16, 185, 129, 0.14);
+    --warn: #f59e0b;
+    --warn-dim: rgba(245, 158, 11, 0.15);
+    --danger: #ef4444;
+    --danger-dim: rgba(239, 68, 68, 0.16);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167, 139, 250, 0.14);
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--bg-root);
+    color: var(--text-main);
+    line-height: 1.55;
+    font-size: 14px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  code, pre, .mono {
+    font-family: var(--font-mono);
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Layout */
+  .app-shell {
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    z-index: 30;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+  }
+
+  .progress-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+  }
+  .progress-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .progress-bar-track {
+    height: 8px;
+    background: var(--bg-input);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--safe));
+    transition: width 0.25s ease;
+  }
+  .phase-mini-list {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .phase-mini-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+  .phase-mini-item.done { color: var(--safe); }
+
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+  }
+  .nav-link:hover {
+    background: var(--bg-card);
+    color: var(--text-main);
+    text-decoration: none;
+  }
+  .nav-link.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-color: rgba(34, 211, 238, 0.35);
+  }
+  .nav-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-right: 6px;
+  }
+
+  .sidebar-actions {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Main Content */
+  .main-wrap {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(7, 11, 20, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 280px;
+  }
+
+  .mobile-menu-btn {
+    display: none;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .search-input {
+    width: 100%;
+    max-width: 340px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    color: var(--text-main);
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+  }
+  .search-input::placeholder { color: var(--text-dim); }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .pill-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .pill-btn:hover { border-color: var(--accent); color: var(--text-main); }
+  .pill-btn.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .content {
+    padding: 24px;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #0d1629 0%, #0a101f 65%, #0e1d35 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .hero h1 {
+    margin: 0 0 8px 0;
+    font-size: 24px;
+    line-height: 1.25;
+  }
+  .hero p {
+    margin: 0;
+    color: var(--text-muted);
+    max-width: 780px;
+  }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .kpi-card {
+    background: rgba(9, 16, 30, 0.72);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+  }
+  .kpi-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.6px; }
+  .kpi-val { font-size: 18px; font-weight: 700; margin-top: 4px; color: var(--text-main); }
+  .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Sections & Cards */
+  section.studio-section {
+    scroll-margin-top: 76px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .section-header h2 {
+    margin: 0;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    background: var(--accent-dim);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(34, 211, 238, 0.3);
+  }
+  .section-desc { color: var(--text-muted); font-size: 13px; margin: 4px 0 0 0; }
+
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .card h3 {
+    margin: 0 0 10px 0;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+  /* Alerts & Badges */
+  .alert {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid;
+    font-size: 13px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .alert-warn { background: var(--warn-dim); border-color: rgba(245, 158, 11, 0.45); color: #fde68a; }
+  .alert-danger { background: var(--danger-dim); border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
+  .alert-info { background: var(--accent-dim); border-color: rgba(34, 211, 238, 0.35); color: #cffafe; }
+  .alert-safe { background: var(--safe-dim); border-color: rgba(16, 185, 129, 0.4); color: #d1fae5; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid;
+    white-space: nowrap;
+  }
+  .badge-must { background: var(--danger-dim); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+  .badge-should { background: var(--warn-dim); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+  .badge-opt { background: var(--purple-dim); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.45); }
+  .badge-role { background: var(--bg-elevated); color: var(--accent); border-color: var(--border-strong); }
+  .badge-safe { background: var(--safe-dim); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+  .badge-warn { background: var(--warn-dim); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+  .badge-danger { background: var(--danger-dim); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+
+  /* Buttons & Code blocks */
+  .btn {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    color: var(--text-main);
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+  .btn-danger { background: var(--danger-dim); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+  .btn-sm { padding: 4px 9px; font-size: 11.5px; }
+
+  .cmd-block {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .cmd-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    background: #0c1426;
+    border-bottom: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .cmd-pre {
+    margin: 0;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #e2e8f0;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    color: var(--text-muted);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: var(--bg-card);
+  }
+
+  /* URL Dissector */
+  .url-input-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .text-input {
+    flex: 1 1 320px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    color: var(--text-main);
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  .anatomy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .anatomy-cell {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+  }
+  .anatomy-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; }
+  .anatomy-val { font-family: var(--font-mono); font-size: 13px; margin-top: 4px; word-break: break-all; }
+  .anatomy-why { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  /* 19-Indicator Simulator */
+  .sim-layout {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .ind-group {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .ind-group-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .ind-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 4px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12.5px;
+  }
+  .ind-item:hover { background: rgba(255, 255, 255, 0.03); }
+  .ind-item label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+    flex: 1;
+  }
+  .ind-pts {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--warn);
+    white-space: nowrap;
+  }
+
+  .gauge-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 16px;
+    position: sticky;
+    top: 74px;
+  }
+  .gauge-wrap {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Extension Popup Simulator */
+  .popup-stage {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .browser-popup {
+    width: 100%;
+    max-width: 370px;
+    background: #0f172a;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .browser-chrome {
+    background: #090e1a;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+  }
+  .ext-badge-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .popup-body { padding: 14px; }
+  .popup-verdict {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid;
+    margin-bottom: 12px;
+  }
+  .popup-reason-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 12.5px;
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* Phase Checklists */
+  .phase-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .phase-header {
+    background: var(--bg-card);
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .phase-title { font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .phase-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
+  .phase-steps { padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .phase-card.collapsed .phase-steps { display: none; }
+
+  .step-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    transition: border-color 0.15s ease;
+  }
+  .step-item.checked {
+    border-color: rgba(16, 185, 129, 0.45);
+    background: rgba(16, 185, 129, 0.05);
+  }
+  .step-item.hidden-by-filter { display: none; }
+
+  .step-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .step-check-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .step-check-label input[type="checkbox"] {
+    margin-top: 3px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--safe);
+    cursor: pointer;
+  }
+  .step-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .step-why {
+    margin: 8px 0 0 26px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .step-gate {
+    margin: 8px 0 0 26px;
+    font-size: 12px;
+    padding: 6px 10px;
+    background: rgba(16, 185, 129, 0.08);
+    border-left: 3px solid var(--safe);
+    border-radius: 0 4px 4px 0;
+    color: #a7f3d0;
+  }
+
+  /* Vibe Matrix */
+  .vibe-prompt-box {
+    margin-top: 8px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--accent);
+    color: var(--text-main);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .app-shell { grid-template-columns: 1fr; }
+    .sidebar {
+      position: fixed;
+      left: -300px;
+      width: 280px;
+      transition: left 0.2s ease;
+    }
+    .sidebar.open { left: 0; box-shadow: 10px 0 40px rgba(0, 0, 0, 0.7); }
+    .mobile-menu-btn { display: inline-flex; }
+    .sim-layout, .popup-stage, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .gauge-card { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2L4 7v8c0 7.4 5.1 14.2 12 15.9C22.9 29.2 28 22.4 28 15V7L16 2z" fill="#0f233d" stroke="#22d3ee" stroke-width="2"/>
+        <path d="M11 16l3.2 3.2L21 12.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <div class="brand-title">LinkShield Studio</div>
+        <div class="brand-sub">Offline Command Center</div>
+      </div>
+    </div>
+
+    <div class="progress-box">
+      <div class="progress-head">
+        <span>Build Progress</span>
+        <span class="mono" id="overall-progress-text">0 / 0 (0%)</span>
+      </div>
+      <div class="progress-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overall-progress-bar-wrap">
+        <div class="progress-bar-fill" id="overall-progress-bar"></div>
+      </div>
+      <div class="phase-mini-list" id="phase-mini-list"></div>
+    </div>
+
+    <nav class="nav-list" aria-label="Sections">
+      <a class="nav-link active" href="#sec-audit"><span><span class="nav-num">01</span>Folder &amp; GitHub Audit</span></a>
+      <a class="nav-link" href="#sec-lab"><span><span class="nav-num">02</span>Beginner Domain Lab</span></a>
+      <a class="nav-link" href="#sec-ui"><span><span class="nav-num">03</span>UI &amp; Monitor Strategy</span></a>
+      <a class="nav-link" href="#sec-checklists"><span><span class="nav-num">04</span>Fast-Track Checklists</span></a>
+      <a class="nav-link" href="#sec-vibe"><span><span class="nav-num">05</span>Vibe-Coding Playbook</span></a>
+    </nav>
+
+    <div class="card" style="padding: 10px; font-size: 12px;">
+      <div style="font-weight: 700; color: var(--accent); margin-bottom: 4px;">Scope Rule (p. 19–20)</div>
+      <div style="color: var(--text-muted);">Ship the <strong>rule-based detector + clean eval</strong> first. Drop ML or full-page blocks before sacrificing tests or the 70/30 held-out split.</div>
+    </div>
+
+    <div class="sidebar-actions">
+      <button class="btn btn-sm" id="btn-export-progress" type="button" title="Copy or download your progress JSON">Export JSON</button>
+      <button class="btn btn-sm btn-danger" id="btn-reset-progress" type="button" title="Reset all completed steps">Reset</button>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Toggle Menu">&#9776; Menu</button>
+        <input type="search" class="search-input" id="global-search" placeholder="Filter steps, indicators, contracts, prompts..." aria-label="Search walkthrough">
+      </div>
+      <div class="filter-bar" role="group" aria-label="Role and Priority Filters">
+        <button class="pill-btn active" data-role-filter="all" type="button">All / Solo Fast-Track</button>
+        <button class="pill-btn" data-role-filter="A" type="button">Student A: Extension &amp; UI</button>
+        <button class="pill-btn" data-role-filter="B" type="button">Student B: Backend &amp; Core</button>
+        <button class="pill-btn" data-role-filter="C" type="button">Student C: Data &amp; Eval</button>
+        <select id="priority-filter" class="pill-btn" aria-label="Priority filter" style="background: var(--bg-input);">
+          <option value="all">All Priorities</option>
+          <option value="MUST-HAVE">MUST-HAVE Only</option>
+          <option value="SHOULD-HAVE">SHOULD-HAVE</option>
+          <option value="OPTIONAL">OPTIONAL</option>
+        </select>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- HERO -->
+      <div class="hero">
+        <div class="hero-top">
+          <div>
+            <h1>LinkShield — Beginner-First Walkthrough &amp; UI Strategy Studio</h1>
+            <p>Self-contained offline studio built from <code>Sujet-1-Cybersécurité-Détecteur-de-pages-de-phishing.pdf</code> and <code>Phishing_Detector_Refined_Architecture_and_Student_Plan.pdf</code>. Learn every cybersecurity concept interactively, inspect Contracts I1–I6, simulate the 19-indicator scorer, and follow copy-paste Windows PowerShell steps to ship fast.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="badge badge-must">Target: Edge MV3 + Flask</span>
+            <span class="badge badge-safe">100% Offline Ready</span>
+          </div>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-label">Workspace State</div>
+            <div class="kpi-val">Repo Linked (0 Commits)</div>
+            <div class="kpi-sub">2 PDFs + .gitignore ready</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Scoring Engine</div>
+            <div class="kpi-val">19 Indicators + 15 Bonus</div>
+            <div class="kpi-sub">0–29 Low · 30–59 Susp · 60–100 Phish</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Shared Contracts</div>
+            <div class="kpi-val">I1 – I6 Frozen First</div>
+            <div class="kpi-sub">Single Python phishcore truth</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Fast-Track UI</div>
+            <div class="kpi-val">Popup + Flask /dashboard</div>
+            <div class="kpi-sub">Zero React/Vite build overhead</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 1: FOLDER AUDIT & GITHUB SYNC CENTER -->
+      <section class="studio-section" id="sec-audit">
+        <div class="section-header">
+          <div>
+            <h2><span class="section-kicker">SEC 01</span> Folder Audit &amp; GitHub Sync Center</h2>
+            <p class="section-desc">Exact verified state of <code>C:\Users\kito\Desktop\LinkShield</code> and Windows toolchain.</p>
+          </div>
+        </div>
+
+        <div class="alert alert-danger" role="alert">
+          <span aria-hidden="true">&#9888;&#65039;</span>
+          <div>
+            <strong>PUBLIC REPO &amp; PARENT GIT CAUTION:</strong>
+            <code>https://github.com/kito-sql/LinkShield.git</code> is currently <strong>PUBLIC</strong> and empty. Check with your instructor before pushing the 2 course PDFs (keep them untracked or check license first). Also, <code>C:\Users\kito</code> has a parent <code>.git</code> folder — <strong>ALWAYS</strong> use <code>git -C "C:\Users\kito\Desktop\LinkShield" ...</code> and NEVER run <code>git add -A</code> from <code>C:\Users\kito</code>!
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Current Folder &amp; Git Audit</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Item</th><th>Status / Exact Details</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><code>.git/</code></td>
+                    <td><span class="badge badge-safe">ISOLATED</span> <code>rev-parse --show-toplevel</code> = <code>C:/Users/kito/Desktop/LinkShield</code>, branch <code>main</code> (no commits yet).</td>
+                  </tr>
+                  <tr>
+                    <td><code>origin</code></td>
+                    <td><code>https://github.com/kito-sql/LinkShield.git</code> (empty remote, public repo).</td>
+                  </tr>
+                  <tr>
+                    <td><code>user.email</code></td>
+                    <td>Fixed locally to <code>yamifromtheblackbulls@gmail.com</code> (removed leading space).</td>
+                  </tr>
+                  <tr>
+                    <td><code>.gitignore</code></td>
+                    <td>Created (670 B): ignores <code>.venv/</code>, <code>node_modules/</code>, <code>*.sqlite*</code>, <code>eval/snapshots/*.html</code>, <code>eval/datasets/*.jsonl</code>, <code>eval/results/*.png</code>; tracks code, <code>docs/</code>, <code>testvectors/</code>, <code>data/</code>.</td>
+                  </tr>
+                  <tr>
+                    <td>PDFs Present</td>
+                    <td><code>Sujet-1-...pdf</code> (2 pp., 62 KB) &amp; <code>Phishing_Detector_Refined...pdf</code> (25 pp., 92 KB).</td>
+                  </tr>
+                  <tr>
+                    <td>Missing Codebase</td>
+                    <td><code>extension/</code>, <code>backend/</code>, <code>data/</code>, <code>testvectors/</code>, <code>eval/</code>, <code>tests/</code>, <code>README.md</code>, <code>requirements.txt</code>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Windows Tooling &amp; Environment Readiness</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tool</th><th>Availability</th><th>Action Needed</th></tr></thead>
+                <tbody>
+                  <tr><td>Python + uv</td><td><span class="badge badge-safe">READY</span> Python 3.14.6, <code>uv 0.11.29</code></td><td>Create isolated <code>.venv</code> with <code>uv venv</code>.</td></tr>
+                  <tr><td>Node / npm</td><td><span class="badge badge-safe">READY</span> Node v24.16.0, npm 11.12.1</td><td>Run JS I6 vector test script with <code>node</code>.</td></tr>
+                  <tr><td>Git / GitHub</td><td><span class="badge badge-safe">READY</span> git 2.53.0, <code>gh</code> (kito-sql)</td><td>Stage only safe files; push <code>main</code>.</td></tr>
+                  <tr><td>Browsers</td><td><span class="badge badge-warn">EDGE / FIREFOX</span> Chrome absent</td><td>Load MV3 unpacked in <strong>Microsoft Edge</strong> (<code>edge://extensions</code>).</td></tr>
+                  <tr><td>Project Deps</td><td><span class="badge badge-must">INSTALL IN .venv</span></td><td><code>flask</code>, <code>flask-cors</code>, <code>requests</code>, <code>httpx</code>, <code>tldextract</code>, <code>python-whois</code>, <code>idna</code>, <code>jsonschema</code>, <code>beautifulsoup4</code>, <code>pandas</code>, <code>numpy</code>, <code>matplotlib</code>, <code>pytest</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>One-Click PowerShell Setup &amp; Safe Git Commands</h3>
+          <div class="grid-2">
+            <div>
+              <div class="cmd-block">
+                <div class="cmd-header"><span>1. Verify isolated Git &amp; create project .venv (uv)</span><button class="btn btn-sm copy-btn" data-copy-target="cmd-git-uv" type="button">Copy</button></div>
+                <pre class="cmd-pre" id="cmd-git-uv">cd "C:\Users\kito\Desktop\LinkShield"
+git -C "C:\Users\kito\Desktop\LinkShield" status -sb
+git -C "C:\Users\kito\Desktop\LinkShield" remote -v
+uv venv .venv
+.\.venv\Scripts\Activate.ps1
+uv pip install flask flask-cors requests httpx tldextract python-whois idna jsonschema beautifulsoup4 pandas numpy matplotlib pytest</pre>
+              </div>
+            </div>
+            <div>
+              <div class="cmd-block">
+                <div class="cmd-header"><span>2. First safe commit &amp; push (without accidentally leaking PDFs)</span><button class="btn btn-sm copy-btn" data-copy-target="cmd-git-push" type="button">Copy</button></div>
+                <pre class="cmd-pre" id="cmd-git-push">git -C "C:\Users\kito\Desktop\LinkShield" add .gitignore docs/
+git -C "C:\Users\kito\Desktop\LinkShield" status -sb
+git -C "C:\Users\kito\Desktop\LinkShield" commit -m "chore: add gitignore and walkthrough docs"
+git -C "C:\Users\kito\Desktop\LinkShield" push -u origin main</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: INTERACTIVE BEGINNER DOMAIN LAB -->
+      <section class="studio-section" id="sec-lab">
+        <div class="section-header">
+          <div>
+            <h2><span class="section-kicker">SEC 02</span> Interactive Beginner Domain Lab</h2>
+            <p class="section-desc">Learn URL anatomy, test the 19-indicator scoring formula live, and inspect Contracts I1–I6.</p>
+          </div>
+        </div>
+
+        <!-- 2A. URL Anatomy Dissector -->
+        <div class="card">
+          <h3>2A. URL Anatomy Dissector (Why Naive <code>.split('.')</code> Fails)</h3>
+          <p style="color:var(--text-muted); margin-top:0;">Click a preset or type any URL below. Watch how naive string splitting gets fooled by <code>.co.uk</code>, <code>@</code> userinfo traps, raw IPs, and Punycode <code>xn--</code>.</p>
+          <div class="url-input-row">
+            <button class="pill-btn url-preset active" data-url="https://accounts.google.com/signin/v2/identifier" type="button">Normal Login</button>
+            <button class="pill-btn url-preset" data-url="http://192.0.2.45:8080/secure/login.php" type="button">Raw IP Host</button>
+            <button class="pill-btn url-preset" data-url="https://www.paypal.com@evil-verify.tk/signin" type="button">@ Userinfo Trap</button>
+            <button class="pill-btn url-preset" data-url="https://xn--pple-43d.com/account/verify" type="button">Punycode xn--</button>
+            <button class="pill-btn url-preset" data-url="https://login.secure.portal.barclays.co.uk.phish-domain.co.uk/auth" type="button">Deep .co.uk Subdomain</button>
+          </div>
+          <div class="url-input-row">
+            <input type="text" id="url-dissector-input" class="text-input" value="https://accounts.google.com/signin/v2/identifier" aria-label="Custom URL to dissect">
+          </div>
+          <div id="url-dissector-alert" class="alert alert-info" style="margin-top:8px;"></div>
+          <div class="anatomy-grid" id="url-anatomy-grid"></div>
+        </div>
+
+        <!-- 2B. 19-Indicator Live Risk Score & Allowlist Simulator -->
+        <div class="card">
+          <h3>2B. 19-Indicator Live Risk Score &amp; Allowlist Simulator</h3>
+          <p style="color:var(--text-muted); margin-top:0;">Toggle indicators to see exact <code>phishcore</code> arithmetic: sum of triggered weights + <strong>+15 combo bonus</strong> (when password field + domain &lt; 30d OR brand mismatch) + <strong>allowlist cap &le; 10</strong> (unless 3rd-party form action!) + clamp <code>0–100</code>.</p>
+
+          <div class="url-input-row" style="margin-bottom:14px;">
+            <button class="btn btn-sm sim-preset" data-preset="legit-login" type="button">Preset: Legitimate Bank Login</button>
+            <button class="btn btn-sm sim-preset" data-preset="phish-combo" type="button">Preset: Phishing Combo (New Domain + Password)</button>
+            <button class="btn btn-sm sim-preset" data-preset="allowlist-override" type="button">Preset: Allowlist + 3rd-Party Form Bypass</button>
+            <button class="btn btn-sm sim-preset" data-preset="unknown-fallback" type="button">Preset: RDAP/TLS Unknown</button>
+            <button class="btn btn-sm btn-danger sim-preset" data-preset="clear" type="button">Clear All</button>
+          </div>
+
+          <div class="sim-layout">
+            <div id="indicators-container"></div>
+
+            <div class="gauge-card">
+              <div class="gauge-wrap">
+                <svg width="120" height="120" viewBox="0 0 120 120" aria-label="Risk Score Gauge">
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="#1e2d4a" stroke-width="12"/>
+                  <circle id="gauge-arc" cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="12" stroke-linecap="round"
+                          stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"/>
+                  <text id="gauge-score-text" x="60" y="58" text-anchor="middle" fill="#f1f5f9" font-size="26" font-weight="700" font-family="ui-monospace, monospace">0</text>
+                  <text x="60" y="76" text-anchor="middle" fill="#94a3b8" font-size="11">/ 100</text>
+                </svg>
+                <div>
+                  <div id="sim-level-badge" class="badge badge-safe" style="font-size:13px; padding:4px 12px;">&#10003; LOW RISK</div>
+                  <div id="sim-math-note" style="font-size:12px; color:var(--text-muted); margin-top:8px;">Raw sum: 0 pts</div>
+                  <div id="sim-allowlist-note" style="font-size:12px; color:var(--accent); margin-top:4px;"></div>
+                </div>
+              </div>
+
+              <div style="border-top:1px solid var(--border); padding-top:10px; margin-top:6px;">
+                <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;">Top 3 User-Facing Reasons</div>
+                <ol id="sim-top-reasons" style="margin:0; padding-left:18px; font-size:12.5px; color:#e2e8f0; min-height:42px;">
+                  <li style="color:var(--text-dim);">No risk indicators triggered.</li>
+                </ol>
+              </div>
+
+              <div class="cmd-block" style="margin-top:12px;">
+                <div class="cmd-header"><span>Live Contract I1 Response Preview</span><button class="btn btn-sm copy-btn" data-copy-target="sim-json-preview" type="button">Copy</button></div>
+                <pre class="cmd-pre" id="sim-json-preview" style="max-height:240px; overflow-y:auto;"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2C. Architecture & Contract Explorer -->
+        <div class="card">
+          <h3>2C. Architecture Data Flow &amp; Contracts I1–I6 Explorer</h3>
+          <div style="overflow-x:auto; padding:8px 0 14px 0;">
+            <svg viewBox="0 0 980 210" width="100%" style="min-width:720px; max-height:220px;" role="img" aria-label="LinkShield End-to-End Architecture Flow">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
+                </marker>
+              </defs>
+              <!-- Boxes -->
+              <rect x="10" y="25" width="145" height="72" rx="8" fill="#111b30" stroke="#2b4069" stroke-width="1.5"/>
+              <text x="82" y="52" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700">content.js (A)</text>
+              <text x="82" y="70" text-anchor="middle" fill="#94a3b8" font-size="10.5">DOM signals only</text>
+              <text x="82" y="85" text-anchor="middle" fill="#22d3ee" font-size="10">Contract I2</text>
+
+              <rect x="195" y="25" width="165" height="72" rx="8" fill="#111b30" stroke="#2b4069" stroke-width="1.5"/>
+              <text x="277" y="50" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700">background.js + Popup</text>
+              <text x="277" y="68" text-anchor="middle" fill="#94a3b8" font-size="10.5">4s timeout · tab cache</text>
+              <text x="277" y="84" text-anchor="middle" fill="#22d3ee" font-size="10">lib/urlFeatures.js (I6)</text>
+
+              <rect x="400" y="25" width="175" height="72" rx="8" fill="#111b30" stroke="#22d3ee" stroke-width="1.8"/>
+              <text x="487" y="50" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700">Flask API (B)</text>
+              <text x="487" y="68" text-anchor="middle" fill="#94a3b8" font-size="10.5">POST /api/v1/analyze</text>
+              <text x="487" y="84" text-anchor="middle" fill="#fca5a5" font-size="10">SSRF Guard · CORS · I1</text>
+
+              <rect x="615" y="15" width="175" height="92" rx="8" fill="#0f233d" stroke="#10b981" stroke-width="1.8"/>
+              <text x="702" y="40" text-anchor="middle" fill="#6ee7b7" font-size="12.5" font-weight="700">phishcore (B + A + C)</text>
+              <text x="702" y="58" text-anchor="middle" fill="#e2e8f0" font-size="10.5">url · content · brand</text>
+              <text x="702" y="74" text-anchor="middle" fill="#e2e8f0" font-size="10.5">rdap/whois · tls · rules</text>
+              <text x="702" y="92" text-anchor="middle" fill="#22d3ee" font-size="10">I3 weights · I4 analyze()</text>
+
+              <rect x="825" y="25" width="145" height="72" rx="8" fill="#111b30" stroke="#a78bfa" stroke-width="1.5"/>
+              <text x="897" y="50" text-anchor="middle" fill="#ddd6fe" font-size="12" font-weight="700">eval/run_eval.py</text>
+              <text x="897" y="68" text-anchor="middle" fill="#94a3b8" font-size="10.5">Offline snapshots (C)</text>
+              <text x="897" y="84" text-anchor="middle" fill="#22d3ee" font-size="10">Contract I5 + I6</text>
+
+              <!-- Lower boxes -->
+              <rect x="400" y="135" width="175" height="54" rx="8" fill="#111b30" stroke="#f59e0b" stroke-width="1.4"/>
+              <text x="487" y="158" text-anchor="middle" fill="#fcd34d" font-size="11.5" font-weight="700">GET /dashboard</text>
+              <text x="487" y="175" text-anchor="middle" fill="#94a3b8" font-size="10.5">Flask telemetry + eval UI</text>
+
+              <rect x="615" y="135" width="175" height="54" rx="8" fill="#111b30" stroke="#2b4069" stroke-width="1.4"/>
+              <text x="702" y="158" text-anchor="middle" fill="#f1f5f9" font-size="11.5" font-weight="700">SQLite 24h Cache</text>
+              <text x="702" y="175" text-anchor="middle" fill="#94a3b8" font-size="10.5">Keyed by registered domain</text>
+
+              <!-- Arrows -->
+              <line x1="155" y1="61" x2="191" y2="61" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#arrow)"/>
+              <line x1="360" y1="61" x2="396" y2="61" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#arrow)"/>
+              <line x1="575" y1="61" x2="611" y2="61" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#arrow)"/>
+              <line x1="825" y1="61" x2="794" y2="61" stroke="#a78bfa" stroke-width="1.8" marker-end="url(#arrow)"/>
+              <line x1="487" y1="97" x2="487" y2="131" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrow)"/>
+              <line x1="702" y1="107" x2="702" y2="131" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arrow)"/>
+            </svg>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Contracts I1 to I6">
+            <button class="tab-btn active" data-contract="I1" type="button">I1: API JSON</button>
+            <button class="tab-btn" data-contract="I2" type="button">I2: Content Signals</button>
+            <button class="tab-btn" data-contract="I3" type="button">I3: Catalogue &amp; Weights</button>
+            <button class="tab-btn" data-contract="I4" type="button">I4: phishcore API</button>
+            <button class="tab-btn" data-contract="I5" type="button">I5: Dataset Record</button>
+            <button class="tab-btn" data-contract="I6" type="button">I6: URL Test Vectors</button>
+          </div>
+          <div id="contract-detail-panel"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: BEST UI & MONITORING STRATEGY SHOWCASE -->
+      <section class="studio-section" id="sec-ui">
+        <div class="section-header">
+          <div>
+            <h2><span class="section-kicker">SEC 03</span> Best UI &amp; Monitoring Strategy Showcase</h2>
+            <p class="section-desc">2-Part UI Strategy: MV3 Popup for end-users + Flask-served <code>GET /dashboard</code> for live telemetry &amp; soutenance proof.</p>
+          </div>
+        </div>
+
+        <!-- 3A. Extension Popup Simulator -->
+        <div class="card">
+          <h3>3A. Interactive Extension Popup Simulator (6 Required UX States)</h3>
+          <div class="tabs" role="tablist" aria-label="Popup UX States">
+            <button class="tab-btn active" data-popup-state="low" type="button">Low Risk</button>
+            <button class="tab-btn" data-popup-state="suspicious" type="button">Suspicious</button>
+            <button class="tab-btn" data-popup-state="phishing" type="button">Likely Phishing</button>
+            <button class="tab-btn" data-popup-state="offline" type="button">API Offline</button>
+            <button class="tab-btn" data-popup-state="unknown" type="button">WHOIS/TLS Unknown</button>
+            <button class="tab-btn" data-popup-state="replay" type="button">Replay Demo Mode</button>
+          </div>
+
+          <div class="popup-stage">
+            <div class="browser-popup" aria-live="polite">
+              <div class="browser-chrome">
+                <span><strong>LinkShield</strong> MV3</span>
+                <span class="ext-badge-pill" id="sim-ext-badge">OK · 8</span>
+              </div>
+              <div class="popup-body" id="sim-popup-body"></div>
+            </div>
+
+            <div>
+              <h4 style="margin:0 0 8px 0;">Why This Popup Design Scores Maximum Marks (A7 &amp; A8)</h4>
+              <ul style="color:var(--text-muted); padding-left:18px; margin:0; display:flex; flex-direction:column; gap:8px;">
+                <li><strong>Symbol + Word + Number (Never Color Alone):</strong> Accessible to color-blind users and fast to scan in a 5-person usability test.</li>
+                <li><strong>Top 3 Reasons + Details Drawer:</strong> Non-experts immediately see why a site was flagged without scrolling through 19 checks.</li>
+                <li><strong>Fail-Honest Offline &amp; Unknown States:</strong> Stopping Flask or timing out RDAP/TLS turns grey/amber with explicit uncertainty — <em>never green</em>.</li>
+                <li><strong>Built-In Replay Demo Mode:</strong> Lets you demonstrate a full phishing warning safely during soutenance without visiting live malicious URLs (p. 22).</li>
+              </ul>
+              <div class="alert alert-info" style="margin-top:12px;">
+                <span>&#128161;</span>
+                <div><strong>Skip Full-Page Blocking Interstitials Initially:</strong> Page 20 explicitly marks full-page blocking warnings as <strong>Optional</strong>. Nail the 6 popup states first!</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3B. Flask Telemetry & Eval Console Wireframe -->
+        <div class="card">
+          <h3>3B. Flask Telemetry &amp; Eval Console (<code>GET /dashboard</code>) Wireframe</h3>
+          <div class="alert alert-safe" style="margin-bottom:14px;">
+            <span>&#9889;</span>
+            <div>
+              <strong>Why Flask Single-Page <code>GET /dashboard</code> Beats React/Vite:</strong> Zero Node bundler, zero CORS headaches on same origin, zero extra server process, and direct access to Flask's SQLite cache &amp; <code>eval/results/</code> JSON. You can build it in ~2 hours and impress the jury with real latency &amp; metrics!
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:14px;">
+            <div class="kpi-card">
+              <div class="kpi-label">Median Latency (took_ms)</div>
+              <div class="kpi-val" id="dash-latency">142 ms <span style="font-size:12px; color:var(--safe);">(Cache Hit: 18 ms)</span></div>
+              <div class="kpi-sub">Budget: &lt; 4,000 ms extension timeout</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">RDAP / TLS Unknown Rate</div>
+              <div class="kpi-val" id="dash-unknown">11.4% <span style="font-size:12px; color:var(--warn);">RDAP timeouts</span></div>
+              <div class="kpi-sub">Flagged honestly via <code>unknown[]</code></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Offline Eval (Allowlist OFF / ON)</div>
+              <div class="kpi-val" id="dash-eval">Recall 91.2% · FPR 1.8%</div>
+              <div class="kpi-sub">Held-out 30% split · TP 137 / FN 13 / FP 3</div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <div style="font-weight:700; font-size:13px;">Live Scan Stream (Simulated Telemetry)</div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-sm btn-primary" id="btn-sim-scan" type="button">+ Simulate Live Scan</button>
+              <button class="btn btn-sm" id="btn-toggle-allowlist-eval" type="button">Toggle Eval: Allowlist ON</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Time</th><th>URL (Truncated)</th><th>Score / Level</th><th>Top Indicator</th><th>Unknown</th><th>took_ms</th></tr>
+              </thead>
+              <tbody id="dash-scan-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: FAST-TRACK STEP-BY-STEP BUILD CHECKLISTS -->
+      <section class="studio-section" id="sec-checklists">
+        <div class="section-header">
+          <div>
+            <h2><span class="section-kicker">SEC 04</span> Fast-Track Step-by-Step Build Checklists</h2>
+            <p class="section-desc">6 chronological phases with Windows PowerShell commands, beginner explanations, and Done Gates. Progress saves automatically in your browser.</p>
+          </div>
+        </div>
+
+        <div id="phases-container" style="display:flex; flex-direction:column; gap:16px;"></div>
+      </section>
+
+      <!-- SECTION 5: VIBE-CODING PLAYBOOK & PROMPT VAULT -->
+      <section class="studio-section" id="sec-vibe">
+        <div class="section-header">
+          <div>
+            <h2><span class="section-kicker">SEC 05</span> Vibe-Coding Playbook &amp; Prompt Vault</h2>
+            <p class="section-desc">Know exactly what is safe to generate with AI vs what you must verify line-by-line against Contracts I1–I6.</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="alert alert-safe">
+            <span>&#128994;</span>
+            <div><strong>Safe to Vibe-Code:</strong> Boilerplate UI, Flask routing/CORS setup, SQLite table CRUD, matplotlib plots, README scaffolding.</div>
+          </div>
+          <div class="alert alert-warn">
+            <span>&#128993;</span>
+            <div><strong>Vibe + Strict Review:</strong> DOM extraction (must never read <code>input.value</code>!), network timeouts (3s RDAP/TLS), brand matching, dataset collection.</div>
+          </div>
+          <div class="alert alert-danger">
+            <span>&#128308;</span>
+            <div><strong>Write / Verify Manually:</strong> URL parser + JS/Python parity on all 40+ I6 vectors, <code>rules.py</code> scoring + caps, SSRF IP/DNS guard, 70/30 domain-grouped split.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Module-by-Module Matrix &amp; Copy-Paste Prompts</h3>
+          <div id="vibe-matrix-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* -------------------- DATA: 19 INDICATORS -------------------- */
+  var INDICATORS = [
+    { id: "ip_host", group: "URL (8)", points: 25, label: "Raw IP address instead of domain name", text: "The website address uses a raw IP number instead of a normal domain name." },
+    { id: "punycode_mixed_script", group: "URL (8)", points: 20, label: "Punycode (xn--) or mixed-script look-alike", text: "The domain contains encoded or look-alike characters that can imitate another site." },
+    { id: "brand_in_subdomain_or_path", group: "URL (8)", points: 20, label: "Brand name in subdomain/path, not registered domain", text: "The address mentions a known brand outside its official registered domain." },
+    { id: "at_symbol_in_url", group: "URL (8)", points: 10, label: "@ symbol in URL (userinfo deception)", text: "The address uses an '@' symbol, which can hide the true destination host." },
+    { id: "deep_subdomains_gt3", group: "URL (8)", points: 8, label: "More than 3 subdomain levels", text: "The address uses an unusually deep chain of subdomains." },
+    { id: "suspicious_keywords", group: "URL (8)", points: 5, label: "Suspicious keywords (login, verify, update)", text: "The address includes common phishing keywords like login, verify, or update." },
+    { id: "url_length_gt75", group: "URL (8)", points: 5, label: "URL longer than 75 characters", text: "The address is unusually long, which is a weak warning sign." },
+    { id: "suspicious_tld", group: "URL (8)", points: 5, label: "TLD on maintained suspicious list (.tk, .xyz, etc.)", text: "The domain ending appears on the project's high-abuse TLD list." },
+
+    { id: "http_no_https", group: "Transport (1)", points: 10, label: "Page uses unencrypted HTTP (not HTTPS)", text: "The connection is not encrypted with HTTPS." },
+
+    { id: "domain_age_lt_30d", group: "Domain Age / RDAP (3)", points: 25, label: "Domain registered less than 30 days ago", text: "This domain was registered very recently (under 30 days ago)." },
+    { id: "domain_age_30_180d", group: "Domain Age / RDAP (3)", points: 10, label: "Domain registered 30–180 days ago", text: "This domain is relatively new (30 to 180 days old)." },
+    { id: "whois_unavailable_or_redacted", group: "Domain Age / RDAP (3)", points: 5, label: "WHOIS/RDAP unavailable or redacted", text: "Domain registration age could not be verified (weak clue, marked unknown)." },
+
+    { id: "tls_invalid_or_mismatch", group: "TLS Certificate (2)", points: 15, label: "Missing, expired, self-signed, or hostname mismatch", text: "The HTTPS certificate check failed or did not match this domain." },
+    { id: "tls_cert_lt_14d", group: "TLS Certificate (2)", points: 5, label: "TLS certificate issued less than 14 days ago", text: "The security certificate was issued very recently (under 14 days ago)." },
+
+    { id: "has_password_field", group: "Content / DOM (5)", points: 10, label: "Password input field present", text: "The page asks for a password (normal on real logins, risky when combined with other clues)." },
+    { id: "form_third_party", group: "Content / DOM (5)", points: 25, label: "Form sends data to another registered domain", text: "A form submits your entered data to a different website domain." },
+    { id: "brand_mismatch_content", group: "Content / DOM (5)", points: 25, label: "Page title/text/logo imitates brand on wrong domain", text: "The page content imitates a known brand while hosted on an unrelated domain." },
+    { id: "hidden_iframe_or_trick", group: "Content / DOM (5)", points: 5, label: "Hidden iframe or deceptive DOM trick", text: "The page contains hidden frames or structural tricks worth inspecting." },
+    { id: "offdomain_links_gt_50pct", group: "Content / DOM (5)", points: 5, label: "More than 50% of links point to other domains", text: "Most links on this page lead away to external domains." }
+  ];
+
+  /* -------------------- DATA: CONTRACTS I1-I6 -------------------- */
+  var CONTRACTS = {
+    I1: {
+      title: "Contract I1 — Flask API Request & Response (Owner: B)",
+      summary: "Single HTTP boundary between browser extension and Flask backend: POST /api/v1/analyze (plus GET /health and GET /dashboard).",
+      freeze: "Freeze by end of Week 1 · Verified via tests/test_api_contract.py",
+      code: '// Request (Extension -> Flask)\n{\n  "url": "https://example-login.test/verify",\n  "content": {\n    "has_password_field": true,\n    "form_action_domains": ["collector.test"],\n    "title": "Sign in to your account",\n    "brand_hits": ["examplebank"],\n    "hidden_iframes": 0,\n    "offdomain_link_ratio": 0.40\n  }\n}\n\n// Response (Flask -> Extension) — Illustrative PDF p.6 snippet (under 0-29/30-59/60-100 thresholds, 65 maps to "likely_phishing")\n{\n  "score": 65,\n  "level": "suspicious", // "low" | "suspicious" | "likely_phishing"\n  "reasons": [\n    { "id": "form_third_party", "points": 25, "text": "Your data would be sent to another website." }\n  ],\n  "unknown": ["whois"],  // e.g. ["whois", "tls"]\n  "model_proba": null,   // null when optional ML disabled\n  "took_ms": 840\n}'
+    },
+    I2: {
+      title: "Contract I2 — Extension Content Signals (Owner: A)",
+      summary: "Exact DOM fields extracted by extension/content.js. Privacy invariant: NEVER read input.value or user keystrokes.",
+      freeze: "Freeze by end of Week 1 · Verified on >=20 real sites + schema test",
+      code: '{\n  "has_password_field": true,\n  "form_action_domains": ["collector.example"],\n  "title": "Sign in to your account",\n  "brand_hits": ["examplebank"],\n  "hidden_iframes": 1,\n  "offdomain_link_ratio": 0.62\n}'
+    },
+    I3: {
+      title: "Contract I3 — Indicator Catalogue & Weights (Owners: B & C)",
+      summary: "B owns stable IDs and plain-English texts in indicators.json; C owns tunable point values in weights.json.",
+      freeze: "Freeze IDs Week 1 · Tune weights on 70% dev set in Week 3",
+      code: '// backend/phishcore/scoring/weights.json (excerpt)\n{\n  "ip_host": 25,\n  "punycode_mixed_script": 20,\n  "brand_in_subdomain_or_path": 20,\n  "domain_age_lt_30d": 25,\n  "form_third_party": 25,\n  "brand_mismatch_content": 25,\n  "combo_bonus": 15,\n  "allowlist_cap": 10,\n  "thresholds": { "suspicious": 30, "likely_phishing": 60 }\n}'
+    },
+    I4: {
+      title: "Contract I4 — Shared phishcore Python API (Owner: B)",
+      summary: "Both Flask /api/v1/analyze and eval/run_eval.py call this exact function so live and offline scoring never diverge.",
+      freeze: "Freeze Week 1 · Offline snapshot option tested in B8",
+      code: 'def analyze(\n    url: str,\n    signals: dict,\n    options: dict | None = None  # {"offline_facts": {...}, "use_allowlist": True, "use_ml": False}\n) -> dict:\n    """Returns I1-compatible dict: score, level, reasons, unknown, model_proba, took_ms."""'
+    },
+    I5: {
+      title: "Contract I5 — Dataset & Snapshot Record (Owner: C)",
+      summary: "Every labelled URL stores source, collection timestamp, registered domain (for group-splitting), and optional offline facts.",
+      freeze: "Freeze Week 1 · Must track unreachable URLs honestly",
+      code: '{\n  "url": "http://198.51.100.10/login",\n  "label": 1,\n  "source": "openphish",\n  "collected_at": "2026-11-26T10:00:00Z",\n  "registered_domain": "198.51.100.10",\n  "split": "dev",\n  "reachable": true,\n  "signals": { "has_password_field": true, "form_action_domains": [], "title": "Login", "brand_hits": [], "hidden_iframes": 0, "offdomain_link_ratio": 0.0 },\n  "offline_facts": { "domain_age_days": null, "tls_valid": false, "tls_age_days": null }\n}'
+    },
+    I6: {
+      title: "Contract I6 — Shared URL Test Vectors (>=40 cases, Owner: B)",
+      summary: "Single JSON vector file read by BOTH pytest (Python url.py) and Node (extension/lib/urlFeatures.js) to guarantee 100% parity.",
+      freeze: "Complete >=40 vectors by mid-Week 2 · Covers IP, @, Punycode, .co.uk, ports",
+      code: '[\n  {\n    "url": "https://www.paypal.com@evil-verify.tk/signin",\n    "expected": {\n      "scheme": "https",\n      "host": "evil-verify.tk",\n      "registered_domain": "evil-verify.tk",\n      "is_ip": false,\n      "has_at_symbol": true,\n      "has_punycode": false,\n      "subdomain_depth": 0,\n      "suspicious_tld": true\n    }\n  }\n]'
+    }
+  };
+
+  /* -------------------- DATA: POPUP STATES -------------------- */
+  var POPUP_STATES = {
+    low: {
+      badgeText: "OK · 10", badgeBg: "#064e3b", badgeFg: "#6ee7b7",
+      boxBg: "rgba(16,185,129,0.12)", boxBorder: "#10b981",
+      symbol: "✓", title: "LOW RISK", score: "10 / 100",
+      url: "https://accounts.google.com/signin",
+      reasons: [
+        "Password field present (+10) — normal for a sign-in page.",
+        "Domain is on the popular allowlist with no third-party form submission (capped ≤ 10)."
+      ],
+      unknown: [],
+      extra: ["Registered domain: google.com", "TLS: Valid (> 14 days)", "Latency: 24 ms (cache hit)"]
+    },
+    suspicious: {
+      badgeText: "! · 43", badgeBg: "#78350f", badgeFg: "#fcd34d",
+      boxBg: "rgba(245,158,11,0.14)", boxBorder: "#f59e0b",
+      symbol: "⚠", title: "SUSPICIOUS", score: "43 / 100",
+      url: "https://login.a.b.c.verify-account-portal.xyz/auth",
+      reasons: [
+        "Domain registered 45 days ago (+10).",
+        "Password field present (+10) & suspicious keyword 'verify' (+5).",
+        "Suspicious TLD .xyz (+5) + off-domain links (+5) + deep subdomain >3 levels (+8)."
+      ],
+      unknown: [],
+      extra: ["Exact sum: 10 + 10 + 5 + 5 + 5 + 8 = 43", "Check the address bar carefully before typing any password.", "Latency: 312 ms"]
+    },
+    phishing: {
+      badgeText: "100", badgeBg: "#7f1d1d", badgeFg: "#fecaca",
+      boxBg: "rgba(239,68,68,0.16)", boxBorder: "#ef4444",
+      symbol: "⛔", title: "LIKELY PHISHING", score: "100 / 100",
+      url: "https://paypal-secure-check.tk/login",
+      reasons: [
+        "Form submits your data to another domain (+25).",
+        "Page imitates PayPal on an unrelated domain (+25).",
+        "Domain registered 4 days ago (+25) + password field (+10) + Combo Bonus (+15)."
+      ],
+      unknown: [],
+      extra: ["Suspicious keyword 'login' (+5) also fired.", "Score capped at 100 · Raw sum: 25+25+25+10+15+5 = 105", "Do NOT enter credentials on this page. · Latency: 490 ms"]
+    },
+    offline: {
+      badgeText: "OFF", badgeBg: "#334155", badgeFg: "#cbd5e1",
+      boxBg: "rgba(148,163,184,0.12)", boxBorder: "#64748b",
+      symbol: "🔌", title: "BACKEND OFFLINE", score: "-- / 100",
+      url: "https://portal.university.edu/login",
+      reasons: [
+        "Local Flask API (127.0.0.1:5000) timed out after 4,000 ms.",
+        "Quick local URL check found no raw IP or '@' symbol — but full verification is unavailable."
+      ],
+      unknown: ["api_offline"],
+      extra: ["Start backend: python backend/app.py", "Never treat offline as 'Safe' (Green)."]
+    },
+    unknown: {
+      badgeText: "? · 25", badgeBg: "#4c1d95", badgeFg: "#ddd6fe",
+      boxBg: "rgba(167,139,250,0.14)", boxBorder: "#a78bfa",
+      symbol: "?", title: "PARTIAL CHECK (UNKNOWN)", score: "25 / 100",
+      url: "http://new-regional-coop.example/pay",
+      reasons: [
+        "WHOIS/RDAP lookup timed out after 3s — domain age could not be confirmed (+5).",
+        "Password field (+10) & unencrypted HTTP transport (+10)."
+      ],
+      unknown: ["whois", "tls"],
+      extra: ["Exact sum: 5 + 10 + 10 = 25", "Missing WHOIS/TLS data is flagged as uncertainty, never as proof of safety."]
+    },
+    replay: {
+      badgeText: "DEMO", badgeBg: "#0e7490", badgeFg: "#cffafe",
+      boxBg: "rgba(34,211,238,0.14)", boxBorder: "#22d3ee",
+      symbol: "▶", title: "REPLAY DEMO MODE", score: "75 / 100",
+      url: "fixture://phishing_paypal_clone_01",
+      reasons: [
+        "Loaded saved offline snapshot from eval/snapshots/ (zero live malicious traffic!).",
+        "Brand mismatch (+25) + new domain < 30d (+25) + password field (+10) + combo (+15) = 75."
+      ],
+      unknown: [],
+      extra: ["Fixture switcher: [1: Legit] [2: Suspicious] [3: Phishing Replay] [4: Offline]", "Safe for live soutenance!"]
+    }
+  };
+
+  /* -------------------- DATA: 6 BUILD PHASES -------------------- */
+  var PHASES = [
+    {
+      id: "P0",
+      title: "Phase 0 — Environment, Repo & Tooling Setup",
+      time: "~45 min",
+      steps: [
+        {
+          id: "p0_1",
+          title: "Verify isolated Git repo & create Python .venv with uv",
+          role: "Solo / All",
+          priority: "MUST-HAVE",
+          time: "15m",
+          why: "C:\\Users\\kito has a home-level .git with no commits. Using -C and an isolated .venv prevents polluting your global Python or accidentally staging personal files.",
+          cmd: 'cd "C:\\Users\\kito\\Desktop\\LinkShield"\ngit -C "C:\\Users\\kito\\Desktop\\LinkShield" rev-parse --show-toplevel\nuv venv .venv\n.\\.venv\\Scripts\\Activate.ps1\nuv pip install flask flask-cors requests httpx tldextract python-whois idna jsonschema beautifulsoup4 pandas numpy matplotlib pytest',
+          gate: "Done Gate: `rev-parse --show-toplevel` prints `C:/Users/kito/Desktop/LinkShield` and `pytest --version` succeeds inside `.venv`."
+        },
+        {
+          id: "p0_2",
+          title: "Scaffold folder skeleton & freeze requirements.txt",
+          role: "B",
+          priority: "MUST-HAVE",
+          time: "15m",
+          why: "Creating the exact agreed folders from p. 23 + WALKTHROUGH.md keeps Student A, B, and C from colliding on files.",
+          cmd: 'mkdir extension, extension\\popup, extension\\lib, extension\\fixtures, backend, backend\\templates, backend\\phishcore, backend\\phishcore\\features, backend\\phishcore\\scoring, data, tests, testvectors, eval, eval\\datasets, eval\\snapshots, eval\\results, docs\\interfaces -Force\nuv pip freeze > requirements.txt',
+          gate: "Done Gate: All directories exist and `requirements.txt` is non-empty."
+        },
+        {
+          id: "p0_3",
+          title: "Make initial safe commit & push to GitHub main",
+          role: "Solo / All",
+          priority: "MUST-HAVE",
+          time: "15m",
+          why: "Your GitHub remote `kito-sql/LinkShield` is PUBLIC. Stage only safe config/docs first; double-check before committing course PDFs.",
+          cmd: 'git -C "C:\\Users\\kito\\Desktop\\LinkShield" add .gitignore requirements.txt docs/\ngit -C "C:\\Users\\kito\\Desktop\\LinkShield" commit -m "chore: initial project skeleton and docs"\ngit -C "C:\\Users\\kito\\Desktop\\LinkShield" push -u origin main',
+          gate: "Done Gate: `git -C ... status -sb` shows `## main...origin/main`."
+        }
+      ]
+    },
+    {
+      id: "P1",
+      title: "Phase 1 — Freeze Contracts I1–I6 & End-to-End Vertical Slice",
+      time: "~2–3 h",
+      steps: [
+        {
+          id: "p1_1",
+          title: "Commit sample JSON contracts (I1, I2, I3, I5) in docs/interfaces/",
+          role: "All",
+          priority: "MUST-HAVE",
+          time: "30m",
+          why: "Freezing field names first stops Student A from sending `hasPassword` while Student B expects `has_password_field`.",
+          cmd: '# Save sample JSON files in docs/interfaces/i1_request.json, i1_response.json, i2_content.json, i5_dataset.json\npython -c "import json, glob; [json.load(open(f)) for f in glob.glob(\'docs/interfaces/*.json\')]; print(\'All contracts valid JSON\')"',
+          gate: "Done Gate: Valid JSON examples exist for I1–I5 in `docs/interfaces/` and a schema test validates them."
+        },
+        {
+          id: "p1_2",
+          title: "Build Flask skeleton: GET /health & dummy POST /api/v1/analyze (B1)",
+          role: "B",
+          priority: "MUST-HAVE",
+          time: "45m",
+          why: "Unblocks the extension immediately so Student A can test real HTTP calls + CORS before detection logic is finished.",
+          cmd: 'python backend\\app.py\n# In another PowerShell window:\nInvoke-RestMethod http://127.0.0.1:5000/health',
+          gate: "Done Gate: `GET /health` returns `{status: 'ok'}` and `POST /api/v1/analyze` returns valid Contract I1 JSON."
+        },
+        {
+          id: "p1_3",
+          title: "Build Edge MV3 extension skeleton + 5-state Mock Popup (A1, A2)",
+          role: "A",
+          priority: "MUST-HAVE",
+          time: "60m",
+          why: "Chrome is not installed locally; Microsoft Edge loads MV3 extensions identically via `edge://extensions` (Developer Mode -> Load unpacked).",
+          cmd: 'start msedge "edge://extensions"\n# Toggle Developer Mode ON -> Load unpacked -> select C:\\Users\\kito\\Desktop\\LinkShield\\extension',
+          gate: "Done Gate: Extension loads with zero manifest errors and popup switches all 5 mock states cleanly."
+        }
+      ]
+    },
+    {
+      id: "P2",
+      title: "Phase 2 — Core Detection & Python/JS Parity",
+      time: "~4–5 h",
+      steps: [
+        {
+          id: "p2_1",
+          title: "Write >=40 URL test vectors in testvectors/url_features.json (B2 / I6)",
+          role: "B",
+          priority: "MUST-HAVE",
+          time: "45m",
+          why: "Naive `.split('.')` breaks on `.co.uk`, `@`, IPv6, ports, and `xn--` Punycode. Shared vectors prevent Python and JS from ever disagreeing.",
+          cmd: 'pytest tests\\test_url.py -v',
+          gate: "Done Gate: At least 40 vectors cover IP, `@`, `xn--`, deep `.co.uk`, ports, and long URLs."
+        },
+        {
+          id: "p2_2",
+          title: "Implement backend/phishcore/features/url.py & extension/lib/urlFeatures.js (B3, A5)",
+          role: "B",
+          priority: "MUST-HAVE",
+          time: "75m",
+          why: "Using `urllib.parse` + `tldextract` in Python and `new URL()` + Public Suffix rules in JS ensures exact parity without making JS a second scoring authority.",
+          cmd: 'pytest tests\\test_url.py -v; node --test tests\\test_url_js.mjs',
+          gate: "Done Gate: Both `pytest` and `node --test` pass 100% of I6 vectors."
+        },
+        {
+          id: "p2_3",
+          title: "Implement content.js DOM collector (I2) & content.py rules (A3, A4)",
+          role: "A",
+          priority: "MUST-HAVE",
+          time: "60m",
+          why: "Content script inspects form actions, password presence, hidden iframes, and off-domain link ratio without ever reading typed `.value` fields.",
+          cmd: 'pytest tests\\test_content.py -v',
+          gate: "Done Gate: Tested on 20 normal pages without breaking them; each rule has positive + negative unit tests."
+        },
+        {
+          id: "p2_4",
+          title: "Build scoring/rules.py with weights.json, +15 bonus & allowlist cap (B6)",
+          role: "B",
+          priority: "MUST-HAVE",
+          time: "60m",
+          why: "Centralizes scoring in ONE place (`phishcore`). Enforces `<= 10` allowlist cap unless `form_third_party` fires, and ranks Top 3 reasons by points.",
+          cmd: 'pytest tests\\test_scoring.py -v',
+          gate: "Done Gate: Unit tests verify +15 combo bonus, allowlist cap + bypass, score=100 cap, and deterministic reason ordering."
+        },
+        {
+          id: "p2_5",
+          title: "Implement RDAP/WHOIS age (3s timeout) + TLS check + SQLite 24h cache (B4, B5)",
+          role: "B",
+          priority: "SHOULD-HAVE",
+          time: "75m",
+          why: "Network checks are slow and fail often (GDPR redaction, timeouts). Running RDAP + TLS concurrently with 3s limits and caching 24h by registered domain keeps latency fast.",
+          cmd: 'pytest tests\\test_whois_tls.py -v',
+          gate: "Done Gate: Mocked timeout tests return `unknown` within <= 3.2s; cache hit avoids repeat network calls."
+        }
+      ]
+    },
+    {
+      id: "P3",
+      title: "Phase 3 — Brand Data, Allowlist, Safe Snapshots & Offline Eval",
+      time: "~4–5 h",
+      steps: [
+        {
+          id: "p3_1",
+          title: "Build data/brands.json (20–30 brands), allowlist & brand.py (C2)",
+          role: "C",
+          priority: "SHOULD-HAVE",
+          time: "60m",
+          why: "Catches `paypal-verify.example` and typosquatting via Levenshtein/similarity checks while respecting official domains.",
+          cmd: 'pytest tests\\test_brand.py -v',
+          gate: "Done Gate: Official domain returns no mismatch; fake subdomain/title mismatch triggers `brand_mismatch`."
+        },
+        {
+          id: "p3_2",
+          title: "Collect labelled dataset (PhishTank/OpenPhish + Tranco + legit logins) & freeze 70/30 split (C3, C4)",
+          role: "C",
+          priority: "MUST-HAVE",
+          time: "90m",
+          why: "Deduplicate and group by registered domain BEFORE splitting 70% dev / 30% held-out test (`eval/collect.py`). Never tune weights on the 30% held-out test set!",
+          cmd: 'python eval\\collect.py --verify-no-leakage',
+          gate: "Done Gate: Split report prints zero domain overlap between dev and held-out test, with documented counts/sources."
+        },
+        {
+          id: "p3_3",
+          title: "Collect safe offline snapshots (eval/snapshot.py) & build eval/run_eval.py (B8, C5, C6, C7)",
+          role: "C",
+          priority: "MUST-HAVE",
+          time: "90m",
+          why: "Phishing URLs die within hours. Offline snapshots let `run_eval.py` call `phishcore.analyze(..., options={'offline': True})` reproducibly and compare Allowlist ON vs OFF.",
+          cmd: 'python eval\\snapshot.py --split dev\npython eval\\run_eval.py --split dev --compare-allowlist',
+          gate: "Done Gate: One command outputs Confusion Matrix, Recall, FPR, Precision, F1, median `took_ms`, and ROC/AUC plot."
+        },
+        {
+          id: "p3_4",
+          title: "Optional: ML baseline comparison (LogisticRegression / RandomForest) (C8, B9)",
+          role: "C",
+          priority: "OPTIONAL",
+          time: "60m",
+          why: "Only start after rule-based eval passes! Never replace the rule score silently — return `model_proba` alongside it and report honestly if ML does not help.",
+          cmd: 'python eval\\train_ml.py --cv 5 --compare-rules',
+          gate: "Done Gate: Turning `use_ml=False` yields bit-for-bit identical rule-only scores."
+        }
+      ]
+    },
+    {
+      id: "P4",
+      title: "Phase 4 — Hardening, Monitoring Dashboard & Replay Demo",
+      time: "~3–4 h",
+      steps: [
+        {
+          id: "p4_1",
+          title: "Add SSRF guard (block loopback/private/link-local IPs), strict URL scheme & CORS (B7)",
+          role: "B",
+          priority: "MUST-HAVE",
+          time: "45m",
+          why: "An API that fetches TLS/RDAP for arbitrary URLs can be abused to scan `127.0.0.1` or `169.254.169.254` unless private/reserved IPs are rejected before socket calls.",
+          cmd: 'pytest tests\\test_api_security.py -v',
+          gate: "Done Gate: `http://127.0.0.1`, `http://10.0.0.1`, and `file:///etc/passwd` return HTTP 400 before any outbound lookup."
+        },
+        {
+          id: "p4_2",
+          title: "Connect Edge extension to live Flask API with 4s timeout + honest offline state (A6, A7)",
+          role: "A",
+          priority: "MUST-HAVE",
+          time: "60m",
+          why: "Stopping Flask must immediately display an honest 'Backend Offline' banner instead of spinning forever or looking green.",
+          cmd: '# Start Flask, browse 5 normal/login sites in Edge, then Ctrl+C Flask and re-check popup',
+          gate: "Done Gate: Live sites score cleanly; stopping Flask triggers visible offline UI within <= 4.2s."
+        },
+        {
+          id: "p4_3",
+          title: "Add Flask GET /dashboard Telemetry & Eval Console + Replay Demo Mode (A9)",
+          role: "A / B",
+          priority: "SHOULD-HAVE",
+          time: "75m",
+          why: "Gives your jury live proof of `took_ms` latency, cache hits, RDAP unknown rate, and offline TP/FP metrics — plus safe Replay phishing demo.",
+          cmd: 'start msedge "http://127.0.0.1:5000/dashboard"',
+          gate: "Done Gate: `/dashboard` renders live scan logs & eval summary; Replay Demo triggers phishing popup without internet."
+        }
+      ]
+    },
+    {
+      id: "P5",
+      title: "Phase 5 — Usability Test, Final Held-Out Eval & Soutenance",
+      time: "~3 h",
+      steps: [
+        {
+          id: "p5_1",
+          title: "Run 5-classmate usability test on 3 safe/replayed cases & refine wording (A8)",
+          role: "A",
+          priority: "MUST-HAVE",
+          time: "45m",
+          why: "Engineering score criteria explicitly grade 'ergonomie de l'alerte'. Recording before/after wording improvements proves user-centered design.",
+          cmd: '# Record 5 users x 3 cases in docs/usability_notes.md and update indicators.json wording',
+          gate: "Done Gate: Before/after wording table completed; all 5 classmates identify why the alert fired."
+        },
+        {
+          id: "p5_2",
+          title: "Freeze weights.json and run held-out 30% test set ONCE (C9)",
+          role: "C",
+          priority: "MUST-HAVE",
+          time: "45m",
+          why: "Running the held-out test set only once after freezing weights keeps your reported Recall and FPR scientifically honest.",
+          cmd: 'python eval\\run_eval.py --split heldout --compare-allowlist',
+          gate: "Done Gate: Final metrics, confusion matrix, unreachable URL count, and allowlist ON/OFF table saved."
+        },
+        {
+          id: "p5_3",
+          title: "Rehearse 4-step safe live soutenance script on fresh setup (A9, B10)",
+          role: "All",
+          priority: "MUST-HAVE",
+          time: "60m",
+          why: "Rehearsing (1) normal site, (2) legit login, (3) Replay phishing snapshot, (4) Flask stopped offline test eliminates live-demo panic.",
+          cmd: 'pytest -q; node --test tests\\test_url_js.mjs',
+          gate: "Done Gate: Teammate clones fresh, installs via README, passes all tests, and runs the 4-step demo smoothly."
+        }
+      ]
+    }
+  ];
+
+  /* -------------------- DATA: VIBE-CODING MATRIX -------------------- */
+  var VIBE_MATRIX = [
+    {
+      file: "extension/manifest.json & extension/popup/*",
+      tier: "SAFE",
+      tierLabel: "🟢 Safe to Vibe-Code",
+      owner: "Student A",
+      why: "Standard MV3 permissions (`activeTab`, `tabs`, `storage`, `host_permissions` for `http://127.0.0.1:5000/*`) and accessible popup HTML/CSS.",
+      verify: "Load unpacked in `edge://extensions` -> check 0 warnings + test all 6 popup states.",
+      prompt: "Create a Chrome/Edge Manifest V3 extension skeleton in `extension/` (`manifest.json`, `popup/popup.html`, `popup/popup.css`, `popup/popup.js`). Request only minimal permissions (`activeTab`, `storage`, and host_permission `http://127.0.0.1:5000/*`). In `popup.js`, consume Contract I1 JSON (`score`, `level`, `reasons`, `unknown`, `took_ms`) and display: symbol + text level (`low`, `suspicious`, `likely_phishing`, `offline`, `unknown`), numeric score /100, Top 3 reasons, an expandable Details drawer for remaining reasons, and a Replay Demo fixture selector. Use high-contrast colors plus symbols (never color alone)."
+    },
+    {
+      file: "backend/app.py (/health, /dashboard, CORS)",
+      tier: "SAFE",
+      tierLabel: "🟢 Safe to Vibe-Code",
+      owner: "Student B",
+      why: "Flask HTTP wiring, JSON validation, and serving the self-contained `/dashboard` HTML telemetry view are standard boilerplate (SSRF check reviewed separately).",
+      verify: "`Invoke-RestMethod http://127.0.0.1:5000/health` and open `http://127.0.0.1:5000/dashboard`.",
+      prompt: "Create `backend/app.py` with Flask and `flask-cors`. Restrict CORS to browser extension origins (`chrome-extension://*`, `moz-extension://*`) and `http://127.0.0.1:5000`. Limit request body to 64 KB. Implement `GET /health`, `POST /api/v1/analyze` (validating Contract I1 JSON `{url, content}` and calling `phishcore.analyze`), and `GET /dashboard` serving a single-file HTML/JS telemetry view reading recent scan logs from an in-memory ring buffer + SQLite stats + `eval/results/summary.json`. Include zero external CDN links."
+    },
+    {
+      file: "extension/content.js (DOM Signal Collector)",
+      tier: "REVIEW",
+      tierLabel: "🟡 Vibe + Strict Review",
+      owner: "Student A",
+      why: "Safe to draft with AI, but you MUST manually audit that it NEVER accesses `.value` of any `<input>`, never transmits page text/cookies, and safely handles malformed `form.action` URLs.",
+      verify: "Grep `content.js` for `.value` (must be 0 hits) and test on 20 real sites.",
+      prompt: "Write `extension/content.js` to extract ONLY Contract I2 JSON: `{has_password_field: bool, form_action_domains: string[], title: string, brand_hits: string[], hidden_iframes: number, offdomain_link_ratio: number}`. STRICT PRIVACY RULE: NEVER read `input.value`, `textarea.value`, cookies, or localStorage. Wrap `new URL(action, location.href)` in try/catch for relative/malformed actions. Return `hidden_iframes` counting `display:none`, `visibility:hidden`, or `width/height <= 1`."
+    },
+    {
+      file: "backend/phishcore/features/whois_age.py & tls_check.py",
+      tier: "REVIEW",
+      tierLabel: "🟡 Vibe + Strict Review",
+      owner: "Student B",
+      why: "Network timeouts, GDPR redactions, and SSL socket errors can hang Flask or silently return false safety if not audited.",
+      verify: "Run `pytest tests/test_whois_tls.py -v` with mocked timeouts -> must return `unknown`, never `safe`.",
+      prompt: "Implement `whois_age.py` (RDAP HTTP lookup with 3.0s timeout, fallback safe failure) and `tls_check.py` (`ssl` + `socket` on port 443 with 3.0s timeout checking expiry, self-signed/verification failure, hostname mismatch, and cert age < 14 days). Run both concurrently via `ThreadPoolExecutor(max_workers=2)` and cache by registered domain in SQLite for 24h. On ANY timeout, network error, or missing registration date, return status `'unknown'` and append `'whois'` or `'tls'` to `unknown[]` — NEVER return 0-risk 'safe'."
+    },
+    {
+      file: "backend/phishcore/features/url.py & extension/lib/urlFeatures.js",
+      tier: "MANUAL",
+      tierLabel: "🔴 Write / Verify Manually",
+      owner: "B & A",
+      why: "Naive `.split('.')` fails on `.co.uk`, IPv6, `@` userinfo, and Punycode. Python and JS must agree 100% on every vector in `testvectors/url_features.json` (I6).",
+      verify: "`pytest tests/test_url.py -v && node --test tests/test_url_js.mjs` (all >=40 pass).",
+      prompt: "Implement `extract_url_features(url)` in Python (`urllib.parse` + `tldextract` + `ipaddress` + `idna`) and mirror exact feature extraction in `extension/lib/urlFeatures.js` WITHOUT implementing scoring in JS. Test BOTH against `testvectors/url_features.json` (>=40 edge cases: IPv4/IPv6, `@` userinfo, `xn--` Punycode, mixed-script Unicode, `.co.uk` multi-level PSL, ports, >75 chars) via `tests/test_url.py` and `tests/test_url_js.mjs`. Both test suites must pass 100%."
+    },
+    {
+      file: "backend/phishcore/scoring/rules.py & SSRF Guard",
+      tier: "MANUAL",
+      tierLabel: "🔴 Write / Verify Manually",
+      owner: "Student B",
+      why: "Single scoring authority + SSRF IP validation are critical correctness & security boundaries. One typo breaks allowlist caps or lets attackers probe localhost/LAN.",
+      verify: "`pytest tests/test_scoring.py tests/test_api_security.py -v`.",
+      prompt: "Write `scoring/rules.py` loading weights from `weights.json` and text from `indicators.json` (Contract I3). Apply +15 combo bonus ONLY when `has_password_field` AND (`domain_age_lt_30d` OR `brand_mismatch_content`). Apply allowlist cap (`<= 10`) ONLY when registered domain is on allowlist AND `form_third_party` is False. Clamp score `0..100`, map `0-29 low`, `30-59 suspicious`, `60-100 likely_phishing`, and sort reasons descending by points. In SSRF guard, resolve hostname and reject loopback, private, link-local, multicast, or reserved IPs BEFORE any RDAP/TLS socket call."
+    },
+    {
+      file: "eval/collect.py, eval/snapshot.py & eval/run_eval.py",
+      tier: "MANUAL",
+      tierLabel: "🔴 Write / Verify Manually",
+      owner: "Student C",
+      why: "Data leakage (same registered domain in dev and held-out test), silent removal of dead URLs, or tuning on the 30% held-out split invalidates your entire evaluation report.",
+      verify: "Verify zero domain overlap between `dev` and `heldout` splits; inspect Allowlist ON vs OFF output.",
+      prompt: "Write `eval/collect.py`, `eval/snapshot.py`, and `eval/run_eval.py`. Deduplicate URLs by normalized URL, group by `registered_domain` (`GroupShuffleSplit`) before creating a deterministic 70% `dev.jsonl` / 30% `heldout_test.jsonl` split, and assert zero domain overlap. In `run_eval.py`, call `phishcore.analyze(url, signals, {'offline': True, 'use_allowlist': ...})` directly (no HTTP), report unreachable URL count honestly, output confusion matrix, Recall, FPR, Precision, F1, median `took_ms`, ROC/AUC PNG, and run with `--compare-allowlist`."
+    }
+  ];
+
+  /* -------------------- STATE & STORAGE -------------------- */
+  var STORAGE_KEY = "linkshield_studio_progress_v1";
+  var state = {
+    completed: {},
+    roleFilter: "all",
+    priorityFilter: "all",
+    search: "",
+    activeContract: "I1",
+    activePopup: "low",
+    evalAllowlistOn: true
+  };
+
+  function loadProgress() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") state.completed = parsed;
+      }
+    } catch (e) { /* safe fallback on strict file:// origins */ }
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.completed));
+    } catch (e) { /* ignore storage errors */ }
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2200);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast("Copied to clipboard!");
+      }, function () {
+        fallbackCopy(text);
+      });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast("Copied to clipboard!");
+    } catch (e) {
+      showToast("Copy blocked by browser — select text manually.");
+    }
+    document.body.removeChild(ta);
+  }
+
+  /* -------------------- URL ANATOMY DISSECTOR -------------------- */
+  var MULTI_PART_TLDS = ["co.uk", "org.uk", "ac.uk", "com.au", "co.jp", "com.br", "gov.uk"];
+
+  function getRegisteredDomain(host) {
+    if (!host) return { reg: "(none)", naive: "(none)", depth: 0, isIp: false };
+    var cleanHost = host.toLowerCase().replace(/^\[|\]$/g, "");
+    var isIpv4 = /^(\d{1,3}\.){3}\d{1,3}$/.test(cleanHost);
+    var isIpv6 = cleanHost.indexOf(":") !== -1;
+    if (isIpv4 || isIpv6) {
+      return { reg: cleanHost + " (raw IP)", naive: cleanHost, depth: 0, isIp: true };
+    }
+    var parts = cleanHost.split(".").filter(Boolean);
+    var naive = parts.length >= 2 ? parts.slice(-2).join(".") : cleanHost;
+    var reg = naive;
+    var suffixLen = 2;
+    if (parts.length >= 3) {
+      var lastTwo = parts.slice(-2).join(".");
+      if (MULTI_PART_TLDS.indexOf(lastTwo) !== -1) {
+        suffixLen = 3;
+        reg = parts.slice(-3).join(".");
+      }
+    }
+    var depth = Math.max(0, parts.length - suffixLen);
+    return { reg: reg, naive: naive, depth: depth, isIp: false };
+  }
+
+  function renderUrlDissector(rawUrl) {
+    var alertEl = document.getElementById("url-dissector-alert");
+    var gridEl = document.getElementById("url-anatomy-grid");
+    var parsed;
+    try {
+      parsed = new URL(rawUrl.trim());
+    } catch (e) {
+      alertEl.className = "alert alert-danger";
+      alertEl.innerHTML = "<span>&#9888;</span><div>Invalid URL syntax — remember to include <code>http://</code> or <code>https://</code>.</div>";
+      gridEl.innerHTML = "";
+      return;
+    }
+
+    var host = parsed.hostname;
+    var dom = getRegisteredDomain(host);
+    var hasAt = Boolean(parsed.username || parsed.password || rawUrl.indexOf("@") !== -1);
+    var hasPuny = host.toLowerCase().indexOf("xn--") !== -1;
+    var warnings = [];
+    if (dom.isIp) warnings.push("Raw IP host (+25)");
+    if (hasAt) warnings.push("'@' userinfo trap (+10): everything before '@' is NOT the real server!");
+    if (hasPuny) warnings.push("Punycode 'xn--' detected (+20): possible homoglyph look-alike!");
+    if (dom.depth > 3) warnings.push("Deep subdomain chain (" + dom.depth + " levels > 3, +8)");
+    if (dom.naive !== dom.reg && !dom.isIp) warnings.push("Naive split(-2) got '" + dom.naive + "' WRONG — real PSL registered domain is '" + dom.reg + "'!");
+
+    if (warnings.length) {
+      alertEl.className = "alert alert-warn";
+      alertEl.innerHTML = "<span>&#9888;&#65039;</span><div><strong>Detected URL Clues:</strong> " + warnings.join(" · ") + "</div>";
+    } else {
+      alertEl.className = "alert alert-safe";
+      alertEl.innerHTML = "<span>&#10003;</span><div><strong>Clean Structure:</strong> Registered domain <code>" + escapeHtml(dom.reg) + "</code> has no IP host, '@', or Punycode tricks.</div>";
+    }
+
+    var cells = [
+      { label: "Scheme (Transport)", val: parsed.protocol.replace(":", ""), why: parsed.protocol === "http:" ? "Unencrypted HTTP (+10), though valid HTTPS does NOT prove safety!" : "Encrypted HTTPS (Remember: phishing sites also use free Let's Encrypt HTTPS!)." },
+      { label: "Userinfo (@ Trap)", val: parsed.username ? parsed.username + (parsed.password ? ":***" : "") : "(none)", why: hasAt ? "DANGER: Browsers connect to the host AFTER '@', ignoring the fake brand before '@'." : "No '@' credential prefix present." },
+      { label: "Actual Hostname", val: host || "(none)", why: dom.isIp ? "Raw IP addresses bypass domain reputation checks (+25)." : (hasPuny ? "Contains 'xn--' IDNA encoding for non-ASCII homoglyphs." : "True server host resolved by DNS.") },
+      { label: "Registered Domain (PSL)", val: dom.reg, why: "Naive .split('.').slice(-2) gives '" + dom.naive + "'. Public Suffix List avoids confusing '.co.uk' with the domain." },
+      { label: "Subdomain Depth", val: String(dom.depth) + " level(s)", why: dom.depth > 3 ? "Over 3 subdomains (>3) often hides the real domain off-screen (+8)." : "Normal subdomain depth (<= 3)." },
+      { label: "Path & Length", val: parsed.pathname + " (" + rawUrl.length + " chars)", why: rawUrl.length > 75 ? "URL > 75 chars (+5 weak clue) can hide suspicious parameters." : "Normal URL length (<= 75 chars)." }
+    ];
+
+    gridEl.innerHTML = cells.map(function (c) {
+      return '<div class="anatomy-cell">' +
+        '<div class="anatomy-label">' + escapeHtml(c.label) + '</div>' +
+        '<div class="anatomy-val">' + escapeHtml(c.val) + '</div>' +
+        '<div class="anatomy-why">' + escapeHtml(c.why) + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  /* -------------------- 19-INDICATOR SIMULATOR -------------------- */
+  function buildIndicatorControls() {
+    var container = document.getElementById("indicators-container");
+    var groups = [];
+    var groupMap = {};
+    INDICATORS.forEach(function (ind) {
+      if (!groupMap[ind.group]) {
+        groupMap[ind.group] = [];
+        groups.push(ind.group);
+      }
+      groupMap[ind.group].push(ind);
+    });
+
+    var html = groups.map(function (grp) {
+      var items = groupMap[grp].map(function (ind) {
+        return '<div class="ind-item">' +
+          '<label><input type="checkbox" class="ind-check" data-ind-id="' + ind.id + '"> <span>' + escapeHtml(ind.label) + '</span></label>' +
+          '<span class="ind-pts">+' + ind.points + '</span>' +
+        '</div>';
+      }).join("");
+      return '<div class="ind-group"><div class="ind-group-title"><span>' + escapeHtml(grp) + '</span><span>Points</span></div>' + items + '</div>';
+    }).join("");
+
+    html += '<div class="ind-group" style="border-color: var(--accent);">' +
+      '<div class="ind-group-title"><span>Safeguard &amp; Unknown Controls</span><span>Rule Modifiers</span></div>' +
+      '<div class="ind-item"><label><input type="checkbox" id="sim-allowlist"> <span><strong>Domain on Popular Allowlist (Tranco)</strong> — caps score &le; 10 UNLESS 3rd-party form action fires</span></label><span class="ind-pts" style="color:var(--accent);">CAP &le;10</span></div>' +
+      '<div class="ind-item"><label><input type="checkbox" id="sim-unk-whois"> <span>Simulate <code>whois</code> lookup timeout (<code>unknown: ["whois"]</code>)</span></label><span class="ind-pts" style="color:var(--purple);">UNKNOWN</span></div>' +
+      '<div class="ind-item"><label><input type="checkbox" id="sim-unk-tls"> <span>Simulate <code>tls</code> lookup failure (<code>unknown: ["tls"]</code>)</span></label><span class="ind-pts" style="color:var(--purple);">UNKNOWN</span></div>' +
+    '</div>';
+
+    container.innerHTML = html;
+  }
+
+  function updateSimulator() {
+    var checkedIds = {};
+    document.querySelectorAll(".ind-check").forEach(function (cb) {
+      checkedIds[cb.dataset.indId] = cb.checked;
+    });
+
+    var triggered = INDICATORS.filter(function (ind) { return checkedIds[ind.id]; });
+    var rawSum = triggered.reduce(function (acc, ind) { return acc + ind.points; }, 0);
+
+    var comboTriggered = Boolean(
+      checkedIds.has_password_field &&
+      (checkedIds.domain_age_lt_30d || checkedIds.brand_mismatch_content)
+    );
+    var totalBeforeCap = rawSum + (comboTriggered ? 15 : 0);
+
+    var onAllowlist = document.getElementById("sim-allowlist").checked;
+    var hasThirdPartyForm = Boolean(checkedIds.form_third_party);
+    var allowlistCapped = onAllowlist && !hasThirdPartyForm && totalBeforeCap > 10;
+
+    var finalScore = allowlistCapped ? 10 : Math.min(100, totalBeforeCap);
+
+    var level = "low";
+    var badgeHtml = "&#10003; LOW RISK";
+    var badgeClass = "badge badge-safe";
+    var arcColor = "#10b981";
+    if (finalScore >= 60) {
+      level = "likely_phishing";
+      badgeHtml = "&#9940; LIKELY PHISHING";
+      badgeClass = "badge badge-danger";
+      arcColor = "#ef4444";
+    } else if (finalScore >= 30) {
+      level = "suspicious";
+      badgeHtml = "&#9888; SUSPICIOUS";
+      badgeClass = "badge badge-warn";
+      arcColor = "#f59e0b";
+    }
+
+    // Update SVG Gauge (circumference = 2 * pi * 50 = 314.16)
+    var circ = 314.16;
+    var offset = circ - (finalScore / 100) * circ;
+    var arc = document.getElementById("gauge-arc");
+    arc.setAttribute("stroke-dashoffset", offset.toFixed(2));
+    arc.setAttribute("stroke", arcColor);
+    document.getElementById("gauge-score-text").textContent = String(finalScore);
+
+    var badgeEl = document.getElementById("sim-level-badge");
+    badgeEl.className = badgeClass;
+    badgeEl.innerHTML = badgeHtml;
+
+    var mathParts = ["Raw indicators: " + rawSum + " pts"];
+    if (comboTriggered) mathParts.push("Combo bonus: +15 pts");
+    if (totalBeforeCap > 100 && !allowlistCapped) mathParts.push("Clamped to 100");
+    document.getElementById("sim-math-note").textContent = mathParts.join(" · ");
+
+    var allowNoteEl = document.getElementById("sim-allowlist-note");
+    if (onAllowlist && hasThirdPartyForm) {
+      allowNoteEl.textContent = "Allowlist BYPASSED: form sends data to a 3rd-party domain!";
+      allowNoteEl.style.color = "#fca5a5";
+    } else if (allowlistCapped) {
+      allowNoteEl.textContent = "Allowlist cap active: reduced " + totalBeforeCap + " → 10.";
+      allowNoteEl.style.color = "#6ee7b7";
+    } else if (onAllowlist) {
+      allowNoteEl.textContent = "Allowlist enabled (score already ≤ 10).";
+      allowNoteEl.style.color = "#94a3b8";
+    } else {
+      allowNoteEl.textContent = "";
+    }
+
+    // Reasons sorted descending
+    var reasons = triggered.map(function (ind) {
+      return { id: ind.id, points: ind.points, text: ind.text };
+    });
+    if (comboTriggered) {
+      reasons.push({ id: "combo_password_new_or_brand", points: 15, text: "Password field combined with a <30d domain or brand mismatch." });
+    }
+    reasons.sort(function (a, b) { return b.points - a.points; });
+
+    var topReasonsEl = document.getElementById("sim-top-reasons");
+    if (reasons.length === 0) {
+      topReasonsEl.innerHTML = '<li style="color:var(--text-dim);">No risk indicators triggered.</li>';
+    } else {
+      topReasonsEl.innerHTML = reasons.slice(0, 3).map(function (r) {
+        return "<li><strong>+" + r.points + "</strong> " + escapeHtml(r.text) + "</li>";
+      }).join("") + (reasons.length > 3 ? '<li style="color:var(--text-muted); list-style:none; margin-left:-14px;">+ ' + (reasons.length - 3) + ' more in Details drawer</li>' : "");
+    }
+
+    var unknown = [];
+    if (document.getElementById("sim-unk-whois").checked || checkedIds.whois_unavailable_or_redacted) unknown.push("whois");
+    if (document.getElementById("sim-unk-tls").checked) unknown.push("tls");
+
+    var i1Payload = {
+      score: finalScore,
+      level: level,
+      reasons: reasons,
+      unknown: unknown,
+      model_proba: null,
+      took_ms: unknown.length ? 3040 : 185
+    };
+    document.getElementById("sim-json-preview").textContent = JSON.stringify(i1Payload, null, 2);
+  }
+
+  function applySimPreset(preset) {
+    document.querySelectorAll(".ind-check").forEach(function (cb) { cb.checked = false; });
+    document.getElementById("sim-allowlist").checked = false;
+    document.getElementById("sim-unk-whois").checked = false;
+    document.getElementById("sim-unk-tls").checked = false;
+
+    var setIds = function (ids) {
+      ids.forEach(function (id) {
+        var el = document.querySelector('.ind-check[data-ind-id="' + id + '"]');
+        if (el) el.checked = true;
+      });
+    };
+
+    if (preset === "legit-login") {
+      setIds(["has_password_field"]);
+      document.getElementById("sim-allowlist").checked = true;
+    } else if (preset === "phish-combo") {
+      setIds(["brand_in_subdomain_or_path", "domain_age_lt_30d", "has_password_field", "brand_mismatch_content", "suspicious_keywords"]);
+    } else if (preset === "allowlist-override") {
+      setIds(["has_password_field", "form_third_party", "brand_mismatch_content"]);
+      document.getElementById("sim-allowlist").checked = true;
+    } else if (preset === "unknown-fallback") {
+      setIds(["http_no_https", "has_password_field", "whois_unavailable_or_redacted"]);
+      document.getElementById("sim-unk-whois").checked = true;
+      document.getElementById("sim-unk-tls").checked = true;
+    }
+    updateSimulator();
+  }
+
+  /* -------------------- CONTRACTS RENDERER -------------------- */
+  function renderContract(id) {
+    state.activeContract = id;
+    var c = CONTRACTS[id];
+    var panel = document.getElementById("contract-detail-panel");
+    panel.innerHTML =
+      '<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center;">' +
+        '<div><strong>' + escapeHtml(c.title) + '</strong><div style="font-size:12.5px; color:var(--text-muted);">' + escapeHtml(c.summary) + '</div></div>' +
+        '<span class="badge badge-role">' + escapeHtml(c.freeze) + '</span>' +
+      '</div>' +
+      '<div class="cmd-block">' +
+        '<div class="cmd-header"><span>Schema / Signature (' + id + ')</span><button class="btn btn-sm copy-btn" data-copy-target="contract-code-box" type="button">Copy</button></div>' +
+        '<pre class="cmd-pre" id="contract-code-box">' + escapeHtml(c.code) + '</pre>' +
+      '</div>';
+  }
+
+  /* -------------------- POPUP SIMULATOR -------------------- */
+  function renderPopupState(key) {
+    state.activePopup = key;
+    var p = POPUP_STATES[key];
+    var badge = document.getElementById("sim-ext-badge");
+    badge.textContent = p.badgeText;
+    badge.style.background = p.badgeBg;
+    badge.style.color = p.badgeFg;
+
+    var unkBanner = p.unknown.length
+      ? '<div style="margin-top:10px; font-size:11.5px; padding:6px 8px; border-radius:4px; background:rgba(167,139,250,0.14); border:1px solid #a78bfa; color:#ddd6fe;"><strong>Uncertain checks:</strong> ' + escapeHtml(p.unknown.join(", ")) + '</div>'
+      : "";
+
+    var body = document.getElementById("sim-popup-body");
+    body.innerHTML =
+      '<div class="mono" style="font-size:11px; color:var(--text-muted); margin-bottom:10px; word-break:break-all;">' + escapeHtml(p.url) + '</div>' +
+      '<div class="popup-verdict" style="background:' + p.boxBg + '; border-color:' + p.boxBorder + ';">' +
+        '<div style="font-weight:700; font-size:14px;">' + escapeHtml(p.symbol) + ' ' + escapeHtml(p.title) + '</div>' +
+        '<div class="mono" style="font-weight:700; font-size:15px;">' + escapeHtml(p.score) + '</div>' +
+      '</div>' +
+      '<div style="font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Top Reasons</div>' +
+      '<ul class="popup-reason-list">' + p.reasons.map(function (r) { return "<li>" + escapeHtml(r) + "</li>"; }).join("") + '</ul>' +
+      unkBanner +
+      '<details style="margin-top:12px; font-size:12px; color:var(--text-muted);">' +
+        '<summary style="cursor:pointer; color:var(--accent); font-weight:600;">Details &amp; Telemetry</summary>' +
+        '<ul style="margin:8px 0 0 0; padding-left:16px;">' + p.extra.map(function (e) { return "<li>" + escapeHtml(e) + "</li>"; }).join("") + '</ul>' +
+      '</details>';
+  }
+
+  /* -------------------- DASHBOARD TELEMETRY -------------------- */
+  var scanRows = [
+    { time: "10:14:02", url: "https://accounts.google.com/signin", score: 10, level: "LOW", top: "has_password_field (+10, allowlist cap)", unk: "—", ms: "18 ms" },
+    { time: "10:14:29", url: "https://portal.uni-mail-verify.xyz/auth", score: 68, level: "PHISH", top: "domain_age_lt_30d (+25)", unk: "—", ms: "342 ms" },
+    { time: "10:15:11", url: "https://coop-billing.example/login", score: 35, level: "SUSP", top: "http_no_https (+10)", unk: "whois", ms: "3,018 ms" }
+  ];
+
+  function renderDashboardRows() {
+    var tbody = document.getElementById("dash-scan-tbody");
+    tbody.innerHTML = scanRows.map(function (r) {
+      var cls = r.level === "PHISH" ? "badge-danger" : (r.level === "SUSP" ? "badge-warn" : "badge-safe");
+      return "<tr>" +
+        "<td class='mono'>" + escapeHtml(r.time) + "</td>" +
+        "<td class='mono' style='font-size:12px;'>" + escapeHtml(r.url) + "</td>" +
+        "<td><span class='badge " + cls + "'>" + r.score + " · " + r.level + "</span></td>" +
+        "<td>" + escapeHtml(r.top) + "</td>" +
+        "<td class='mono'>" + escapeHtml(r.unk) + "</td>" +
+        "<td class='mono'>" + escapeHtml(r.ms) + "</td>" +
+      "</tr>";
+    }).join("");
+  }
+
+  /* -------------------- PHASES & CHECKLISTS -------------------- */
+  function renderPhases() {
+    var container = document.getElementById("phases-container");
+    container.innerHTML = PHASES.map(function (phase) {
+      var stepsHtml = phase.steps.map(function (step) {
+        var checked = Boolean(state.completed[step.id]);
+        var prioClass = step.priority === "MUST-HAVE" ? "badge-must" : (step.priority === "SHOULD-HAVE" ? "badge-should" : "badge-opt");
+        return '<div class="step-item ' + (checked ? "checked" : "") + '" data-step-id="' + step.id + '" data-role="' + escapeHtml(step.role) + '" data-priority="' + step.priority + '" data-search="' + escapeHtml((step.title + " " + step.why + " " + step.cmd + " " + step.gate).toLowerCase()) + '">' +
+          '<div class="step-top">' +
+            '<label class="step-check-label">' +
+              '<input type="checkbox" class="step-checkbox" data-step-id="' + step.id + '" ' + (checked ? "checked" : "") + '>' +
+              '<span>' + escapeHtml(step.title) + '</span>' +
+            '</label>' +
+            '<div class="step-tags">' +
+              '<span class="badge badge-role">Owner: ' + escapeHtml(step.role) + '</span>' +
+              '<span class="badge ' + prioClass + '">' + step.priority + '</span>' +
+              '<span class="badge" style="border-color:var(--border); color:var(--text-muted);">' + escapeHtml(step.time) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="step-why"><strong>Why this matters:</strong> ' + escapeHtml(step.why) + '</div>' +
+          '<div class="cmd-block" style="margin-left:26px;">' +
+            '<div class="cmd-header"><span>PowerShell / Verification Command</span><button class="btn btn-sm copy-btn" data-copy-target="cmd-' + step.id + '" type="button">Copy</button></div>' +
+            '<pre class="cmd-pre" id="cmd-' + step.id + '">' + escapeHtml(step.cmd) + '</pre>' +
+          '</div>' +
+          '<div class="step-gate">' + escapeHtml(step.gate) + '</div>' +
+        '</div>';
+      }).join("");
+
+      return '<div class="phase-card" data-phase-id="' + phase.id + '">' +
+        '<div class="phase-header" tabindex="0" role="button" aria-expanded="true">' +
+          '<div class="phase-title"><span>&#9662;</span> ' + escapeHtml(phase.title) + '</div>' +
+          '<div class="phase-meta"><span class="mono" id="phase-count-' + phase.id + '">0 / ' + phase.steps.length + '</span><span>Est. ' + escapeHtml(phase.time) + '</span></div>' +
+        '</div>' +
+        '<div class="phase-steps">' + stepsHtml + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function applyFilters() {
+    var q = state.search.trim().toLowerCase();
+    document.querySelectorAll(".step-item").forEach(function (el) {
+      var role = el.dataset.role || "";
+      var prio = el.dataset.priority || "";
+      var hay = el.dataset.search || "";
+
+      var roleMatch = state.roleFilter === "all" || role.indexOf(state.roleFilter) !== -1 || role.indexOf("All") !== -1 || role.indexOf("Solo") !== -1;
+      var prioMatch = state.priorityFilter === "all" || prio === state.priorityFilter;
+      var searchMatch = !q || hay.indexOf(q) !== -1;
+
+      el.classList.toggle("hidden-by-filter", !(roleMatch && prioMatch && searchMatch));
+    });
+
+    document.querySelectorAll(".vibe-row").forEach(function (el) {
+      var hay = (el.dataset.search || "");
+      el.style.display = (!q || hay.indexOf(q) !== -1) ? "" : "none";
+    });
+  }
+
+  function updateProgressUI() {
+    var total = 0;
+    var done = 0;
+    var miniHtml = "";
+
+    PHASES.forEach(function (phase) {
+      var pTotal = phase.steps.length;
+      var pDone = 0;
+      phase.steps.forEach(function (s) {
+        total += 1;
+        if (state.completed[s.id]) { done += 1; pDone += 1; }
+      });
+      var countEl = document.getElementById("phase-count-" + phase.id);
+      if (countEl) countEl.textContent = pDone + " / " + pTotal;
+      miniHtml += '<div class="phase-mini-item ' + (pDone === pTotal ? "done" : "") + '">' +
+        '<span>' + phase.id + '</span><span class="mono">' + pDone + '/' + pTotal + '</span>' +
+      '</div>';
+    });
+
+    var pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById("overall-progress-text").textContent = done + " / " + total + " (" + pct + "%)";
+    document.getElementById("overall-progress-bar").style.width = pct + "%";
+    document.getElementById("overall-progress-bar-wrap").setAttribute("aria-valuenow", String(pct));
+    document.getElementById("phase-mini-list").innerHTML = miniHtml;
+  }
+
+  /* -------------------- VIBE-CODING MATRIX -------------------- */
+  function renderVibeMatrix() {
+    var container = document.getElementById("vibe-matrix-container");
+    container.innerHTML = VIBE_MATRIX.map(function (row, idx) {
+      var badgeCls = row.tier === "SAFE" ? "badge-safe" : (row.tier === "REVIEW" ? "badge-warn" : "badge-danger");
+      return '<div class="step-item vibe-row" data-search="' + escapeHtml((row.file + " " + row.why + " " + row.prompt + " " + row.owner).toLowerCase()) + '">' +
+        '<div class="step-top">' +
+          '<div>' +
+            '<div style="font-weight:700; font-size:14px;"><code>' + escapeHtml(row.file) + '</code></div>' +
+            '<div style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">' + escapeHtml(row.why) + '</div>' +
+          '</div>' +
+          '<div class="step-tags">' +
+            '<span class="badge ' + badgeCls + '">' + escapeHtml(row.tierLabel) + '</span>' +
+            '<span class="badge badge-role">' + escapeHtml(row.owner) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div style="font-size:12px; color:#a7f3d0; margin-top:6px;"><strong>Verify:</strong> ' + escapeHtml(row.verify) + '</div>' +
+        '<details style="margin-top:8px;">' +
+          '<summary style="cursor:pointer; color:var(--accent); font-size:12.5px; font-weight:600;">Show Copy-Paste Contract-Locked Prompt</summary>' +
+          '<div class="cmd-block">' +
+            '<div class="cmd-header"><span>Vibe-Coding Prompt</span><button class="btn btn-sm copy-btn" data-copy-target="vibe-prompt-' + idx + '" type="button">Copy Prompt</button></div>' +
+            '<pre class="cmd-pre" id="vibe-prompt-' + idx + '">' + escapeHtml(row.prompt) + '</pre>' +
+          '</div>' +
+        '</details>' +
+      '</div>';
+    }).join("");
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /* -------------------- INIT & EVENT LISTENERS -------------------- */
+  loadProgress();
+  renderUrlDissector(document.getElementById("url-dissector-input").value);
+  buildIndicatorControls();
+  updateSimulator();
+  renderContract("I1");
+  renderPopupState("low");
+  renderDashboardRows();
+  renderPhases();
+  renderVibeMatrix();
+  updateProgressUI();
+
+  // Delegated copy buttons
+  document.addEventListener("click", function (ev) {
+    var copyBtn = ev.target.closest(".copy-btn");
+    if (copyBtn) {
+      var target = document.getElementById(copyBtn.dataset.copyTarget);
+      if (target) copyText(target.textContent);
+      return;
+    }
+  });
+
+  // URL Dissector
+  document.getElementById("url-dissector-input").addEventListener("input", function (ev) {
+    renderUrlDissector(ev.target.value);
+  });
+  document.querySelectorAll(".url-preset").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".url-preset").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      var inp = document.getElementById("url-dissector-input");
+      inp.value = btn.dataset.url;
+      renderUrlDissector(inp.value);
+    });
+  });
+
+  // 19-Indicator Simulator
+  document.getElementById("indicators-container").addEventListener("change", updateSimulator);
+  document.querySelectorAll(".sim-preset").forEach(function (btn) {
+    btn.addEventListener("click", function () { applySimPreset(btn.dataset.preset); });
+  });
+
+  // Contract Tabs
+  document.querySelectorAll("[data-contract]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("[data-contract]").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      renderContract(btn.dataset.contract);
+    });
+  });
+
+  // Popup State Tabs
+  document.querySelectorAll("[data-popup-state]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("[data-popup-state]").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      renderPopupState(btn.dataset.popupState);
+    });
+  });
+
+  // Dashboard Telemetry Actions
+  document.getElementById("btn-sim-scan").addEventListener("click", function () {
+    var now = new Date();
+    var ts = now.toTimeString().slice(0, 8);
+    var samples = [
+      { url: "https://paypal-secure-check.tk/login", score: 85, level: "PHISH", top: "brand_mismatch_content (+25)", unk: "—", ms: "412 ms" },
+      { url: "https://github.com/login", score: 10, level: "LOW", top: "has_password_field (+10, allowlist)", unk: "—", ms: "16 ms" },
+      { url: "https://student-portal-auth.top/sso", score: 48, level: "SUSP", top: "whois_unavailable (+5)", unk: "whois, tls", ms: "3,085 ms" }
+    ];
+    var pick = samples[Math.floor(Math.random() * samples.length)];
+    scanRows.unshift({ time: ts, url: pick.url, score: pick.score, level: pick.level, top: pick.top, unk: pick.unk, ms: pick.ms });
+    if (scanRows.length > 6) scanRows.pop();
+    renderDashboardRows();
+    showToast("Simulated scan recorded in telemetry feed");
+  });
+
+  document.getElementById("btn-toggle-allowlist-eval").addEventListener("click", function (ev) {
+    state.evalAllowlistOn = !state.evalAllowlistOn;
+    var evalEl = document.getElementById("dash-eval");
+    if (state.evalAllowlistOn) {
+      ev.target.textContent = "Toggle Eval: Allowlist ON";
+      evalEl.innerHTML = 'Recall 91.2% · FPR 1.8%';
+    } else {
+      ev.target.textContent = "Toggle Eval: Allowlist OFF";
+      evalEl.innerHTML = 'Recall 91.2% · FPR 5.4% <span style="font-size:12px; color:var(--warn);">(True heuristic FPR)</span>';
+    }
+  });
+
+  // Phase Checklists & Collapse
+  document.getElementById("phases-container").addEventListener("change", function (ev) {
+    if (ev.target.classList.contains("step-checkbox")) {
+      var id = ev.target.dataset.stepId;
+      state.completed[id] = ev.target.checked;
+      var card = ev.target.closest(".step-item");
+      if (card) card.classList.toggle("checked", ev.target.checked);
+      saveProgress();
+      updateProgressUI();
+    }
+  });
+
+  document.getElementById("phases-container").addEventListener("click", function (ev) {
+    var hdr = ev.target.closest(".phase-header");
+    if (hdr) {
+      var phaseCard = hdr.closest(".phase-card");
+      var collapsed = phaseCard.classList.toggle("collapsed");
+      hdr.setAttribute("aria-expanded", String(!collapsed));
+    }
+  });
+
+  // Filters & Search
+  document.getElementById("global-search").addEventListener("input", function (ev) {
+    state.search = ev.target.value;
+    applyFilters();
+  });
+
+  document.querySelectorAll("[data-role-filter]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("[data-role-filter]").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      state.roleFilter = btn.dataset.roleFilter;
+      applyFilters();
+    });
+  });
+
+  document.getElementById("priority-filter").addEventListener("change", function (ev) {
+    state.priorityFilter = ev.target.value;
+    applyFilters();
+  });
+
+  // Export & Reset
+  document.getElementById("btn-export-progress").addEventListener("click", function () {
+    copyText(JSON.stringify({ exportedAt: new Date().toISOString(), completed: state.completed }, null, 2));
+  });
+
+  document.getElementById("btn-reset-progress").addEventListener("click", function () {
+    state.completed = {};
+    saveProgress();
+    document.querySelectorAll(".step-checkbox").forEach(function (cb) {
+      cb.checked = false;
+      var card = cb.closest(".step-item");
+      if (card) card.classList.remove("checked");
+    });
+    updateProgressUI();
+    showToast("Checklist progress reset");
+  });
+
+  // Mobile Sidebar & Active Nav Highlight
+  document.getElementById("mobile-menu-btn").addEventListener("click", function () {
+    document.getElementById("sidebar").classList.toggle("open");
+  });
+
+  document.querySelectorAll(".nav-link").forEach(function (link) {
+    link.addEventListener("click", function () {
+      document.querySelectorAll(".nav-link").forEach(function (l) { l.classList.remove("active"); });
+      link.classList.add("active");
+      document.getElementById("sidebar").classList.remove("open");
+    });
+  });
+})();
+</script>
+</body>
+</html>
