@@ -1,48 +1,24 @@
 # LinkShield
 
-Browser phishing detector combining a Chrome/Edge Manifest V3 extension, a Python/Flask `phishcore` scoring engine, and a reproducible offline evaluation pipeline.
+LinkShield is a browser extension that checks the website you are visiting and warns you if it looks like a fake (phishing) login page. A small Python server calculates a risk score from 0 to 100 and explains the warning in plain English.
 
-## Repository Layout & Ownership
+## Who Does What
 
-```text
-LinkShield/
-├── extension/          # Student A — MV3 popup, content.js (I2), background.js, lib/urlFeatures.js
-├── backend/            # Student B — Flask API (/health, /api/v1/analyze, /dashboard) + phishcore (I4)
-├── testvectors/        # Student B — url_features.json (>= 40 Python + JS parity vectors, I6)
-├── data/               # Student C — brands.json, popular-domain allowlist
-├── eval/               # Student C — collect.py, snapshot.py, run_eval.py, datasets/, snapshots/, results/
-├── tests/              # Automated pytest + Node unit & security tests
-└── docs/               # Architecture, deliverables, frozen contracts (I1-I6), walkthroughs
-```
+- **Student A — Browser Extension:** Builds the popup, badge, and webpage signal reader inside Edge/Chrome.
+- **Student B — Python Backend & Scoring:** Builds the local server, URL/domain/certificate checks, and main scoring engine.
+- **Student C — Brand Data & Testing:** Builds the brand list, safe website list, test datasets, and accuracy checks.
 
-## Quick Start (Windows PowerShell)
+## How to Start
+
+1. Open [`docs/LinkShield_Walkthrough.html`](docs/LinkShield_Walkthrough.html) in Edge or Firefox for an interactive visual overview.
+2. Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) to find your exact files (each file already has a friendly guide comment at the top).
+3. Check [`docs/DELIVERABLES.md`](docs/DELIVERABLES.md) for your weekly tasks and team milestones.
+
+## Run Locally (Windows PowerShell)
 
 ```powershell
-git clone https://github.com/kito-sql/LinkShield.git
-cd LinkShield
-
 uv venv .venv
 .\.venv\Scripts\Activate.ps1
 uv pip install -r requirements.txt
-
-python backend/app.py                # API (:5000/health) + live monitor (:5000/dashboard)
-pytest -v                            # Python unit, contract & SSRF tests
-node --test tests/test_url_js.mjs    # JS URL feature parity tests
+python backend/app.py
 ```
-
-- **Load Extension (Microsoft Edge):** Open `edge://extensions` → enable **Developer mode** → **Load unpacked** → select `extension/`.
-
-## Team Collaboration Rules
-
-- **Branches & PRs:** Use `feat/student-<a|b|c>-<task>` (never commit directly to `main`); cross-review (`A→C`, `B→A`, `C→B`) and run tests before merging.
-- **Frozen Contracts:** Keep `docs/interfaces/` (`I1–I6`) and the 70/30 `dev`/`heldout` split intact; log any interface proposal in [`docs/decisions.md`](docs/decisions.md).
-- **Hygiene & Safety:** Never commit `.venv/`, raw datasets/snapshots, secrets, or keys; public feeds only (never host phishing pages or read form input `.value`).
-- **Git Guard:** Always run `git` inside `LinkShield/` (or via `git -C`); never touch the parent `C:\Users\kito\.git`.
-
-## Documentation
-
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — System diagrams, `phishcore`, 19 indicators, SSRF/privacy rules, and 2-part UI
-- [`docs/DELIVERABLES.md`](docs/DELIVERABLES.md) — Student A/B/C tasks (`A1–A9`, `B1–B10`, `C1–C9`), milestones (`M1–M4`), and *soutenance* checklist
-- [`docs/interfaces/README.md`](docs/interfaces/README.md) — Frozen interface specs (`I1–I6`)
-- [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) — Beginner domain crash course, step-by-step build guide, and vibe-coding prompts
-- [`docs/LinkShield_Walkthrough.html`](docs/LinkShield_Walkthrough.html) — Offline interactive walkthrough & simulator (open in Edge/Firefox)

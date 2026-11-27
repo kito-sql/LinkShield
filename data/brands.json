@@ -1,0 +1,16 @@
+{
+  "_owner": "Student C",
+  "_guide": "List 20-30 well-known brands that phishers commonly imitate (banks, email providers, payment services, university portals). For each brand, record its official registered domains and keywords so brand.py can detect impersonation. See docs/ARCHITECTURE.md.",
+  "brands": [
+    {
+      "name": "examplebank",
+      "official_domains": [
+        "examplebank.com"
+      ],
+      "keywords": [
+        "examplebank",
+        "example bank"
+      ]
+    }
+  ]
+}

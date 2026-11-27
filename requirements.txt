@@ -1,0 +1,58 @@
+# ==============================================================================
+# Owner: Student B (Backend & Core)
+#
+# What this file does:
+#   Lists all the Python helper libraries (packages) that Student B and Student C
+#   need to install so the LinkShield backend and tests can run on your computer.
+#   Running `uv pip install -r requirements.txt` installs everything in one step.
+#
+# Inputs / Outputs:
+#   - Input: This text list read by `uv pip install` or `pip install`.
+#   - Output: Installs the packages into your project's `.venv` virtual folder.
+#
+# Important beginner rule / pitfall:
+#   Always activate your `.venv` folder BEFORE installing packages or running
+#   Python, so you do not mix LinkShield libraries with your global Python setup.
+#   Only uncomment `scikit-learn` later if you reach the optional ML task (B9/C8).
+# ==============================================================================
+
+# --- Web Server & Browser Extension Connection ---
+# Flask: Builds the local Python web server (http://127.0.0.1:5000) that receives
+#        page data from the browser extension and serves the monitoring dashboard.
+Flask
+
+# flask-cors: Gives the browser extension permission to talk safely to your local
+#             Flask server (browsers block cross-origin requests without CORS headers).
+flask-cors
+
+# --- URL & Domain Safety Checks ---
+# tldextract: Splits a web address cleanly using the Public Suffix List (a global
+#             list of domain endings like `.com` and `.co.uk`) so `evil.co.uk` is
+#             never misread as `co.uk`.
+tldextract
+
+# python-whois: Looks up when a website domain was first registered (domain age)
+#               when the newer RDAP lookup is unavailable.
+python-whois
+
+# idna: Translates internationalized domain names and Punycode (`xn--...` labels)
+#       so we can spot look-alike characters (homoglyphs) pretending to be brands.
+idna
+
+# --- Making Safe Outbound Web Lookups ---
+# httpx: A modern HTTP client used for fast, timeout-limited RDAP domain lookups.
+httpx
+
+# requests: A classic, beginner-friendly HTTP client used by data/eval scripts
+#           (such as collecting public phishing feeds in Student C's scripts).
+requests
+
+# --- Automated Testing ---
+# pytest: Runs your automated unit and security tests (`pytest -v`) to prove
+#         your URL parser, WHOIS/TLS checks, scoring math, and SSRF blocks work.
+pytest
+
+# --- Optional Machine Learning Experiment (Milestone 4: Tasks B9 / C8) ---
+# scikit-learn: Adds an optional ML probability (`model_proba` in Contract I1/I4).
+#               Keep it commented out until all rule-based features and tests pass!
+# scikit-learn

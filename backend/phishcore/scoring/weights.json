@@ -1,0 +1,32 @@
+{
+  "_owner": "Student C",
+  "_guide": "Point values for all 19 indicators (Contract I3), combo bonus, allowlist cap, and risk thresholds. Starting values come from the project plan; only tune these using the 70% development dataset and record every change in a tuning log.",
+  "indicators": {
+    "ip_host": 25,
+    "punycode_mixed_script": 20,
+    "brand_in_subdomain_or_path": 20,
+    "at_symbol_in_url": 10,
+    "deep_subdomains_gt3": 8,
+    "suspicious_keywords": 5,
+    "url_length_gt75": 5,
+    "suspicious_tld": 5,
+    "http_no_https": 10,
+    "domain_age_lt_30d": 25,
+    "domain_age_30_180d": 10,
+    "whois_unavailable_or_redacted": 5,
+    "tls_invalid_or_mismatch": 15,
+    "tls_cert_lt_14d": 5,
+    "has_password_field": 10,
+    "form_third_party": 25,
+    "brand_mismatch_content": 25,
+    "hidden_iframe_or_trick": 5,
+    "offdomain_links_gt_50pct": 5
+  },
+  "combo_bonus": 15,
+  "allowlist_cap": 10,
+  "max_score": 100,
+  "thresholds": {
+    "suspicious": 30,
+    "likely_phishing": 60
+  }
+}

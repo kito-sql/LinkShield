@@ -1,0 +1,14 @@
+{
+  "_owner": "Student B",
+  "_guide": "What this file does: Stores the official list of all 19 LinkShield phishing indicator IDs, their group, and simple plain-English explanations shown in the browser popup (Contract I3). Inputs/Outputs: Loaded by backend/phishcore/scoring/rules.py and combined with Student C's weights.json to build Contract I1 reasons[]. Important beginner rule: Keep the 19 indicator IDs frozen and exact (matching docs/interfaces/I3_indicators_weights.md) and write clear everyday English explanations—never put point numbers here (point numbers live in Student C's weights.json).",
+  "ip_host": {
+    "group": "url",
+    "label": "Raw IP address host",
+    "text": "The website address uses a raw IP number instead of a normal domain name."
+  },
+  "form_third_party": {
+    "group": "content",
+    "label": "Third-party form destination",
+    "text": "A form submits your entered data to a different website domain."
+  }
+}

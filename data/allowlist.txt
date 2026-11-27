@@ -1,0 +1,16 @@
+# Owner: Student C (Data, Brands & Evaluation)
+#
+# What this file does:
+#   Lists well-known, popular legitimate domains (one registered domain per line,
+#   such as "wikipedia.org" or "examplebank.com") used by the allowlist safeguard.
+#   When a visited page's registered domain is on this list AND no form sends data
+#   to a third-party domain, phishcore caps the final risk score at 10.
+#
+# Connects with / Outputs:
+#   - Read by: backend/phishcore/scoring/rules.py (when allowlist mode is ON)
+#   - Toggled ON vs OFF by: eval/run_eval.py to check for biased test results
+#
+# Key beginner rule:
+#   Only put base registered domains here (e.g. "example.co.uk", NOT "https://..."
+#   or full URLs), and remember to report evaluation metrics both WITH and WITHOUT
+#   this allowlist so Tranco test URLs do not hide real false positives.

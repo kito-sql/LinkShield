@@ -1,0 +1,34 @@
+<!--
+Owner: Student B (Backend & Core)
+
+What this file does:
+  Provides the single-page Live Monitoring & Telemetry Console served by Flask
+  at `GET /dashboard` (no React or build tools needed). It lets you and the
+  jury watch live page scans, response times (`took_ms`), cache hit rates,
+  `unknown` lookup counts, and saved offline evaluation results.
+
+Inputs / Outputs:
+  - Inputs: Live scan telemetry and evaluation summary JSON fetched from
+    local Flask endpoints in `backend/app.py` (Contract I1 format).
+  - Outputs: Clean visual charts, scan feed, and a safe manual test box in
+    your browser.
+
+Important beginner rule / pitfall:
+  Keep this dashboard strictly read-only/safe for local demos: never load
+  live malicious pages in an iframe or fetch untrusted external scripts/CDNs,
+  and never show failed/timed-out checks (`unknown`) as green/safe.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkShield — Live Monitoring Dashboard (Starter)</title>
+</head>
+<body>
+  <main>
+    <h1>LinkShield Monitoring Dashboard</h1>
+    <p>Student B starter template — see <code>docs/ARCHITECTURE.md</code> to build the live monitor UI.</p>
+  </main>
+</body>
+</html>

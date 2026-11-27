@@ -1,0 +1,17 @@
+/*
+ * Owner: Student A (Browser Extension & Page Signals)
+ *
+ * What this file does:
+ *   This stylesheet controls the colors, spacing, readable fonts, status banners,
+ *   and collapsed "Details" drawer inside the extension popup window. It makes sure
+ *   non-technical users can read the risk level and top reasons in a couple of seconds.
+ *
+ * Connects with / Outputs:
+ *   - Loaded by: extension/popup/popup.html
+ *   - Works alongside state classes toggled by: extension/popup/popup.js
+ *
+ * Key beginner rule:
+ *   Keep the contrast high and the layout compact so it fits comfortably inside a
+ *   browser extension popup without horizontal scrollbars. Use distinct styles for
+ *   Low Risk, Suspicious, Likely Phishing, Unknown, and Backend Offline states.
+ */
