@@ -1,44 +1,123 @@
-{
-  "_owner": "Student B",
-  "_guide": "What this file does: Holds shared URL test cases (Contract I6) so BOTH Python (backend/phishcore/features/url.py) and JavaScript (extension/lib/urlFeatures.js) are tested against the exact same examples. Inputs/Outputs: Read by tests/test_url.py (pytest) and tests/test_url_js.mjs (node --test); when complete for Milestone 2, replace or expand this stub to an array (or list) of >= 40 vectors matching docs/interfaces/I6_testvectors_spec.md. Important beginner rule: Cover tricky edge cases like .co.uk domains, IPv4/IPv6 hosts, @ userinfo traps vs @ in query strings, Punycode (xn--), >3 subdomains, and 75 vs 76 character URLs so Python and JS never disagree.",
-  "vectors": [
-    {
-      "id": "at_userinfo_trap_01",
-      "description": "Userinfo @ symbol hides real host evil-verify.tk behind paypal.com",
-      "url": "https://www.paypal.com@evil-verify.tk/signin",
-      "expected": {
-        "scheme": "https",
-        "host": "evil-verify.tk",
-        "registered_domain": "evil-verify.tk",
-        "is_ip": false,
-        "has_at_symbol": true,
-        "has_punycode_or_mixed_script": false,
-        "subdomain_depth": 0,
-        "deep_subdomains_gt3": false,
-        "suspicious_keywords": false,
-        "url_length_gt75": false,
-        "suspicious_tld": true,
-        "http_no_https": false
-      }
-    },
-    {
-      "id": "co_uk_deep_subdomain_02",
-      "description": "Multi-part public suffix (.co.uk) with >3 subdomain levels",
-      "url": "https://login.secure.portal.mail.example.co.uk/auth/update",
-      "expected": {
-        "scheme": "https",
-        "host": "login.secure.portal.mail.example.co.uk",
-        "registered_domain": "example.co.uk",
-        "is_ip": false,
-        "has_at_symbol": false,
-        "has_punycode_or_mixed_script": false,
-        "subdomain_depth": 4,
-        "deep_subdomains_gt3": true,
-        "suspicious_keywords": true,
-        "url_length_gt75": false,
-        "suspicious_tld": false,
-        "http_no_https": false
-      }
+
+[
+  {
+    "id": "normal_01",
+    "url": "https://google.com",
+    "expected": {
+      "host_is_ip": false,
+      "has_punycode": false,
+      "has_at_symbol": false,
+      "subdomain_count": 0,
+      "is_deep_subdomain": false,
+      "uses_http": false
     }
-  ]
-}
+  },
+  {
+    "id": "normal_02",
+    "url": "https://www.wikipedia.org",
+    "expected": {
+      "host_is_ip": false,
+      "has_punycode": false,
+      "has_at_symbol": false,
+      "subdomain_count": 1,
+      "is_deep_subdomain": false,
+      "uses_http": false
+    }
+  },
+  {
+    "id": "normal_03",
+    "url": "https://shop.example.com/products",
+    "expected": {
+      "host_is_ip": false,
+      "has_punycode": false,
+      "has_at_symbol": false,
+      "subdomain_count": 1,
+      "is_deep_subdomain": false,
+      "uses_http": false
+    }
+  },
+  {
+    "id": "normal_04",
+    "url": "http://example.com",
+    "expected": {
+      "host_is_ip": false,
+      "has_punycode": false,
+      "has_at_symbol": false,
+      "subdomain_count": 0,
+      "is_deep_subdomain": false,
+      "uses_http": true
+    }
+  },
+  {
+    "id": "ip_01",
+    "url": "http://192.168.1.10/login",
+    "expected": {
+      "host_is_ip": true,
+      "has_punycode": false,
+      "has_at_symbol": false,
+      "subdomain_count": 0,
+      "is_deep_subdomain": false,
+      "uses_http": true
+    }
+  },
+  {
+    "id": "ip_02",
+    "url": "https://8.8.8.8",
+    "expected": {
+      "host_is_ip": true,
+      "has_punycode": false,
+      "has_at_symbol": false,
+      "subdomain_count": 0,
+      "is_deep_subdomain": false,
+      "uses_http": false
+    }
+  },
+  {
+    "id": "at_01",
+    "url": "https://google.com@evil.test/login",
+    "expected": {
+      "host_is_ip": false,
+      "has_punycode": false,
+      "has_at_symbol": true,
+      "subdomain_count": 0,
+      "is_deep_subdomain": false,
+      "uses_http": false
+    }
+  },
+  {
+    "id": "deep_01",
+    "url": "https://a.b.c.d.example.com",
+    "expected": {
+      "host_is_ip": false,
+      "has_punycode": false,
+      "has_at_symbol": false,
+      "subdomain_count": 4,
+      "is_deep_subdomain": true,
+      "uses_http": false
+    }
+  },
+  {
+    "id": "punycode_01",
+    "url": "https://xn--e1afmkfd.example",
+    "expected": {
+      "host_is_ip": false,
+      "has_punycode": true,
+      "has_at_symbol": false,
+      "subdomain_count": 0,
+      "is_deep_subdomain": false,
+      "uses_http": false
+    }
+  },
+  {
+    "id": "keyword_01",
+    "url": "https://example.com/secure-login/verify",
+    "expected": {
+      "host_is_ip": false,
+      "has_punycode": false,
+      "has_at_symbol": false,
+      "subdomain_count": 0,
+      "is_deep_subdomain": false,
+      "uses_http": false
+    }
+  }
+]

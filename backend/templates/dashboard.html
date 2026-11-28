@@ -23,12 +23,126 @@ Important beginner rule / pitfall:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LinkShield — Live Monitoring Dashboard (Starter)</title>
+  <title>LinkShield — Live Monitoring Dashboard</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f5f7; color: #1d2330; }
+    main { max-width: 900px; margin: 0 auto; padding: 24px; }
+    section { background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    h1 { margin-top: 0; } h2 { margin-top: 0; font-size: 1.1rem; }
+    input[type=text] { width: 70%; padding: 8px; }
+    button { padding: 8px 14px; cursor: pointer; }
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; color: #fff; font-weight: 600; }
+    .low { background: #2e7d32; } .suspicious { background: #ef8f00; }
+    .likely_phishing { background: #c62828; } .unknown { background: #757575; }
+    table { width: 100%; border-collapse: collapse; }
+    td, th { text-align: left; padding: 4px 8px; border-bottom: 1px solid #e3e5ea; }
+    .muted { color: #6b7280; }
+  </style>
 </head>
 <body>
-  <main>
-    <h1>LinkShield Monitoring Dashboard</h1>
-    <p>Student B starter template — see <code>docs/ARCHITECTURE.md</code> to build the live monitor UI.</p>
-  </main>
+<main>
+  <h1>LinkShield Monitoring Dashboard</h1>
+  <p class="muted">Estimates phishing risk only. A low score is not a guarantee of safety.</p>
+
+  <section>
+    <h2>Manual test</h2>
+    <input id="url" type="text" placeholder="https://example.com/login" />
+    <button id="go">Analyze</button>
+    <div id="result" class="muted">No scan yet.</div>
+  </section>
+
+  <section>
+    <h2>Recent scans (this page session)</h2>
+    <table><thead><tr><th>URL</th><th>Score</th><th>Level</th><th>ms</th></tr></thead>
+    <tbody id="feed"></tbody></table>
+  </section>
+
+  <section>
+    <h2>Server stats</h2>
+    <div id="stats" class="muted">Loading…</div>
+  </section>
+
+  <section>
+    <h2>Offline evaluation results</h2>
+    <div id="eval" class="muted">Loading…</div>
+  </section>
+</main>
+
+<script>
+  // Everything is written with textContent, never innerHTML, so a hostile
+  // URL or reason string cannot inject HTML/JS into this page.
+  const $ = (id) => document.getElementById(id);
+
+  function badge(level) {
+    const span = document.createElement("span");
+    span.className = "badge " + (["low","suspicious","likely_phishing"].includes(level) ? level : "unknown");
+    span.textContent = level || "unknown";
+    return span;
+  }
+
+  function renderResult(data) {
+    const box = $("result");
+    box.replaceChildren();
+    const head = document.createElement("div");
+    head.append("Score " + data.score + " ", badge(data.level), " (" + data.took_ms + " ms)");
+    box.append(head);
+
+    if ((data.unknown || []).length) {
+      const u = document.createElement("div");
+      u.className = "badge unknown";
+      u.textContent = "Could not check: " + data.unknown.join(", ");
+      box.append(u);
+    }
+    const ul = document.createElement("ul");
+    for (const r of data.reasons || []) {
+      const li = document.createElement("li");
+      li.textContent = "+" + r.points + " " + r.text;
+      ul.append(li);
+    }
+    box.append(ul);
+  }
+
+  function addToFeed(url, data) {
+    const tr = document.createElement("tr");
+    for (const text of [url, data.score, null, data.took_ms]) {
+      const td = document.createElement("td");
+      if (text === null) td.append(badge(data.level)); else td.textContent = text;
+      tr.append(td);
+    }
+    $("feed").prepend(tr);
+  }
+
+  $("go").addEventListener("click", async () => {
+    const url = $("url").value.trim();
+    if (!url) return;
+    $("result").textContent = "Analyzing…";
+    try {
+      const res = await fetch("/api/v1/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
+      const data = await res.json();
+      if (!res.ok) { $("result").textContent = "Error: " + (data.error || res.status); return; }
+      renderResult(data);
+      addToFeed(url, data);
+    } catch (e) {
+      $("result").textContent = "Request failed (is Flask running?)";
+    }
+  });
+
+  async function loadPanel(path, el, format) {
+    try {
+      const res = await fetch(path);
+      if (!res.ok) throw new Error(res.status);
+      el.textContent = format(await res.json());
+    } catch (e) {
+      el.textContent = "Not available yet (" + path + " is not implemented).";
+    }
+  }
+
+  loadPanel("/api/v1/stats", $("stats"), (d) => JSON.stringify(d, null, 2));
+  loadPanel("/api/v1/eval-summary", $("eval"), (d) => JSON.stringify(d, null, 2));
+</script>
 </body>
 </html>
