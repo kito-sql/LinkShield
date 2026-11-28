@@ -49,3 +49,8 @@ desktop.ini
 docs/WALKTHROUGH.md
 docs/LinkShield_Walkthrough.html
 
+.venv/
+*.sqlite
+*.bak
+__pycache__/
+.pytest_cache/
