@@ -6,9 +6,94 @@
     "label": "Raw IP address host",
     "text": "The website address uses a raw IP number instead of a normal domain name."
   },
+  "punycode_mixed_script": {
+    "group": "url",
+    "label": "Punycode or mixed-script domain",
+    "text": "The domain contains encoded or look-alike characters that can imitate another site."
+  },
+  "brand_in_subdomain_or_path": {
+    "group": "url",
+    "label": "Brand in subdomain, path, or look-alike domain",
+    "text": "The address mentions or imitates a known brand outside its official registered domain."
+  },
+  "at_symbol_in_url": {
+    "group": "url",
+    "label": "'@' symbol in URL authority",
+    "text": "The address uses an '@' symbol, which can hide the true destination host."
+  },
+  "deep_subdomains_gt3": {
+    "group": "url",
+    "label": "Deep subdomain chain (> 3 levels)",
+    "text": "The address uses an unusually deep chain of subdomains."
+  },
+  "suspicious_keywords": {
+    "group": "url",
+    "label": "Suspicious lure keywords in URL",
+    "text": "The address includes common phishing keywords like login, verify, or update."
+  },
+  "url_length_gt75": {
+    "group": "url",
+    "label": "Long URL (> 75 characters)",
+    "text": "The address is unusually long, which is a weak warning sign."
+  },
+  "suspicious_tld": {
+    "group": "url",
+    "label": "High-abuse TLD",
+    "text": "The domain ending appears on the project's high-abuse TLD list."
+  },
+  "http_no_https": {
+    "group": "transport",
+    "label": "Unencrypted HTTP connection",
+    "text": "The connection is not encrypted with HTTPS."
+  },
+  "domain_age_lt_30d": {
+    "group": "domain",
+    "label": "Domain registered < 30 days ago",
+    "text": "This domain was registered very recently (under 30 days ago)."
+  },
+  "domain_age_30_180d": {
+    "group": "domain",
+    "label": "Domain registered 30–180 days ago",
+    "text": "This domain is relatively new (30 to 180 days old)."
+  },
+  "whois_unavailable_or_redacted": {
+    "group": "domain",
+    "label": "Domain age unavailable or redacted",
+    "text": "Domain registration age could not be verified (weak clue, marked unknown)."
+  },
+  "tls_invalid_or_mismatch": {
+    "group": "certificate",
+    "label": "Invalid or mismatched TLS certificate",
+    "text": "The HTTPS certificate check failed or did not match this domain."
+  },
+  "tls_cert_lt_14d": {
+    "group": "certificate",
+    "label": "TLS certificate issued < 14 days ago",
+    "text": "The security certificate was issued very recently (under 14 days ago)."
+  },
+  "has_password_field": {
+    "group": "content",
+    "label": "Password input present",
+    "text": "The page asks for a password (normal on real logins, risky when combined with other clues)."
+  },
   "form_third_party": {
     "group": "content",
     "label": "Third-party form destination",
     "text": "A form submits your entered data to a different website domain."
+  },
+  "brand_mismatch_content": {
+    "group": "content",
+    "label": "Brand mismatch in page content",
+    "text": "The page content imitates a known brand while hosted on an unrelated domain."
+  },
+  "hidden_iframe_or_trick": {
+    "group": "content",
+    "label": "Hidden iframe or structural trick",
+    "text": "The page contains hidden frames or structural tricks worth inspecting."
+  },
+  "offdomain_links_gt_50pct": {
+    "group": "content",
+    "label": "Majority of links go off-domain",
+    "text": "Most links on this page lead away to external domains."
   }
 }

@@ -23,12 +23,565 @@ Important beginner rule / pitfall:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LinkShield — Live Monitoring Dashboard (Starter)</title>
+  <title>LinkShield — Live Monitoring Console</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111a2e;
+      --surface-alt: #18233c;
+      --border: #253456;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --low: #22c55e;
+      --low-bg: rgba(34, 197, 94, 0.14);
+      --susp: #f59e0b;
+      --susp-bg: rgba(245, 158, 11, 0.14);
+      --high: #ef4444;
+      --high-bg: rgba(239, 68, 68, 0.14);
+      --unk: #a855f7;
+      --unk-bg: rgba(168, 85, 247, 0.14);
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .pill.ok { color: var(--low); border-color: rgba(34, 197, 94, 0.4); background: var(--low-bg); }
+    .pill.warn { color: var(--susp); border-color: rgba(245, 158, 11, 0.4); background: var(--susp-bg); }
+    .pill.high { color: var(--high); border-color: rgba(239, 68, 68, 0.4); background: var(--high-bg); }
+    .pill.unk { color: var(--unk); border-color: rgba(168, 85, 247, 0.4); background: var(--unk-bg); }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: grid;
+      gap: 20px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi-label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-value {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 960px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+    tr.scan-row { cursor: pointer; transition: background 0.15s; }
+    tr.scan-row:hover { background: var(--surface-alt); }
+    tr.scan-row.selected { background: rgba(56, 189, 248, 0.12); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .btn {
+      background: var(--accent);
+      color: #081222;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+    .btn.secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    textarea { font-family: ui-monospace, Consolas, monospace; min-height: 110px; }
+    .form-row { display: grid; gap: 10px; margin-bottom: 12px; }
+    .reason-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .charts-grid img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .error-banner {
+      background: var(--high-bg);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+    }
+  </style>
 </head>
 <body>
-  <main>
-    <h1>LinkShield Monitoring Dashboard</h1>
-    <p>Student B starter template — see <code>docs/ARCHITECTURE.md</code> to build the live monitor UI.</p>
+  <header>
+    <h1>
+      <span>LinkShield</span>
+      <span class="pill" id="server-status">Checking /health...</span>
+    </h1>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span class="muted" id="last-refresh">Auto-refresh: 3s</span>
+      <button class="btn secondary" id="refresh-btn" type="button">Refresh Now</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. KPI Summary Strip -->
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Total Live Scans</div>
+        <div class="kpi-value" id="kpi-total">0</div>
+        <div class="kpi-sub" id="kpi-levels">0 low / 0 susp / 0 phish</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Median Latency</div>
+        <div class="kpi-value" id="kpi-latency">0 ms</div>
+        <div class="kpi-sub">Target budget: &lt; 3500 ms</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">24h SQLite Cache Hit Rate</div>
+        <div class="kpi-value" id="kpi-cache">0%</div>
+        <div class="kpi-sub" id="kpi-cache-sub">0 hits / 0 misses (0 entries)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Unknown Checks (Fail-Honest)</div>
+        <div class="kpi-value" id="kpi-unknown">0</div>
+        <div class="kpi-sub" id="kpi-unknown-sub">0 whois / 0 tls timeouts or redactions</div>
+      </div>
+    </section>
+
+    <!-- 2. Scan Feed & Indicator Inspector -->
+    <section class="two-col">
+      <div class="card">
+        <h2>
+          <span>Live URL Scan Feed (Latest 50)</span>
+          <span class="muted">Click a row to inspect indicators</span>
+        </h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Domain / URL</th>
+                <th>Score</th>
+                <th>Level</th>
+                <th>Unknown</th>
+                <th>Took</th>
+              </tr>
+            </thead>
+            <tbody id="scan-tbody">
+              <tr><td colspan="6" class="muted">No scans recorded yet. Use the Safe Fixture Sandbox or browse with the extension.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span>Indicator Breakdown Inspector</span></h2>
+        <div id="inspector-body" class="muted">
+          Select a scan row from the feed (or run a safe fixture test below) to inspect triggered indicators, points, combo bonus, allowlist cap, and <code>unknown</code> states.
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Safe Manual Sandbox & Eval Results -->
+    <section class="two-col">
+      <div class="card">
+        <h2>
+          <span>Safe Manual Sandbox / Fixture Tester</span>
+          <select id="fixture-preset" style="width:auto; padding:4px 8px; font-size:0.82rem;">
+            <option value="">Load Safe Preset...</option>
+            <option value="safe_login">1. Legit Popular Login (Allowlist)</option>
+            <option value="phish_replay">2. Phishing Replay (Offline Snapshot)</option>
+            <option value="ssrf_test">3. SSRF Guard Test (127.0.0.1)</option>
+          </select>
+        </h2>
+        <form id="sandbox-form">
+          <div class="form-row">
+            <label class="muted" for="sandbox-url">Target URL (validated against SSRF; use offline mode for .test fixtures)</label>
+            <input type="text" id="sandbox-url" value="https://accounts.examplebank.com/signin" />
+          </div>
+          <div class="form-row">
+            <label class="muted" for="sandbox-content">Contract I2 Content Signals JSON</label>
+            <textarea id="sandbox-content">{
+  "has_password_field": true,
+  "form_action_domains": [],
+  "title": "Sign in - ExampleBank",
+  "brand_hits": ["examplebank"],
+  "hidden_iframes": 0,
+  "offdomain_link_ratio": 0.05
+}</textarea>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <label class="muted" style="display:flex; align-items:center; gap:6px;">
+              <input type="checkbox" id="sandbox-offline" checked style="width:auto;" />
+              Run with offline snapshot options (zero network calls)
+            </label>
+            <button class="btn" type="submit">Analyze via POST /api/v1/analyze</button>
+          </div>
+        </form>
+        <div id="sandbox-output" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <h2><span>Offline Evaluation Summary (<code>eval/results/</code>)</span></h2>
+        <div id="eval-body" class="muted">No saved evaluation JSON found in <code>eval/results/</code> yet. Run <code>eval/run_eval.py</code> to populate metrics and ROC plots.</div>
+        <div id="eval-charts" class="charts-grid"></div>
+      </div>
+    </section>
   </main>
+
+  <script>
+    const PRESETS = {
+      safe_login: {
+        url: "https://accounts.examplebank.com/signin",
+        offline: true,
+        content: {
+          has_password_field: true,
+          form_action_domains: [],
+          title: "Sign in - ExampleBank",
+          brand_hits: ["examplebank"],
+          hidden_iframes: 0,
+          offdomain_link_ratio: 0.05
+        }
+      },
+      phish_replay: {
+        url: "https://login.examplebank-verify.tk/auth/update",
+        offline: true,
+        content: {
+          has_password_field: true,
+          form_action_domains: ["collector.example"],
+          title: "ExampleBank Account Verification",
+          brand_hits: ["examplebank"],
+          hidden_iframes: 1,
+          offdomain_link_ratio: 0.72
+        }
+      },
+      ssrf_test: {
+        url: "http://127.0.0.1:5000/admin",
+        offline: false,
+        content: {
+          has_password_field: false,
+          form_action_domains: [],
+          title: "",
+          brand_hits: [],
+          hidden_iframes: 0,
+          offdomain_link_ratio: 0.0
+        }
+      }
+    };
+
+    let selectedIndex = 0;
+    let latestScans = [];
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function levelBadge(level) {
+      if (level === "likely_phishing") return '<span class="pill high">✕ Likely Phishing</span>';
+      if (level === "suspicious") return '<span class="pill warn">! Suspicious</span>';
+      return '<span class="pill ok">✓ Low</span>';
+    }
+
+    function renderInspector(scan) {
+      const box = document.getElementById("inspector-body");
+      if (!scan) {
+        box.innerHTML = '<div class="muted">No scan selected.</div>';
+        return;
+      }
+      const unknownHtml = (scan.unknown && scan.unknown.length)
+        ? `<div class="pill unk" style="margin-bottom:10px;">⚠ Unknown: ${escapeHtml(scan.unknown.join(", "))} (never treated as safe)</div>`
+        : "";
+      const flags = [];
+      if (scan.combo_bonus_applied) flags.push('<span class="pill high">+15 Combo Bonus</span>');
+      if (scan.allowlist_applied) flags.push('<span class="pill ok">Allowlist Cap (&le;10)</span>');
+      if (scan.cache_hit) flags.push('<span class="pill">Cache Hit</span>');
+
+      const reasonsHtml = (scan.reasons && scan.reasons.length)
+        ? scan.reasons.map((r) => `
+            <div class="reason-item">
+              <div>
+                <div style="font-weight:600;">${escapeHtml(r.text)}</div>
+                <div class="mono muted">${escapeHtml(r.id)}</div>
+              </div>
+              <div class="mono" style="font-weight:700;">+${escapeHtml(r.points)}</div>
+            </div>
+          `).join("")
+        : '<div class="muted">No risk indicators triggered.</div>';
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+          <div class="mono" style="word-break:break-all; font-weight:600;">${escapeHtml(scan.registered_domain || scan.url)}</div>
+          <div>${levelBadge(scan.level)} <strong>${escapeHtml(scan.score)}/100</strong></div>
+        </div>
+        <div class="muted mono" style="word-break:break-all; margin-bottom:10px;">${escapeHtml(scan.url)}</div>
+        ${unknownHtml}
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">${flags.join("")}</div>
+        ${reasonsHtml}
+        <div class="muted" style="margin-top:8px;">Took: ${escapeHtml(scan.took_ms)} ms · model_proba: ${scan.model_proba === null || scan.model_proba === undefined ? "null" : escapeHtml(scan.model_proba)}</div>
+      `;
+    }
+
+    function renderScans(scans) {
+      latestScans = scans || [];
+      const tbody = document.getElementById("scan-tbody");
+      if (!latestScans.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="muted">No scans recorded yet.</td></tr>';
+        renderInspector(null);
+        return;
+      }
+      if (selectedIndex >= latestScans.length) selectedIndex = 0;
+
+      tbody.innerHTML = latestScans.map((s, idx) => `
+        <tr class="scan-row ${idx === selectedIndex ? "selected" : ""}" data-idx="${idx}">
+          <td class="mono muted">${escapeHtml(s.timestamp)}</td>
+          <td>
+            <div style="font-weight:600;">${escapeHtml(s.registered_domain || "—")}</div>
+            <div class="muted mono" style="max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(s.url)}</div>
+          </td>
+          <td class="mono"><strong>${escapeHtml(s.score)}</strong></td>
+          <td>${levelBadge(s.level)}</td>
+          <td>${s.unknown && s.unknown.length ? `<span class="pill unk">${escapeHtml(s.unknown.join(", "))}</span>` : '<span class="muted">none</span>'}</td>
+          <td class="mono">${escapeHtml(s.took_ms)} ms${s.cache_hit ? ' <span class="muted">(hit)</span>' : ""}</td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll("tr.scan-row").forEach((row) => {
+        row.addEventListener("click", () => {
+          selectedIndex = Number(row.dataset.idx);
+          renderScans(latestScans);
+        });
+      });
+
+      renderInspector(latestScans[selectedIndex]);
+    }
+
+    function renderEval(evalResults) {
+      const body = document.getElementById("eval-body");
+      const charts = document.getElementById("eval-charts");
+      if (!evalResults || !evalResults.available) {
+        body.innerHTML = 'No saved evaluation JSON found in <code>eval/results/</code> yet. Run <code>eval/run_eval.py</code> to populate metrics.';
+        charts.innerHTML = "";
+        return;
+      }
+      const entries = Object.entries(evalResults.reports || {});
+      body.innerHTML = entries.map(([name, data]) => `
+        <div style="margin-bottom:10px;">
+          <div class="mono" style="font-weight:600; color:var(--accent);">${escapeHtml(name)}</div>
+          <pre class="mono" style="background:var(--bg); padding:10px; border-radius:6px; overflow:auto; max-height:220px; border:1px solid var(--border);">${escapeHtml(JSON.stringify(data, null, 2))}</pre>
+        </div>
+      `).join("");
+
+      charts.innerHTML = (evalResults.charts || []).map((file) => `
+        <div>
+          <div class="mono muted" style="margin-bottom:4px;">${escapeHtml(file)}</div>
+          <img src="/api/v1/eval-asset/${encodeURIComponent(file)}" alt="${escapeHtml(file)}" />
+        </div>
+      `).join("");
+    }
+
+    async function refreshDashboard() {
+      try {
+        const [healthRes, dashRes] = await Promise.all([
+          fetch("/health"),
+          fetch("/api/v1/dashboard-data")
+        ]);
+        const statusEl = document.getElementById("server-status");
+        if (healthRes.ok) {
+          statusEl.textContent = "✓ API Online";
+          statusEl.className = "pill ok";
+        } else {
+          statusEl.textContent = "! API Error";
+          statusEl.className = "pill warn";
+        }
+        if (!dashRes.ok) return;
+        const data = await dashRes.json();
+        const s = data.summary || {};
+        const cache = s.cache || {};
+        const lc = s.level_counts || {};
+
+        document.getElementById("kpi-total").textContent = String(s.total_scans ?? 0);
+        document.getElementById("kpi-levels").textContent =
+          `${lc.low ?? 0} low / ${lc.suspicious ?? 0} susp / ${lc.likely_phishing ?? 0} phish`;
+        document.getElementById("kpi-latency").textContent = `${s.median_took_ms ?? 0} ms`;
+
+        const hitPct = Math.round((cache.hit_rate ?? 0) * 100);
+        document.getElementById("kpi-cache").textContent = `${hitPct}%`;
+        document.getElementById("kpi-cache-sub").textContent =
+          `${cache.hits ?? 0} hits / ${cache.misses ?? 0} misses (${cache.entries ?? 0} entries)`;
+
+        const totalUnk = (s.unknown_whois_count ?? 0) + (s.unknown_tls_count ?? 0);
+        document.getElementById("kpi-unknown").textContent = String(totalUnk);
+        document.getElementById("kpi-unknown-sub").textContent =
+          `${s.unknown_whois_count ?? 0} whois / ${s.unknown_tls_count ?? 0} tls`;
+
+        renderScans(data.scans || []);
+        renderEval(data.eval_results);
+        document.getElementById("last-refresh").textContent =
+          `Updated ${new Date().toLocaleTimeString()} (auto 3s)`;
+      } catch (_err) {
+        const statusEl = document.getElementById("server-status");
+        statusEl.textContent = "✕ API Offline";
+        statusEl.className = "pill high";
+      }
+    }
+
+    document.getElementById("fixture-preset").addEventListener("change", (ev) => {
+      const preset = PRESETS[ev.target.value];
+      if (!preset) return;
+      document.getElementById("sandbox-url").value = preset.url;
+      document.getElementById("sandbox-offline").checked = preset.offline;
+      document.getElementById("sandbox-content").value = JSON.stringify(preset.content, null, 2);
+    });
+
+    document.getElementById("sandbox-form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const out = document.getElementById("sandbox-output");
+      let contentObj;
+      try {
+        contentObj = JSON.parse(document.getElementById("sandbox-content").value);
+      } catch (err) {
+        out.innerHTML = `<div class="error-banner">Invalid content JSON: ${escapeHtml(err.message)}</div>`;
+        return;
+      }
+
+      const payload = {
+        url: document.getElementById("sandbox-url").value,
+        content: contentObj
+      };
+      if (document.getElementById("sandbox-offline").checked) {
+        payload.options = { offline: true };
+      }
+
+      try {
+        const resp = await fetch("/api/v1/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const body = await resp.json();
+        if (!resp.ok) {
+          out.innerHTML = `<div class="error-banner">HTTP ${resp.status} (${escapeHtml(body.error)}): ${escapeHtml(body.message)}</div>`;
+        } else {
+          out.innerHTML = `<pre class="mono" style="background:var(--bg); padding:10px; border-radius:6px; border:1px solid var(--border); overflow:auto;">${escapeHtml(JSON.stringify(body, null, 2))}</pre>`;
+          selectedIndex = 0;
+          await refreshDashboard();
+        }
+      } catch (err) {
+        out.innerHTML = `<div class="error-banner">Request failed: ${escapeHtml(err.message)}</div>`;
+      }
+    });
+
+    document.getElementById("refresh-btn").addEventListener("click", refreshDashboard);
+    refreshDashboard();
+    setInterval(refreshDashboard, 3000);
+  </script>
 </body>
 </html>

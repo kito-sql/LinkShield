@@ -47,6 +47,18 @@ httpx
 #           (such as collecting public phishing feeds in Student C's scripts).
 requests
 
+# --- Offline Evaluation, HTML Snapshots & Plots (eval/) ---
+# beautifulsoup4: Parses saved HTML pages safely in eval/snapshot.py (without
+#                 ever reading input values).
+beautifulsoup4
+
+# matplotlib: Generates ROC curve and confusion-matrix PNGs in eval/run_eval.py.
+matplotlib
+
+# numpy: Provides deterministic numeric vectors and Logistic Regression fallback
+#        in eval/ml.py (works even without scikit-learn).
+numpy
+
 # --- Automated Testing ---
 # pytest: Runs the automated unit and security tests (`pytest -v`) to prove
 #         URL parsing, WHOIS/TLS checks, SSRF blocks, and Student C's scoring math work.

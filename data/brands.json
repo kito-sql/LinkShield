@@ -4,13 +4,183 @@
   "brands": [
     {
       "name": "examplebank",
-      "official_domains": [
-        "examplebank.com"
-      ],
-      "keywords": [
-        "examplebank",
-        "example bank"
-      ]
+      "official_domains": ["examplebank.com"],
+      "keywords": ["examplebank", "example bank"],
+      "lookalike_patterns": ["examp1ebank", "examplebanck", "exampiebank"]
+    },
+    {
+      "name": "paypal",
+      "official_domains": ["paypal.com", "paypal.me", "paypalobjects.com"],
+      "keywords": ["paypal", "pay pal"],
+      "lookalike_patterns": ["paypa1", "paypai", "payp4l", "peypal", "paypol"]
+    },
+    {
+      "name": "google",
+      "official_domains": ["google.com", "google.co.uk", "google.fr", "gmail.com", "youtube.com", "googleusercontent.com", "accounts.google.com", "gstatic.com", "googleapis.com", "googlemail.com"],
+      "keywords": ["google", "gmail", "google workspace", "google drive"],
+      "lookalike_patterns": ["goog1e", "g00gle", "go0gle", "googie", "gooogle"]
+    },
+    {
+      "name": "microsoft",
+      "official_domains": ["microsoft.com", "live.com", "outlook.com", "office.com", "office365.com", "microsoftonline.com", "azure.com", "sharepoint.com", "onedrive.com", "hotmail.com", "msn.com", "bing.com", "msauth.net", "msftauth.net"],
+      "keywords": ["microsoft", "office 365", "office365", "microsoft 365", "microsoft365", "outlook", "hotmail", "onedrive", "sharepoint"],
+      "lookalike_patterns": ["micros0ft", "rnicrosoft", "micr0soft", "microsft", "mircosoft"]
+    },
+    {
+      "name": "apple",
+      "official_domains": ["apple.com", "icloud.com", "me.com", "itunes.com", "mzstatic.com", "cdn-apple.com"],
+      "keywords": ["apple", "icloud", "apple id", "app store"],
+      "lookalike_patterns": ["app1e", "appie", "icl0ud", "icioud"]
+    },
+    {
+      "name": "amazon",
+      "official_domains": ["amazon.com", "amazon.co.uk", "amazon.fr", "amazon.de", "aws.amazon.com", "primevideo.com", "amazonaws.com", "media-amazon.com"],
+      "keywords": ["amazon", "amazon prime", "aws"],
+      "lookalike_patterns": ["amaz0n", "arnazon", "amzon", "amazom"]
+    },
+    {
+      "name": "chase",
+      "official_domains": ["chase.com", "jpmorganchase.com", "jpmorgan.com"],
+      "keywords": ["chase", "jpmorgan chase", "chase bank"],
+      "lookalike_patterns": ["ch4se", "chasebank", "chas3"]
+    },
+    {
+      "name": "bankofamerica",
+      "official_domains": ["bankofamerica.com", "bofa.com"],
+      "keywords": ["bankofamerica", "bank of america", "bofa"],
+      "lookalike_patterns": ["bankofamer1ca", "bank0famerica", "bankofarnerica"]
+    },
+    {
+      "name": "wellsfargo",
+      "official_domains": ["wellsfargo.com"],
+      "keywords": ["wellsfargo", "wells fargo"],
+      "lookalike_patterns": ["we11sfargo", "wellsfarg0", "wellfargo"]
+    },
+    {
+      "name": "citibank",
+      "official_domains": ["citi.com", "citibank.com", "citigroup.com"],
+      "keywords": ["citibank", "citi bank", "citigroup"],
+      "lookalike_patterns": ["c1tibank", "cit1bank", "citibanck"]
+    },
+    {
+      "name": "hsbc",
+      "official_domains": ["hsbc.com", "hsbc.co.uk", "hsbc.fr"],
+      "keywords": ["hsbc"],
+      "lookalike_patterns": ["hsbc-online", "hsbconline"]
+    },
+    {
+      "name": "barclays",
+      "official_domains": ["barclays.co.uk", "barclays.com", "barclaycard.co.uk"],
+      "keywords": ["barclays", "barclaycard"],
+      "lookalike_patterns": ["barc1ays", "barclais", "barcklays"]
+    },
+    {
+      "name": "bnpparibas",
+      "official_domains": ["bnpparibas.com", "mabanque.bnpparibas", "bnpparibas.fr"],
+      "keywords": ["bnpparibas", "bnp paribas"],
+      "lookalike_patterns": ["bnppar1bas", "bnp-paribas"]
+    },
+    {
+      "name": "creditagricole",
+      "official_domains": ["credit-agricole.fr", "creditagricole.com"],
+      "keywords": ["credit agricole", "creditagricole"],
+      "lookalike_patterns": ["cred1t-agricole", "credit-agric0le"]
+    },
+    {
+      "name": "stripe",
+      "official_domains": ["stripe.com", "stripe.dev"],
+      "keywords": ["stripe"],
+      "lookalike_patterns": ["str1pe", "striqe", "stripe-billing"]
+    },
+    {
+      "name": "coinbase",
+      "official_domains": ["coinbase.com"],
+      "keywords": ["coinbase"],
+      "lookalike_patterns": ["c0inbase", "coinb4se", "co1nbase"]
+    },
+    {
+      "name": "binance",
+      "official_domains": ["binance.com", "binance.us"],
+      "keywords": ["binance"],
+      "lookalike_patterns": ["b1nance", "bin4nce", "blnance"]
+    },
+    {
+      "name": "meta",
+      "official_domains": ["facebook.com", "fb.com", "fbcdn.net", "facebook.net", "instagram.com", "cdninstagram.com", "meta.com", "whatsapp.com", "whatsapp.net", "wa.me"],
+      "keywords": ["facebook", "instagram", "meta", "whatsapp"],
+      "lookalike_patterns": ["faceb00k", "facebo0k", "lnstagram", "instagrarn"]
+    },
+    {
+      "name": "netflix",
+      "official_domains": ["netflix.com", "nflxext.com", "nflximg.net"],
+      "keywords": ["netflix"],
+      "lookalike_patterns": ["netf1ix", "netfl1x", "netfllx", "netfix"]
+    },
+    {
+      "name": "adobe",
+      "official_domains": ["adobe.com"],
+      "keywords": ["adobe", "adobe sign"],
+      "lookalike_patterns": ["ad0be", "adobee"]
+    },
+    {
+      "name": "docusign",
+      "official_domains": ["docusign.com", "docusign.net"],
+      "keywords": ["docusign"],
+      "lookalike_patterns": ["d0cusign", "docu5ign", "docvsign"]
+    },
+    {
+      "name": "dropbox",
+      "official_domains": ["dropbox.com", "dropboxusercontent.com", "dropboxstatic.com"],
+      "keywords": ["dropbox"],
+      "lookalike_patterns": ["dr0pbox", "dropb0x", "dropbx"]
+    },
+    {
+      "name": "linkedin",
+      "official_domains": ["linkedin.com", "licdn.com"],
+      "keywords": ["linkedin"],
+      "lookalike_patterns": ["1inkedin", "linked1n", "linkedln"]
+    },
+    {
+      "name": "github",
+      "official_domains": ["github.com", "githubusercontent.com", "github.io"],
+      "keywords": ["github"],
+      "lookalike_patterns": ["g1thub", "githuh", "glthub"]
+    },
+    {
+      "name": "steam",
+      "official_domains": ["steampowered.com", "steamcommunity.com", "valvesoftware.com"],
+      "keywords": ["steam", "steamcommunity", "steampowered"],
+      "lookalike_patterns": ["steancommunity", "stearncommunity", "steamcommunitv"]
+    },
+    {
+      "name": "dhl",
+      "official_domains": ["dhl.com", "dhl.de", "dhl.fr"],
+      "keywords": ["dhl", "dhl express"],
+      "lookalike_patterns": ["dh1-express", "dhl-parcel"]
+    },
+    {
+      "name": "fedex",
+      "official_domains": ["fedex.com"],
+      "keywords": ["fedex"],
+      "lookalike_patterns": ["fed3x", "fedex-tracking"]
+    },
+    {
+      "name": "laposte",
+      "official_domains": ["laposte.fr", "laposte.net", "colissimo.fr"],
+      "keywords": ["laposte", "la poste", "colissimo"],
+      "lookalike_patterns": ["lap0ste", "laposte-suivi"]
+    },
+    {
+      "name": "okta",
+      "official_domains": ["okta.com", "oktapreview.com"],
+      "keywords": ["okta"],
+      "lookalike_patterns": ["0kta", "okta-sso"]
+    },
+    {
+      "name": "zoom",
+      "official_domains": ["zoom.us", "zoom.com"],
+      "keywords": ["zoom"],
+      "lookalike_patterns": ["z00m", "zo0m"]
     }
   ]
 }

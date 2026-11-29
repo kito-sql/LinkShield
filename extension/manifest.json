@@ -2,5 +2,44 @@
   "manifest_version": 3,
   "name": "LinkShield",
   "version": "0.1.0",
-  "description": "Student A starter manifest — see docs/ARCHITECTURE.md"
+  "description": "Detects phishing login pages using privacy-safe DOM signals and local phishcore risk scoring.",
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:5000/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "LinkShield — Phishing Page Check",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "blocage.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
 }

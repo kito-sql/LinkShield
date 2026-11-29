@@ -1,0 +1,18 @@
+{
+  "total_raw": 24,
+  "total_deduped": 24,
+  "dev_count": 16,
+  "heldout_count": 8,
+  "dev_pos": 8,
+  "dev_neg": 8,
+  "heldout_pos": 4,
+  "heldout_neg": 4,
+  "dev_domains": 16,
+  "heldout_domains": 8,
+  "domain_overlap": 0,
+  "files": {
+    "dev": "C:\\Users\\kito\\Desktop\\LinkShield\\eval\\datasets\\dev.jsonl",
+    "heldout": "C:\\Users\\kito\\Desktop\\LinkShield\\eval\\datasets\\heldout_test.jsonl",
+    "all": "C:\\Users\\kito\\Desktop\\LinkShield\\eval\\datasets\\all.jsonl"
+  }
+}

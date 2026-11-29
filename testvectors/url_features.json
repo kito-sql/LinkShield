@@ -1,44 +1,876 @@
-{
-  "_owner": "Student B",
-  "_guide": "What this file does: Holds shared URL test cases (Contract I6) so BOTH Python (backend/phishcore/features/url.py) and JavaScript (extension/lib/urlFeatures.js) are tested against the exact same examples. Inputs/Outputs: Read by tests/test_url.py (pytest) and tests/test_url_js.mjs (node --test); when complete for Milestone 2, replace or expand this stub to an array (or list) of >= 40 vectors matching docs/interfaces/I6_testvectors_spec.md. Important beginner rule: Cover tricky edge cases like .co.uk domains, IPv4/IPv6 hosts, @ userinfo traps vs @ in query strings, Punycode (xn--), >3 subdomains, and 75 vs 76 character URLs so Python and JS never disagree.",
-  "vectors": [
-    {
-      "id": "at_userinfo_trap_01",
-      "description": "Userinfo @ symbol hides real host evil-verify.tk behind paypal.com",
-      "url": "https://www.paypal.com@evil-verify.tk/signin",
-      "expected": {
-        "scheme": "https",
-        "host": "evil-verify.tk",
-        "registered_domain": "evil-verify.tk",
-        "is_ip": false,
-        "has_at_symbol": true,
-        "has_punycode_or_mixed_script": false,
-        "subdomain_depth": 0,
-        "deep_subdomains_gt3": false,
-        "suspicious_keywords": false,
-        "url_length_gt75": false,
-        "suspicious_tld": true,
-        "http_no_https": false
-      }
-    },
-    {
-      "id": "co_uk_deep_subdomain_02",
-      "description": "Multi-part public suffix (.co.uk) with >3 subdomain levels",
-      "url": "https://login.secure.portal.mail.example.co.uk/auth/update",
-      "expected": {
-        "scheme": "https",
-        "host": "login.secure.portal.mail.example.co.uk",
-        "registered_domain": "example.co.uk",
-        "is_ip": false,
-        "has_at_symbol": false,
-        "has_punycode_or_mixed_script": false,
-        "subdomain_depth": 4,
-        "deep_subdomains_gt3": true,
-        "suspicious_keywords": true,
-        "url_length_gt75": false,
-        "suspicious_tld": false,
-        "http_no_https": false
-      }
+[
+  {
+    "id": "at_userinfo_trap_01",
+    "description": "Userinfo @ symbol hides real host evil-verify.tk behind paypal.com",
+    "url": "https://www.paypal.com@evil-verify.tk/signin",
+    "expected": {
+      "scheme": "https",
+      "host": "evil-verify.tk",
+      "registered_domain": "evil-verify.tk",
+      "is_ip": false,
+      "has_at_symbol": true,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": true,
+      "url_length_gt75": false,
+      "suspicious_tld": true,
+      "http_no_https": false
     }
-  ]
-}
+  },
+  {
+    "id": "co_uk_deep_subdomain_02",
+    "description": "Multi-part public suffix (.co.uk) with >3 subdomain levels",
+    "url": "https://login.secure.portal.mail.example.co.uk/auth/update",
+    "expected": {
+      "scheme": "https",
+      "host": "login.secure.portal.mail.example.co.uk",
+      "registered_domain": "example.co.uk",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 4,
+      "deep_subdomains_gt3": true,
+      "suspicious_keywords": true,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "normal_apex_03",
+    "description": "Normal HTTPS apex domain",
+    "url": "https://example.com",
+    "expected": {
+      "scheme": "https",
+      "host": "example.com",
+      "registered_domain": "example.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "normal_www_04",
+    "description": "Normal HTTPS URL with www subdomain",
+    "url": "https://www.example.com/about",
+    "expected": {
+      "scheme": "https",
+      "host": "www.example.com",
+      "registered_domain": "example.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 1,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "normal_deep_path_05",
+    "description": "Legitimate documentation URL with deep path",
+    "url": "https://docs.python.org/3/library/urllib.parse.html",
+    "expected": {
+      "scheme": "https",
+      "host": "docs.python.org",
+      "registered_domain": "python.org",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 1,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "normal_query_params_06",
+    "description": "Legitimate search URL with query parameters",
+    "url": "https://www.wikipedia.org/wiki/Special:Search?search=phishing&go=Go",
+    "expected": {
+      "scheme": "https",
+      "host": "www.wikipedia.org",
+      "registered_domain": "wikipedia.org",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 1,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "normal_custom_port_07",
+    "description": "Legitimate URL with non-default HTTPS port 8443",
+    "url": "https://portal.example.org:8443/dashboard",
+    "expected": {
+      "scheme": "https",
+      "host": "portal.example.org",
+      "registered_domain": "example.org",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 1,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "normal_uppercase_host_08",
+    "description": "Mixed-case scheme and host normalize to lowercase",
+    "url": "HTTPS://WWW.GitHub.COM/features/actions",
+    "expected": {
+      "scheme": "https",
+      "host": "www.github.com",
+      "registered_domain": "github.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 1,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "normal_trailing_dot_09",
+    "description": "FQDN trailing dot in host is stripped cleanly",
+    "url": "https://news.example.net./2026/11/tech-briefing",
+    "expected": {
+      "scheme": "https",
+      "host": "news.example.net",
+      "registered_domain": "example.net",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 1,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "psl_co_uk_apex_10",
+    "description": "Multi-part public suffix .co.uk apex domain",
+    "url": "https://example.co.uk/home",
+    "expected": {
+      "scheme": "https",
+      "host": "example.co.uk",
+      "registered_domain": "example.co.uk",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "psl_co_uk_www_11",
+    "description": "Multi-part public suffix .co.uk with www subdomain",
+    "url": "https://www.barclays.co.uk/personal",
+    "expected": {
+      "scheme": "https",
+      "host": "www.barclays.co.uk",
+      "registered_domain": "barclays.co.uk",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 1,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "psl_com_au_12",
+    "description": "Multi-part public suffix .com.au",
+    "url": "https://online.commbank.com.au/app",
+    "expected": {
+      "scheme": "https",
+      "host": "online.commbank.com.au",
+      "registered_domain": "commbank.com.au",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 1,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "psl_org_uk_13",
+    "description": "Multi-part public suffix .org.uk",
+    "url": "https://www.charity.org.uk/donate",
+    "expected": {
+      "scheme": "https",
+      "host": "www.charity.org.uk",
+      "registered_domain": "charity.org.uk",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 1,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "psl_ac_uk_14",
+    "description": "Multi-part public suffix .ac.uk",
+    "url": "https://sso.ox.ac.uk/portal",
+    "expected": {
+      "scheme": "https",
+      "host": "sso.ox.ac.uk",
+      "registered_domain": "ox.ac.uk",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 1,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "psl_gouv_fr_15",
+    "description": "Multi-part public suffix .gouv.fr",
+    "url": "https://www.service-public.gouv.fr/particuliers",
+    "expected": {
+      "scheme": "https",
+      "host": "www.service-public.gouv.fr",
+      "registered_domain": "service-public.gouv.fr",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 1,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "ip_ipv4_login_16",
+    "description": "Raw IPv4 address host over HTTP with login keyword",
+    "url": "http://192.0.2.10/login",
+    "expected": {
+      "scheme": "http",
+      "host": "192.0.2.10",
+      "registered_domain": "192.0.2.10",
+      "is_ip": true,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": true,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": true
+    }
+  },
+  {
+    "id": "ip_ipv4_port_17",
+    "description": "Raw IPv4 address host with port and neutral path",
+    "url": "https://198.51.100.42:8443/portal",
+    "expected": {
+      "scheme": "https",
+      "host": "198.51.100.42",
+      "registered_domain": "198.51.100.42",
+      "is_ip": true,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "ip_ipv4_clean_18",
+    "description": "Raw IPv4 address over HTTP with clean path",
+    "url": "http://203.0.113.5/index.html",
+    "expected": {
+      "scheme": "http",
+      "host": "203.0.113.5",
+      "registered_domain": "203.0.113.5",
+      "is_ip": true,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": true
+    }
+  },
+  {
+    "id": "ip_ipv6_literal_19",
+    "description": "Raw IPv6 literal host over HTTP with signin keyword",
+    "url": "http://[2001:db8::1]/signin",
+    "expected": {
+      "scheme": "http",
+      "host": "2001:db8::1",
+      "registered_domain": "2001:db8::1",
+      "is_ip": true,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": true,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": true
+    }
+  },
+  {
+    "id": "ip_ipv6_port_20",
+    "description": "Raw IPv6 literal host with port over HTTPS",
+    "url": "https://[2001:db8::42]:8443/home",
+    "expected": {
+      "scheme": "https",
+      "host": "2001:db8::42",
+      "registered_domain": "2001:db8::42",
+      "is_ip": true,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "punycode_xn_domain_21",
+    "description": "Explicit Punycode xn-- label in registered domain",
+    "url": "https://xn--pple-43d.com/store",
+    "expected": {
+      "scheme": "https",
+      "host": "xn--pple-43d.com",
+      "registered_domain": "xn--pple-43d.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": true,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "punycode_xn_subdomain_22",
+    "description": "Explicit Punycode xn-- label in subdomain",
+    "url": "https://xn--pypal-4ve.example.com/home",
+    "expected": {
+      "scheme": "https",
+      "host": "xn--pypal-4ve.example.com",
+      "registered_domain": "example.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": true,
+      "subdomain_depth": 1,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "mixed_script_cyrillic_latin_23",
+    "description": "Mixed Cyrillic а (U+0430) and Latin characters in label",
+    "url": "https://\u0430pple.com/store",
+    "expected": {
+      "scheme": "https",
+      "host": "xn--pple-43d.com",
+      "registered_domain": "xn--pple-43d.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": true,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "mixed_script_paypal_24",
+    "description": "Mixed Cyrillic р/а and Latin characters imitating PayPal",
+    "url": "https://\u0440\u0430ypal.com/home",
+    "expected": {
+      "scheme": "https",
+      "host": "xn--ypal-43d9g.com",
+      "registered_domain": "xn--ypal-43d9g.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": true,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "legit_idn_latin_de_25",
+    "description": "Legitimate single-script Latin IDN domain (münchen.de) does not trigger mixed-script",
+    "url": "https://m\u00fcnchen.de/rathaus",
+    "expected": {
+      "scheme": "https",
+      "host": "xn--mnchen-3ya.de",
+      "registered_domain": "xn--mnchen-3ya.de",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "legit_idn_latin_fr_26",
+    "description": "Legitimate single-script Latin IDN domain (café.fr) does not trigger mixed-script",
+    "url": "https://caf\u00e9.fr/menu",
+    "expected": {
+      "scheme": "https",
+      "host": "xn--caf-dma.fr",
+      "registered_domain": "xn--caf-dma.fr",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "at_userinfo_clean_path_27",
+    "description": "Userinfo @ symbol in authority without suspicious keywords",
+    "url": "https://www.paypal.com@evil-portal.tk/index",
+    "expected": {
+      "scheme": "https",
+      "host": "evil-portal.tk",
+      "registered_domain": "evil-portal.tk",
+      "is_ip": false,
+      "has_at_symbol": true,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": true,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "at_userinfo_ip_28",
+    "description": "Userinfo @ symbol pointing to raw IPv4 host",
+    "url": "https://bank.com:443@198.51.100.7/portal",
+    "expected": {
+      "scheme": "https",
+      "host": "198.51.100.7",
+      "registered_domain": "198.51.100.7",
+      "is_ip": true,
+      "has_at_symbol": true,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "at_in_query_string_29",
+    "description": "@ symbol inside query string must NOT trigger authority @ trap",
+    "url": "https://example.com/profile?email=user@example.com",
+    "expected": {
+      "scheme": "https",
+      "host": "example.com",
+      "registered_domain": "example.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "at_in_path_handle_30",
+    "description": "@ handle in URL path must NOT trigger authority @ trap",
+    "url": "https://medium.com/@author/security-notes",
+    "expected": {
+      "scheme": "https",
+      "host": "medium.com",
+      "registered_domain": "medium.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": true,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "subdomain_depth_3_boundary_31",
+    "description": "Exactly 3 subdomain levels on .com stays false for deep_subdomains_gt3",
+    "url": "https://a.b.c.example.com/home",
+    "expected": {
+      "scheme": "https",
+      "host": "a.b.c.example.com",
+      "registered_domain": "example.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 3,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "subdomain_depth_4_trigger_32",
+    "description": "4 subdomain levels on .com triggers deep_subdomains_gt3",
+    "url": "https://a.b.c.d.example.com/home",
+    "expected": {
+      "scheme": "https",
+      "host": "a.b.c.d.example.com",
+      "registered_domain": "example.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 4,
+      "deep_subdomains_gt3": true,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "subdomain_depth_3_co_uk_33",
+    "description": "Exactly 3 subdomain levels on .co.uk stays false for deep_subdomains_gt3",
+    "url": "https://a.b.c.example.co.uk/home",
+    "expected": {
+      "scheme": "https",
+      "host": "a.b.c.example.co.uk",
+      "registered_domain": "example.co.uk",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 3,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "subdomain_depth_4_org_uk_34",
+    "description": "4 subdomain levels on .org.uk triggers deep_subdomains_gt3",
+    "url": "https://a.b.c.d.example.org.uk/home",
+    "expected": {
+      "scheme": "https",
+      "host": "a.b.c.d.example.org.uk",
+      "registered_domain": "example.org.uk",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 4,
+      "deep_subdomains_gt3": true,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "subdomain_depth_5_login_35",
+    "description": "5 subdomain levels with login path",
+    "url": "https://a.b.c.d.e.example.com/login",
+    "expected": {
+      "scheme": "https",
+      "host": "a.b.c.d.e.example.com",
+      "registered_domain": "example.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 5,
+      "deep_subdomains_gt3": true,
+      "suspicious_keywords": true,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "length_75_boundary_36",
+    "description": "Exact 75-character URL stays false for url_length_gt75",
+    "url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expected": {
+      "scheme": "https",
+      "host": "example.com",
+      "registered_domain": "example.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "length_76_boundary_37",
+    "description": "Exact 76-character URL triggers url_length_gt75",
+    "url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expected": {
+      "scheme": "https",
+      "host": "example.com",
+      "registered_domain": "example.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": true,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "keyword_login_subdomain_38",
+    "description": "Suspicious keyword login in subdomain",
+    "url": "https://login.example.com/start",
+    "expected": {
+      "scheme": "https",
+      "host": "login.example.com",
+      "registered_domain": "example.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 1,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": true,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "keyword_verify_path_39",
+    "description": "Suspicious keyword verify in path",
+    "url": "https://example.com/verify/step1",
+    "expected": {
+      "scheme": "https",
+      "host": "example.com",
+      "registered_domain": "example.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": true,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "keyword_update_query_40",
+    "description": "Suspicious keyword update in query parameter",
+    "url": "https://example.com/action?mode=update",
+    "expected": {
+      "scheme": "https",
+      "host": "example.com",
+      "registered_domain": "example.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": true,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "keyword_no_substring_fp_41",
+    "description": "Words like author and cataloging must not match auth or login substrings",
+    "url": "https://example.com/articles/author-cataloging",
+    "expected": {
+      "scheme": "https",
+      "host": "example.com",
+      "registered_domain": "example.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "tld_tk_https_42",
+    "description": "High-abuse .tk TLD over HTTPS",
+    "url": "https://promo-offer.tk/home",
+    "expected": {
+      "scheme": "https",
+      "host": "promo-offer.tk",
+      "registered_domain": "promo-offer.tk",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": true,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "tld_xyz_http_43",
+    "description": "High-abuse .xyz TLD over plain HTTP",
+    "url": "http://portal-check.xyz/home",
+    "expected": {
+      "scheme": "http",
+      "host": "portal-check.xyz",
+      "registered_domain": "portal-check.xyz",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": true,
+      "http_no_https": true
+    }
+  },
+  {
+    "id": "tld_top_https_44",
+    "description": "High-abuse .top TLD over HTTPS",
+    "url": "https://deals-now.top/item",
+    "expected": {
+      "scheme": "https",
+      "host": "deals-now.top",
+      "registered_domain": "deals-now.top",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": true,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "tld_click_https_45",
+    "description": "High-abuse .click TLD over HTTPS",
+    "url": "https://track-me.click/redirect",
+    "expected": {
+      "scheme": "https",
+      "host": "track-me.click",
+      "registered_domain": "track-me.click",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": true,
+      "http_no_https": false
+    }
+  },
+  {
+    "id": "http_plain_com_46",
+    "description": "Plain unencrypted HTTP on normal .com domain",
+    "url": "http://example.com/contact",
+    "expected": {
+      "scheme": "http",
+      "host": "example.com",
+      "registered_domain": "example.com",
+      "is_ip": false,
+      "has_at_symbol": false,
+      "has_punycode_or_mixed_script": false,
+      "subdomain_depth": 0,
+      "deep_subdomains_gt3": false,
+      "suspicious_keywords": false,
+      "url_length_gt75": false,
+      "suspicious_tld": false,
+      "http_no_https": true
+    }
+  }
+]

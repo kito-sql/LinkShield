@@ -1,0 +1,170 @@
+{
+  "dataset": "eval\\datasets\\all.jsonl",
+  "split_filter": "all",
+  "integrity": {
+    "total_records": 24,
+    "phishing_count": 12,
+    "legit_count": 12,
+    "reachable_count": 23,
+    "unreachable_count": 1,
+    "unreachable_rate": 0.0417
+  },
+  "allowlist_on": {
+    "use_allowlist": true,
+    "count": 24,
+    "threshold": 30,
+    "confusion_matrix": {
+      "tp": 11,
+      "fn": 1,
+      "fp": 0,
+      "tn": 12
+    },
+    "recall": 0.9167,
+    "fpr": 0.0,
+    "precision": 1.0,
+    "f1": 0.9565,
+    "accuracy": 0.9583,
+    "roc_auc": 0.9896,
+    "roc_curve": {
+      "fpr": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.5833333333333334,
+        0.6666666666666666,
+        1.0,
+        1.0
+      ],
+      "tpr": [
+        0.0,
+        0.75,
+        0.8333333333333334,
+        0.9166666666666666,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "likely_phishing_threshold_60": {
+      "confusion_matrix": {
+        "tp": 10,
+        "fn": 2,
+        "fp": 0,
+        "tn": 12
+      },
+      "recall": 0.8333,
+      "fpr": 0.0,
+      "precision": 1.0,
+      "f1": 0.9091
+    },
+    "latency_ms": {
+      "median": 5.0,
+      "p95": 8
+    },
+    "unknown_counts": {
+      "whois": 3,
+      "tls": 1
+    },
+    "error_analysis": {
+      "false_positives": [],
+      "false_negatives": [
+        {
+          "url": "https://dead-phish-example.tk/verify",
+          "score": 15,
+          "level": "low",
+          "reachable": false,
+          "reasons": [
+            "suspicious_keywords",
+            "suspicious_tld",
+            "whois_unavailable_or_redacted"
+          ]
+        }
+      ]
+    }
+  },
+  "allowlist_off": {
+    "use_allowlist": false,
+    "count": 24,
+    "threshold": 30,
+    "confusion_matrix": {
+      "tp": 11,
+      "fn": 1,
+      "fp": 0,
+      "tn": 12
+    },
+    "recall": 0.9167,
+    "fpr": 0.0,
+    "precision": 1.0,
+    "f1": 0.9565,
+    "accuracy": 0.9583,
+    "roc_auc": 0.9792,
+    "roc_curve": {
+      "fpr": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.5,
+        0.5833333333333334,
+        0.6666666666666666,
+        1.0,
+        1.0
+      ],
+      "tpr": [
+        0.0,
+        0.75,
+        0.8333333333333334,
+        0.9166666666666666,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "likely_phishing_threshold_60": {
+      "confusion_matrix": {
+        "tp": 10,
+        "fn": 2,
+        "fp": 0,
+        "tn": 12
+      },
+      "recall": 0.8333,
+      "fpr": 0.0,
+      "precision": 1.0,
+      "f1": 0.9091
+    },
+    "latency_ms": {
+      "median": 5.0,
+      "p95": 7
+    },
+    "unknown_counts": {
+      "whois": 3,
+      "tls": 1
+    },
+    "error_analysis": {
+      "false_positives": [],
+      "false_negatives": [
+        {
+          "url": "https://dead-phish-example.tk/verify",
+          "score": 15,
+          "level": "low",
+          "reachable": false,
+          "reasons": [
+            "suspicious_keywords",
+            "suspicious_tld",
+            "whois_unavailable_or_redacted"
+          ]
+        }
+      ]
+    }
+  },
+  "plots": {
+    "roc_curve": "C:\\Users\\kito\\Desktop\\LinkShield\\eval\\results\\roc_curve.png",
+    "confusion_matrix": "C:\\Users\\kito\\Desktop\\LinkShield\\eval\\results\\confusion_matrix.png"
+  }
+}

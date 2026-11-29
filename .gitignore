@@ -44,6 +44,7 @@ desktop.ini
 .idea/
 *.swp
 *.swo
+*.bak
 
 # Local-only personal walkthroughs
 docs/WALKTHROUGH.md
