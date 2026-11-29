@@ -525,6 +525,7 @@ function renderState(state, { isDemo = false } = {}) {
   const effectiveKey = status === "ok" && result?.level ? result.level : status;
   const meta = LEVEL_META[effectiveKey] || LEVEL_META.offline;
 
+  document.body.dataset.state = effectiveKey;
   els.statusCard.className = `status-card state-${effectiveKey}`;
   els.levelSymbol.textContent = meta.symbol;
   els.levelText.textContent = meta.label;

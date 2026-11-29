@@ -1,12 +1,16 @@
 <!--
-  Owner: Student A (Browser Extension & Page Signals)
+  Combined UI: Student A's dark glowing orb aesthetic + Student C's Replay Demo,
+  Details drawer, and Contract I1/I2 telemetry.
 
   What this file does:
-    Popup UI for LinkShield displaying the risk level badge (symbol + text + color),
-    pure-CSS conic-gradient animated 0–100 score ring (--p), auto-block (>= 80)
-    toggle & "Ignore & Proceed" unblock action, honest unknown/offline warnings, top 3
-    plain-English reasons, a collapsible Details drawer (local URL preview + DOM
-    signals), and a 5-case Replay Demo Mode selector.
+    Popup UI for LinkShield displaying:
+      - Glowing header risk badge (symbol + text + color)
+      - Dark card with analyzed host, 5-case Replay Demo selector, and auto-block (>= 80) toggle
+      - Centered 140px radial+conic-gradient animated 0-100 score orb (--p)
+      - Gradient verdict summary, blocked/bypass banner ("Ignore & Proceed"), and
+        honest unknown/offline alerts
+      - Top 3 plain-English reasons + collapsible Details drawer (metadata, URL preview,
+        Contract I2 DOM signals, and extra indicators)
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -16,24 +20,30 @@
   <title>LinkShield</title>
   <link rel="stylesheet" href="popup.css" />
 </head>
-<body>
+<body data-state="checking">
   <main class="popup-shell">
+    <div id="demo-banner" class="banner banner-info hidden" role="status">
+      <strong>REPLAY DEMO MODE</strong> — Saved safe fixture (live page untouched)
+    </div>
+
     <header class="topbar">
       <div class="brand">
         <img src="../icons/icon48.png" alt="LinkShield icon" class="brand-icon" />
-        <div>
-          <h1 class="brand-name">LinkShield</h1>
-          <p class="brand-sub" id="current-host">Checking current page...</p>
-        </div>
+        <h1 class="brand-name">LinkShield</h1>
       </div>
-      <button id="recheck-btn" type="button" class="btn-secondary" title="Re-analyze this tab">
-        Re-check
-      </button>
+      <div class="level-badge" id="level-badge">
+        <span class="level-symbol" id="level-symbol" aria-hidden="true">…</span>
+        <span class="level-text" id="level-text">Checking</span>
+      </div>
     </header>
 
-    <section class="controls-card" aria-label="Controls">
+    <section class="card controls-card" aria-label="Analyzed Page and Controls">
+      <div class="url-row">
+        <span class="card-label">Analyzed Host</span>
+        <p class="brand-sub" id="current-host">Checking current page...</p>
+      </div>
       <div class="demo-bar">
-        <label for="mode-select" class="demo-label">View Mode:</label>
+        <label for="mode-select" class="demo-label">View Mode</label>
         <select id="mode-select" class="mode-select">
           <option value="live">Live Tab</option>
           <option value="low">Demo: Low Risk</option>
@@ -55,27 +65,17 @@
       </div>
     </section>
 
-    <div id="demo-banner" class="banner banner-info hidden" role="status">
-      <strong>REPLAY DEMO MODE:</strong> Showing saved safe fixture (live page not modified).
-    </div>
-
     <section id="status-card" class="status-card state-checking" aria-live="polite">
-      <div class="status-row">
-        <div class="status-info">
-          <div class="level-badge" id="level-badge">
-            <span class="level-symbol" id="level-symbol" aria-hidden="true">…</span>
-            <span class="level-text" id="level-text">Checking</span>
-          </div>
-          <p class="status-summary" id="status-summary">
-            Collecting safe page signals and checking risk indicators...
-          </p>
-        </div>
+      <div class="score-zone">
         <div id="score-ring" class="ring" style="--p: 0" aria-label="Risk score">
           <div class="ring-inner">
             <span class="score-value" id="score-value">--</span>
             <span class="score-max">/ 100</span>
           </div>
         </div>
+        <p class="status-summary" id="status-summary">
+          Collecting safe page signals and checking risk indicators...
+        </p>
       </div>
     </section>
 
@@ -98,43 +98,49 @@
       <span id="offline-text"></span>
     </div>
 
-    <section class="reasons-section">
+    <section class="card reasons-section">
       <h2 class="section-title">Top Reasons</h2>
       <ul id="reasons-list" class="reasons-list">
         <li class="reason-empty">Waiting for analysis...</li>
       </ul>
-    </section>
 
-    <section class="details-section">
-      <button
-        id="details-toggle"
-        type="button"
-        class="details-toggle"
-        aria-expanded="false"
-        aria-controls="details-drawer"
-      >
-        <span>Details (URL Preview &amp; DOM Signals)</span>
-        <span id="details-arrow" aria-hidden="true">▸</span>
-      </button>
-      <div id="details-drawer" class="details-drawer hidden">
-        <div class="detail-group">
-          <h3 class="detail-heading">Backend Metadata</h3>
-          <dl class="kv-grid" id="meta-grid"></dl>
-        </div>
-        <div class="detail-group">
-          <h3 class="detail-heading">Quick Local URL Preview</h3>
-          <ul class="chip-list" id="url-preview-chips"></ul>
-        </div>
-        <div class="detail-group">
-          <h3 class="detail-heading">Safe DOM Signals (Contract I2)</h3>
-          <dl class="kv-grid" id="signals-grid"></dl>
-        </div>
-        <div id="extra-reasons-wrap" class="detail-group hidden">
-          <h3 class="detail-heading">Additional Triggered Indicators</h3>
-          <ul id="extra-reasons-list" class="reasons-list compact"></ul>
+      <div class="details-section">
+        <button
+          id="details-toggle"
+          type="button"
+          class="details-toggle"
+          aria-expanded="false"
+          aria-controls="details-drawer"
+        >
+          <span>Details (URL Preview &amp; DOM Signals)</span>
+          <span id="details-arrow" aria-hidden="true">▸</span>
+        </button>
+        <div id="details-drawer" class="details-drawer hidden">
+          <div class="detail-group">
+            <h3 class="detail-heading">Backend Metadata</h3>
+            <dl class="kv-grid" id="meta-grid"></dl>
+          </div>
+          <div class="detail-group">
+            <h3 class="detail-heading">Quick Local URL Preview</h3>
+            <ul class="chip-list" id="url-preview-chips"></ul>
+          </div>
+          <div class="detail-group">
+            <h3 class="detail-heading">Safe DOM Signals (Contract I2)</h3>
+            <dl class="kv-grid" id="signals-grid"></dl>
+          </div>
+          <div id="extra-reasons-wrap" class="detail-group hidden">
+            <h3 class="detail-heading">Additional Triggered Indicators</h3>
+            <ul id="extra-reasons-list" class="reasons-list compact"></ul>
+          </div>
         </div>
       </div>
     </section>
+
+    <div class="actions">
+      <button id="recheck-btn" type="button" class="btn-primary" title="Re-analyze this tab">
+        Re-scan This Page
+      </button>
+    </div>
 
     <footer class="popup-footer">
       <span>Privacy-safe: passwords &amp; history are never read.</span>
