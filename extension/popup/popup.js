@@ -301,7 +301,6 @@ const LEVEL_META = {
 const els = {
   currentHost: document.getElementById("current-host"),
   recheckBtn: document.getElementById("recheck-btn"),
-  modeSelect: document.getElementById("mode-select"),
   autoblockToggle: document.getElementById("autoblock-toggle"),
   demoBanner: document.getElementById("demo-banner"),
   statusCard: document.getElementById("status-card"),
@@ -363,6 +362,11 @@ function animateScoreRing(targetScore) {
   }
 
   const clamped = Math.max(0, Math.min(100, Math.round(targetScore)));
+  if (new URLSearchParams(window.location.search).has("demo")) {
+    els.scoreValue.textContent = String(clamped);
+    els.scoreRing.style.setProperty("--p", String(clamped));
+    return;
+  }
   const start = performance.now();
   const duration = 550;
 
@@ -655,28 +659,11 @@ async function loadLiveTabState({ force = false } = {}) {
       );
       return;
     }
-    if (els.modeSelect.value === "live") {
-      renderState(response, { isDemo: false });
-    }
+    renderState(response, { isDemo: false });
   });
 }
 
-els.modeSelect.addEventListener("change", () => {
-  const mode = els.modeSelect.value;
-  if (mode === "live") {
-    els.recheckBtn.disabled = false;
-    void loadLiveTabState();
-  } else if (DEMO_FIXTURES[mode]) {
-    els.recheckBtn.disabled = true;
-    renderState(DEMO_FIXTURES[mode], { isDemo: true });
-  }
-});
-
 els.recheckBtn.addEventListener("click", () => {
-  if (els.modeSelect.value !== "live") {
-    els.modeSelect.value = "live";
-    els.recheckBtn.disabled = false;
-  }
   renderState({ status: "checking", url: "" }, { isDemo: false });
   void loadLiveTabState({ force: true });
 });
@@ -720,7 +707,6 @@ if (typeof chrome !== "undefined" && chrome.storage?.onChanged) {
     if (
       areaName === "session" &&
       activeTabId !== null &&
-      els.modeSelect.value === "live" &&
       changes[`tab_state_${activeTabId}`]?.newValue
     ) {
       renderState(changes[`tab_state_${activeTabId}`].newValue, { isDemo: false });
@@ -728,5 +714,114 @@ if (typeof chrome !== "undefined" && chrome.storage?.onChanged) {
   });
 }
 
+const demoParam = new URLSearchParams(window.location.search).get("demo");
 void initAutoBlockToggle();
-void loadLiveTabState();
+if (demoParam && DEMO_FIXTURES[demoParam]) {
+  renderState(DEMO_FIXTURES[demoParam], { isDemo: false });
+} else {
+  void loadLiveTabState();
+}
+
+/* ------------------------------------------------------------------ */
+/* Tab Switcher: "Live Tab" / "Scan URL"                               */
+/* ------------------------------------------------------------------ */
+
+const tabLive = document.getElementById("tab-live");
+const tabScan = document.getElementById("tab-scan");
+const liveControls = document.getElementById("live-controls");
+const scanControls = document.getElementById("scan-controls");
+const recheckBtnEl = document.getElementById("recheck-btn");
+
+function switchTab(tab) {
+  const goScan = tab === "scan";
+  tabLive.classList.toggle("active", !goScan);
+  tabScan.classList.toggle("active", goScan);
+  liveControls.classList.toggle("hidden", goScan);
+  scanControls.classList.toggle("hidden", !goScan);
+  recheckBtnEl.classList.toggle("hidden", goScan);
+  if (!goScan) {
+    void loadLiveTabState();
+  }
+}
+
+tabLive.addEventListener("click", () => switchTab("live"));
+tabScan.addEventListener("click", () => switchTab("scan"));
+
+/* ------------------------------------------------------------------ */
+/* Scan URL Form                                                        */
+/* ------------------------------------------------------------------ */
+
+const BACKEND = "http://127.0.0.1:5000";
+
+const scanForm = document.getElementById("scan-form");
+const scanUrlInput = document.getElementById("scan-url-input");
+const scanSubmitBtn = document.getElementById("scan-submit-btn");
+
+scanForm.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const rawUrl = scanUrlInput.value.trim();
+  if (!rawUrl) return;
+
+  // Show scanning state in the main score UI
+  renderState({ status: "checking", url: rawUrl }, { isDemo: false });
+  scanSubmitBtn.disabled = true;
+  scanSubmitBtn.textContent = "…";
+
+  try {
+    const resp = await fetch(`${BACKEND}/api/v1/analyze`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        url: rawUrl,
+        content: {
+          has_password_field: false,
+          form_action_domains: [],
+          title: "",
+          brand_hits: [],
+          hidden_iframes: 0,
+          offdomain_link_ratio: 0.0
+        }
+      }),
+      signal: AbortSignal.timeout(8000)
+    });
+
+    if (resp.ok) {
+      const result = await resp.json();
+      renderState(
+        {
+          status: "ok",
+          url: rawUrl,
+          result,
+          urlPreview: null,
+          content: null
+        },
+        { isDemo: false }
+      );
+    } else {
+      const errBody = await resp.json().catch(() => ({}));
+      renderState(
+        {
+          status: "error",
+          url: rawUrl,
+          errorMessage: errBody.message || `Server returned ${resp.status}`
+        },
+        { isDemo: false }
+      );
+    }
+  } catch (err) {
+    renderState(
+      {
+        status: "offline",
+        url: rawUrl,
+        errorMessage:
+          err.name === "TimeoutError"
+            ? "Request timed out — is the backend running at http://127.0.0.1:5000?"
+            : `Could not reach backend: ${err.message}`
+      },
+      { isDemo: false }
+    );
+  } finally {
+    scanSubmitBtn.disabled = false;
+    scanSubmitBtn.textContent = "Scan";
+  }
+});

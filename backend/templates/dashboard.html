@@ -212,6 +212,58 @@ Important beginner rule / pitfall:
       border-radius: 8px;
       font-size: 0.86rem;
     }
+    .eval-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .eval-stat {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      flex: 1;
+      min-width: 110px;
+    }
+    .eval-stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .eval-stat-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .eval-subbox {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 12px;
+      font-size: 0.84rem;
+    }
+    .verdict-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .verdict-box.low { border-left-color: var(--low); }
+    .verdict-box.suspicious { border-left-color: var(--susp); }
+    .verdict-box.likely_phishing { border-left-color: var(--high); }
+    .btn.secondary.active-preset {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
   </style>
 </head>
 <body>
@@ -285,48 +337,36 @@ Important beginner rule / pitfall:
       </div>
     </section>
 
-    <!-- 3. Safe Manual Sandbox & Eval Results -->
+    <!-- 3. Quick URL Test & Eval Results -->
     <section class="two-col">
       <div class="card">
         <h2>
-          <span>Safe Manual Sandbox / Fixture Tester</span>
-          <select id="fixture-preset" style="width:auto; padding:4px 8px; font-size:0.82rem;">
-            <option value="">Load Safe Preset...</option>
-            <option value="safe_login">1. Legit Popular Login (Allowlist)</option>
-            <option value="phish_replay">2. Phishing Replay (Offline Snapshot)</option>
-            <option value="ssrf_test">3. SSRF Guard Test (127.0.0.1)</option>
-          </select>
+          <span>Quick URL Test</span>
+          <span class="muted">One-click presets or any URL</span>
         </h2>
-        <form id="sandbox-form">
-          <div class="form-row">
-            <label class="muted" for="sandbox-url">Target URL (validated against SSRF; use offline mode for .test fixtures)</label>
-            <input type="text" id="sandbox-url" value="https://accounts.examplebank.com/signin" />
+        <form id="sandbox-form" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="sandbox-url" placeholder="https://example.com/login" value="https://accounts.examplebank.com/signin" style="font-size:0.9rem; flex:1;" />
+            <button class="btn" type="submit" style="white-space:nowrap;">Scan URL</button>
           </div>
-          <div class="form-row">
-            <label class="muted" for="sandbox-content">Contract I2 Content Signals JSON</label>
-            <textarea id="sandbox-content">{
-  "has_password_field": true,
-  "form_action_domains": [],
-  "title": "Sign in - ExampleBank",
-  "brand_hits": ["examplebank"],
-  "hidden_iframes": 0,
-  "offdomain_link_ratio": 0.05
-}</textarea>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-            <label class="muted" style="display:flex; align-items:center; gap:6px;">
-              <input type="checkbox" id="sandbox-offline" checked style="width:auto;" />
-              Run with offline snapshot options (zero network calls)
-            </label>
-            <button class="btn" type="submit">Analyze via POST /api/v1/analyze</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="muted" style="font-size:0.78rem;">Presets:</span>
+            <button class="btn secondary" type="button" id="preset-safe">Safe Login</button>
+            <button class="btn secondary" type="button" id="preset-phish">Phishing Sample</button>
+            <button class="btn secondary" type="button" id="preset-ssrf">SSRF Guard</button>
           </div>
         </form>
-        <div id="sandbox-output" style="margin-top:12px;"></div>
+        <div id="sandbox-output" style="margin-top:12px;">
+          <div class="muted" style="font-size:0.84rem;">Click a preset above or enter a URL and press <strong>Scan URL</strong>.</div>
+        </div>
       </div>
 
       <div class="card">
-        <h2><span>Offline Evaluation Summary (<code>eval/results/</code>)</span></h2>
-        <div id="eval-body" class="muted">No saved evaluation JSON found in <code>eval/results/</code> yet. Run <code>eval/run_eval.py</code> to populate metrics and ROC plots.</div>
+        <h2>
+          <span>Offline Evaluation Summary</span>
+          <span class="muted" id="eval-dataset-label"></span>
+        </h2>
+        <div id="eval-body" class="muted">No saved evaluation results found yet. Run <code>eval/run_eval.py</code> to populate metrics and ROC plots.</div>
         <div id="eval-charts" class="charts-grid"></div>
       </div>
     </section>
@@ -336,39 +376,15 @@ Important beginner rule / pitfall:
     const PRESETS = {
       safe_login: {
         url: "https://accounts.examplebank.com/signin",
-        offline: true,
-        content: {
-          has_password_field: true,
-          form_action_domains: [],
-          title: "Sign in - ExampleBank",
-          brand_hits: ["examplebank"],
-          hidden_iframes: 0,
-          offdomain_link_ratio: 0.05
-        }
+        content: { has_password_field: true, form_action_domains: [], title: "Sign in - ExampleBank", brand_hits: ["examplebank"], hidden_iframes: 0, offdomain_link_ratio: 0.05 }
       },
       phish_replay: {
         url: "https://login.examplebank-verify.tk/auth/update",
-        offline: true,
-        content: {
-          has_password_field: true,
-          form_action_domains: ["collector.example"],
-          title: "ExampleBank Account Verification",
-          brand_hits: ["examplebank"],
-          hidden_iframes: 1,
-          offdomain_link_ratio: 0.72
-        }
+        content: { has_password_field: true, form_action_domains: ["collector.example"], title: "ExampleBank Account Verification", brand_hits: ["examplebank"], hidden_iframes: 1, offdomain_link_ratio: 0.72 }
       },
       ssrf_test: {
         url: "http://127.0.0.1:5000/admin",
-        offline: false,
-        content: {
-          has_password_field: false,
-          form_action_domains: [],
-          title: "",
-          brand_hits: [],
-          hidden_iframes: 0,
-          offdomain_link_ratio: 0.0
-        }
+        content: { has_password_field: false, form_action_domains: [], title: "", brand_hits: [], hidden_iframes: 0, offdomain_link_ratio: 0.0 }
       }
     };
 
@@ -463,26 +479,155 @@ Important beginner rule / pitfall:
       renderInspector(latestScans[selectedIndex]);
     }
 
+    function fmtPct(val) {
+      if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
+      return `${(Number(val) * 100).toFixed(1)}%`;
+    }
+
+    function fmtNum(val, digits = 3) {
+      if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
+      return Number(val).toFixed(digits);
+    }
+
+    function chartTitle(filename) {
+      const lower = String(filename || "").toLowerCase();
+      if (lower.includes("roc")) return "ROC Curve";
+      if (lower.includes("confusion")) return "Confusion Matrix";
+      return filename;
+    }
+
     function renderEval(evalResults) {
       const body = document.getElementById("eval-body");
       const charts = document.getElementById("eval-charts");
+      const dsLabel = document.getElementById("eval-dataset-label");
       if (!evalResults || !evalResults.available) {
-        body.innerHTML = 'No saved evaluation JSON found in <code>eval/results/</code> yet. Run <code>eval/run_eval.py</code> to populate metrics.';
+        if (dsLabel) dsLabel.textContent = "";
+        body.innerHTML = 'No saved evaluation results found yet. Run <code>eval/run_eval.py</code> to populate metrics.';
         charts.innerHTML = "";
         return;
       }
-      const entries = Object.entries(evalResults.reports || {});
-      body.innerHTML = entries.map(([name, data]) => `
-        <div style="margin-bottom:10px;">
-          <div class="mono" style="font-weight:600; color:var(--accent);">${escapeHtml(name)}</div>
-          <pre class="mono" style="background:var(--bg); padding:10px; border-radius:6px; overflow:auto; max-height:220px; border:1px solid var(--border);">${escapeHtml(JSON.stringify(data, null, 2))}</pre>
-        </div>
-      `).join("");
 
-      charts.innerHTML = (evalResults.charts || []).map((file) => `
+      const reports = evalResults.reports || {};
+      const metrics = reports["metrics.json"];
+      const mlCv = reports["ml_cv_metrics.json"];
+      const parts = [];
+
+      if (metrics) {
+        const integ = metrics.integrity || {};
+        if (dsLabel) {
+          const total = integ.total_records ?? "?";
+          const phish = integ.phishing_count ?? "?";
+          const legit = integ.legit_count ?? "?";
+          dsLabel.textContent = `${total} URLs (${phish} phish / ${legit} legit)`;
+        }
+
+        const on = metrics.allowlist_on || {};
+        const off = metrics.allowlist_off || {};
+        const onCm = on.confusion_matrix || {};
+        const offCm = off.confusion_matrix || {};
+
+        parts.push(`
+          <div class="eval-strip">
+            <div class="eval-stat">
+              <div class="eval-stat-label">Recall (TPR)</div>
+              <div class="eval-stat-value" style="color:var(--low);">${fmtPct(on.recall)}</div>
+            </div>
+            <div class="eval-stat">
+              <div class="eval-stat-label">Precision</div>
+              <div class="eval-stat-value">${fmtPct(on.precision)}</div>
+            </div>
+            <div class="eval-stat">
+              <div class="eval-stat-label">F1 Score</div>
+              <div class="eval-stat-value">${fmtPct(on.f1)}</div>
+            </div>
+            <div class="eval-stat">
+              <div class="eval-stat-label">ROC AUC</div>
+              <div class="eval-stat-value" style="color:var(--accent);">${fmtNum(on.roc_auc)}</div>
+            </div>
+            <div class="eval-stat">
+              <div class="eval-stat-label">False Pos Rate</div>
+              <div class="eval-stat-value">${fmtPct(on.fpr)}</div>
+            </div>
+          </div>
+        `);
+
+        parts.push(`
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mode (thr &ge; ${escapeHtml(on.threshold ?? 30)})</th>
+                  <th>Accuracy</th>
+                  <th>F1</th>
+                  <th>AUC</th>
+                  <th>TP / FN / FP / TN</th>
+                  <th>Latency</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Allowlist ON</strong></td>
+                  <td class="mono">${fmtPct(on.accuracy)}</td>
+                  <td class="mono">${fmtPct(on.f1)}</td>
+                  <td class="mono">${fmtNum(on.roc_auc)}</td>
+                  <td class="mono">${onCm.tp ?? 0} / ${onCm.fn ?? 0} / ${onCm.fp ?? 0} / ${onCm.tn ?? 0}</td>
+                  <td class="mono">${escapeHtml(on.latency_ms?.median ?? "—")} ms (p95 ${escapeHtml(on.latency_ms?.p95 ?? "—")})</td>
+                </tr>
+                ${off.confusion_matrix ? `
+                <tr>
+                  <td>Allowlist OFF</td>
+                  <td class="mono">${fmtPct(off.accuracy)}</td>
+                  <td class="mono">${fmtPct(off.f1)}</td>
+                  <td class="mono">${fmtNum(off.roc_auc)}</td>
+                  <td class="mono">${offCm.tp ?? 0} / ${offCm.fn ?? 0} / ${offCm.fp ?? 0} / ${offCm.tn ?? 0}</td>
+                  <td class="mono">${escapeHtml(off.latency_ms?.median ?? "—")} ms (p95 ${escapeHtml(off.latency_ms?.p95 ?? "—")})</td>
+                </tr>` : ""}
+              </tbody>
+            </table>
+          </div>
+        `);
+
+        const errAn = on.error_analysis || {};
+        const fps = errAn.false_positives || [];
+        const fns = errAn.false_negatives || [];
+        if (fps.length || fns.length) {
+          const items = [
+            ...fps.map((e) => `<div style="margin-top:4px;"><span class="pill warn">FP</span> <span class="mono">${escapeHtml(e.url)}</span> (score ${escapeHtml(e.score)})</div>`),
+            ...fns.map((e) => `<div style="margin-top:4px;"><span class="pill high">FN</span> <span class="mono">${escapeHtml(e.url)}</span> (score ${escapeHtml(e.score)}${e.reachable === false ? ", unreachable snapshot" : ""})</div>`)
+          ].join("");
+          parts.push(`
+            <div class="eval-subbox">
+              <div style="font-weight:600; margin-bottom:4px;">Error Analysis (${fps.length} FP · ${fns.length} FN)</div>
+              ${items}
+            </div>
+          `);
+        }
+      }
+
+      if (mlCv && mlCv.cv_metrics_threshold_0_5) {
+        const cv = mlCv.cv_metrics_threshold_0_5;
+        parts.push(`
+          <div class="eval-subbox" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <span><strong>ML ${escapeHtml(mlCv.k_folds)}-Fold CV</strong> (${escapeHtml(mlCv.dev_count)} dev samples)</span>
+            <span class="mono">AUC ${fmtNum(cv.roc_auc)} · F1 ${fmtPct(cv.f1)} · Prec ${fmtPct(cv.precision)} · Rec ${fmtPct(cv.recall)}</span>
+          </div>
+        `);
+      }
+
+      if (!parts.length) {
+        const names = Object.keys(reports).filter((n) => n !== "ml_model.json");
+        parts.push(`<div class="muted">Loaded ${escapeHtml(names.join(", ") || "evaluation data")}.</div>`);
+      }
+
+      body.innerHTML = parts.join("");
+
+      const visibleCharts = (evalResults.charts || []).filter(
+        (file) => !String(file).toLowerCase().includes("confusion")
+      );
+      charts.innerHTML = visibleCharts.map((file) => `
         <div>
-          <div class="mono muted" style="margin-bottom:4px;">${escapeHtml(file)}</div>
-          <img src="/api/v1/eval-asset/${encodeURIComponent(file)}" alt="${escapeHtml(file)}" />
+          <div class="muted" style="margin-bottom:6px; font-weight:600;">${escapeHtml(chartTitle(file))}</div>
+          <img src="/api/v1/eval-asset/${encodeURIComponent(file)}" alt="${escapeHtml(chartTitle(file))}" />
         </div>
       `).join("");
     }
@@ -533,32 +678,51 @@ Important beginner rule / pitfall:
       }
     }
 
-    document.getElementById("fixture-preset").addEventListener("change", (ev) => {
-      const preset = PRESETS[ev.target.value];
-      if (!preset) return;
+    function runPreset(btnId, preset) {
+      document.querySelectorAll("#preset-safe, #preset-phish, #preset-ssrf").forEach((b) => {
+        b.classList.toggle("active-preset", b.id === btnId);
+      });
       document.getElementById("sandbox-url").value = preset.url;
-      document.getElementById("sandbox-offline").checked = preset.offline;
-      document.getElementById("sandbox-content").value = JSON.stringify(preset.content, null, 2);
+      document.getElementById("sandbox-form").requestSubmit();
+    }
+
+    document.getElementById("preset-safe").addEventListener("click", () => runPreset("preset-safe", PRESETS.safe_login));
+    document.getElementById("preset-phish").addEventListener("click", () => runPreset("preset-phish", PRESETS.phish_replay));
+    document.getElementById("preset-ssrf").addEventListener("click", () => runPreset("preset-ssrf", PRESETS.ssrf_test));
+
+    document.getElementById("sandbox-url").addEventListener("input", () => {
+      document.querySelectorAll("#preset-safe, #preset-phish, #preset-ssrf").forEach((b) => {
+        b.classList.remove("active-preset");
+      });
     });
 
     document.getElementById("sandbox-form").addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const out = document.getElementById("sandbox-output");
-      let contentObj;
-      try {
-        contentObj = JSON.parse(document.getElementById("sandbox-content").value);
-      } catch (err) {
-        out.innerHTML = `<div class="error-banner">Invalid content JSON: ${escapeHtml(err.message)}</div>`;
+      const url = document.getElementById("sandbox-url").value.trim();
+      if (!url) {
+        out.innerHTML = `<div class="error-banner">Please enter a URL to scan.</div>`;
         return;
       }
 
-      const payload = {
-        url: document.getElementById("sandbox-url").value,
-        content: contentObj
-      };
-      if (document.getElementById("sandbox-offline").checked) {
-        payload.options = { offline: true };
+      // Match preset content when testing offline/SSRF samples; default to minimal signals for live URLs
+      let contentObj = { has_password_field: false, form_action_domains: [], title: "", brand_hits: [], hidden_iframes: 0, offdomain_link_ratio: 0.0 };
+      let offline = false;
+      for (const [key, p] of Object.entries(PRESETS)) {
+        if (url === p.url) {
+          contentObj = p.content;
+          offline = key !== "ssrf_test";
+          break;
+        }
       }
+
+      const payload = { url, content: contentObj };
+      if (offline) payload.options = { offline: true };
+
+      const btn = ev.target.querySelector("button[type=submit]");
+      btn.disabled = true;
+      btn.textContent = "Scanning…";
+      out.innerHTML = "";
 
       try {
         const resp = await fetch("/api/v1/analyze", {
@@ -568,14 +732,41 @@ Important beginner rule / pitfall:
         });
         const body = await resp.json();
         if (!resp.ok) {
-          out.innerHTML = `<div class="error-banner">HTTP ${resp.status} (${escapeHtml(body.error)}): ${escapeHtml(body.message)}</div>`;
+          out.innerHTML = `<div class="error-banner"><strong>Blocked (${resp.status} · ${escapeHtml(body.error)})</strong> — ${escapeHtml(body.message)}</div>`;
         } else {
-          out.innerHTML = `<pre class="mono" style="background:var(--bg); padding:10px; border-radius:6px; border:1px solid var(--border); overflow:auto;">${escapeHtml(JSON.stringify(body, null, 2))}</pre>`;
+          const lvl = body.level || "low";
+          const badge = levelBadge(lvl);
+          const reasonsHtml = (body.reasons && body.reasons.length)
+            ? body.reasons.map((r) => `
+                <div class="reason-item">
+                  <div>
+                    <div style="font-weight:600">${escapeHtml(r.text)}</div>
+                    <div class="mono muted">${escapeHtml(r.id)}</div>
+                  </div>
+                  <div class="mono" style="font-weight:700">+${escapeHtml(r.points)}</div>
+                </div>`).join("")
+            : '<div class="muted" style="padding:4px 0;">No risk indicators triggered.</div>';
+          out.innerHTML = `
+            <div class="verdict-box ${escapeHtml(lvl)}">
+              <div style="min-width:0;">
+                <div class="mono" style="font-size:0.86rem; font-weight:600; word-break:break-all;">${escapeHtml(url)}</div>
+                <div class="muted" style="font-size:0.78rem; margin-top:2px;">Took ${escapeHtml(body.took_ms)} ms · Unknown: ${body.unknown && body.unknown.length ? escapeHtml(body.unknown.join(", ")) : "none"}</div>
+              </div>
+              <div style="text-align:right; flex-shrink:0;">
+                <div>${badge}</div>
+                <div style="font-size:1.25rem; font-weight:700; margin-top:4px;">${escapeHtml(body.score)}<span class="muted" style="font-size:0.8rem;">/100</span></div>
+              </div>
+            </div>
+            ${reasonsHtml}
+          `;
           selectedIndex = 0;
           await refreshDashboard();
         }
       } catch (err) {
         out.innerHTML = `<div class="error-banner">Request failed: ${escapeHtml(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Scan URL";
       }
     });
 

@@ -575,6 +575,92 @@ body[data-state="likely_phishing"] .level-badge {
   font-weight: 600;
 }
 
+/* ---------- Tab Bar (Live Tab / Scan URL) ---------- */
+.tab-bar {
+  display: flex;
+  gap: 4px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border);
+}
+
+.tab-btn {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 0;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  font-family: inherit;
+}
+
+.tab-btn:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tab-btn.active {
+  background: rgba(58, 128, 242, 0.18);
+  border-color: rgba(58, 128, 242, 0.5);
+  color: #80b4ff;
+}
+
+/* ---------- Scan URL Panel ---------- */
+.scan-input-row {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding-top: 7px;
+}
+
+.scan-url-input {
+  flex: 1;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.scan-url-input:focus {
+  border-color: rgba(58, 128, 242, 0.6);
+}
+
+.scan-url-input::placeholder {
+  color: var(--muted);
+}
+
+.btn-scan {
+  border: none;
+  border-radius: 8px;
+  padding: 6px 14px;
+  background: linear-gradient(180deg, #3a80f2, #1f5bd0);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-family: inherit;
+  transition: filter 0.15s;
+  box-shadow: 0 4px 10px rgba(47, 111, 224, 0.35);
+}
+
+.btn-scan:hover {
+  filter: brightness(1.1);
+}
+
+.btn-scan:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 /* ---------- Action Button & Footer ---------- */
 .actions {
   display: flex;

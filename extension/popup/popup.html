@@ -42,26 +42,29 @@
         <span class="card-label">Analyzed Host</span>
         <p class="brand-sub" id="current-host">Checking current page...</p>
       </div>
-      <div class="demo-bar">
-        <label for="mode-select" class="demo-label">View Mode</label>
-        <select id="mode-select" class="mode-select">
-          <option value="live">Live Tab</option>
-          <option value="low">Demo: Low Risk</option>
-          <option value="suspicious">Demo: Suspicious</option>
-          <option value="likely_phishing">Demo: Likely Phishing</option>
-          <option value="unknown">Demo: Partial / Unknown</option>
-          <option value="offline">Demo: Backend Offline</option>
-        </select>
+      <div class="tab-bar">
+        <button class="tab-btn active" id="tab-live" type="button">Live Tab</button>
+        <button class="tab-btn" id="tab-scan" type="button">Scan URL</button>
       </div>
-      <div class="toggle-row">
-        <label for="autoblock-toggle" class="toggle-label">
-          <span class="toggle-title">Auto-block overlay</span>
-          <span class="toggle-hint">Lock page when score &ge; 80</span>
-        </label>
-        <label class="switch">
-          <input id="autoblock-toggle" type="checkbox" checked />
-          <span class="switch-slider" aria-hidden="true"></span>
-        </label>
+      <div id="live-controls">
+        <div class="toggle-row">
+          <label for="autoblock-toggle" class="toggle-label">
+            <span class="toggle-title">Auto-block overlay</span>
+            <span class="toggle-hint">Lock page when score &ge; 80</span>
+          </label>
+          <label class="switch">
+            <input id="autoblock-toggle" type="checkbox" checked />
+            <span class="switch-slider" aria-hidden="true"></span>
+          </label>
+        </div>
+      </div>
+      <div id="scan-controls" class="hidden">
+        <form id="scan-form">
+          <div class="scan-input-row">
+            <input id="scan-url-input" type="url" class="scan-url-input" placeholder="https://example.com/login" autocomplete="off" spellcheck="false" />
+            <button class="btn-scan" type="submit" id="scan-submit-btn">Scan</button>
+          </div>
+        </form>
       </div>
     </section>
 
