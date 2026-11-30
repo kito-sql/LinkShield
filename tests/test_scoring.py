@@ -336,6 +336,13 @@ def test_brand_regression_no_false_positives_and_official_allowlists() -> None:
     assert set(evil_o365["indicators"]) == {"brand_in_subdomain_or_path", "brand_mismatch_content"}
     assert "microsoft" in evil_o365["matched_brands"]
 
+    # Meta / Facebook sister domains & Messenger brand hit stay low-risk
+    fb_res = check_brand(
+        "https://www.facebook.com/",
+        {"title": "Facebook - log in or sign up", "brand_hits": ["facebook", "messenger"]},
+    )
+    assert fb_res["indicators"] == []
+
 
 def test_eval_pipeline_end_to_end_offline(tmp_path: Path) -> None:
     # 1. Collection, deduplication & domain-grouped 70/30 split

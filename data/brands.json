@@ -106,8 +106,8 @@
     },
     {
       "name": "meta",
-      "official_domains": ["facebook.com", "fb.com", "fbcdn.net", "facebook.net", "instagram.com", "cdninstagram.com", "meta.com", "whatsapp.com", "whatsapp.net", "wa.me"],
-      "keywords": ["facebook", "instagram", "meta", "whatsapp"],
+      "official_domains": ["facebook.com", "fb.com", "fbcdn.net", "facebook.net", "fbsbx.com", "messenger.com", "instagram.com", "cdninstagram.com", "meta.com", "threads.net", "whatsapp.com", "whatsapp.net", "wa.me"],
+      "keywords": ["facebook", "instagram", "meta", "messenger", "threads", "whatsapp"],
       "lookalike_patterns": ["faceb00k", "facebo0k", "lnstagram", "instagrarn"]
     },
     {

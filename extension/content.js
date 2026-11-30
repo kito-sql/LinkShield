@@ -170,13 +170,13 @@
       const appName = document.querySelector('meta[name="application-name"]')?.getAttribute("content");
       if (appName) pieces.push(appName.trim().slice(0, 160));
 
-      const headings = document.querySelectorAll("h1");
-      for (let i = 0; i < headings.length && i < 5; i++) {
+      const headings = document.querySelectorAll("header h1, [role='banner'] h1");
+      for (let i = 0; i < headings.length && i < 2; i++) {
         const txt = (headings[i].textContent || "").trim();
         if (txt) pieces.push(txt.slice(0, 160));
       }
-      const logos = document.querySelectorAll("img[alt]");
-      for (let i = 0; i < logos.length && i < 50; i++) {
+      const logos = document.querySelectorAll("header img[alt], [role='banner'] img[alt], form img[alt]");
+      for (let i = 0; i < logos.length && i < 10; i++) {
         const alt = (logos[i].getAttribute("alt") || "").trim();
         if (alt) pieces.push(alt.slice(0, 100));
       }

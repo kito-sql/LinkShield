@@ -109,6 +109,24 @@ class TestContentIndicators:
             registered_domain="example.com",
         )
 
+    def test_form_third_party_negative_same_brand_ecosystem(self):
+        # Meta sister domains (messenger.com, fbsbx.com, meta.com) are first-party on facebook.com
+        assert (
+            has_third_party_form(
+                ["messenger.com", "upload.fbsbx.com", "www.meta.com"],
+                registered_domain="facebook.com",
+            )
+            is False
+        )
+        # Unrelated external form target on facebook.com still triggers form_third_party
+        assert (
+            has_third_party_form(
+                ["evil-collector.test"],
+                registered_domain="facebook.com",
+            )
+            is True
+        )
+
     def test_hidden_iframe_positive_and_negative(self):
         assert "hidden_iframe_or_trick" in extract_content_indicators(
             {"hidden_iframes": 1},

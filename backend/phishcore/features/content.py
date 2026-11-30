@@ -169,12 +169,27 @@ def normalize_signals(signals: dict[str, Any] | None) -> dict[str, Any]:
     return normalized
 
 
+def _same_brand_ecosystem(page_reg: str, target_reg: str) -> bool:
+    """Return True when page_reg and target_reg are both official domains of one brand."""
+    if not page_reg or not target_reg:
+        return False
+    try:
+        from backend.phishcore.features.brand import _is_official_domain, load_brands
+    except ImportError:
+        return False
+
+    for brand in load_brands():
+        if _is_official_domain(page_reg, brand) and _is_official_domain(target_reg, brand):
+            return True
+    return False
+
+
 def has_third_party_form(
     form_action_domains: list[str],
     registered_domain: str = "",
     page_url: str = "",
 ) -> bool:
-    """Return True if any form submits to a different registered domain."""
+    """Return True if any form submits to an unrelated external registered domain."""
     if not form_action_domains:
         return False
 
@@ -191,7 +206,7 @@ def has_third_party_form(
         if not page_reg:
             # Per Contract I2, form_action_domains is empty when all actions are same-origin.
             return True
-        if target_reg != page_reg:
+        if target_reg != page_reg and not _same_brand_ecosystem(page_reg, target_reg):
             return True
     return False
 
