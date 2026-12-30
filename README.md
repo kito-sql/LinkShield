@@ -1,62 +1,84 @@
 # LinkShield
 
-LinkShield is a Chrome/Edge (Manifest V3) phishing-detection extension backed by a local Python (`Flask`) analysis server (`http://127.0.0.1:5000`). It scores webpages (`0–100`) using privacy-safe structural DOM signals, URL/homoglyph heuristics, brand impersonation checks, domain-age lookups (RDAP/WHOIS), and TLS certificate validation—explaining every alert in plain English.
+A Chrome and Edge extension that detects phishing pages. It gives each page a risk score from 0 to 100 and explains every alert in plain English.
 
----
+The analysis runs on a small Python server on your own computer.
 
-## Architecture & Unified Capabilities
+| Low risk | Suspicious | Likely phishing | Unknown |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/score_low.png" alt="Popup showing a low risk score" width="190"> | <img src="docs/screenshots/score_suspicious.png" alt="Popup showing a suspicious score" width="190"> | <img src="docs/screenshots/score_likely_phishing.png" alt="Popup showing a likely phishing score" width="190"> | <img src="docs/screenshots/score_unknown.png" alt="Popup showing an unknown result" width="190"> |
 
-All scoring flows through **one shared Python core** (`backend/phishcore/`, Contract `I4`: `phishcore.analyze()`) so live browser protection and offline evaluation always produce identical scores.
+## Contents
 
-1. **Browser Extension (`extension/` — Student A):**
-   - **Privacy-safe DOM collector (`content.js`):** Extracts Contract `I2` signals (`has_password_field` via `type="password"` or `autocomplete="current-password"`/`"new-password"`, external `form_action_domains`, page title & brand metadata hints, `hidden_iframes`, and `offdomain_link_ratio`). Never reads `input.value`, typed passwords, or browsing history.
-   - **Local URL preview (`lib/urlFeatures.js`):** Zero-dependency JS URL feature mirror (Contract `I6` parity with Python, including decimal/hex/octal IPv4 detection) used only for instant popup preview chips—never computes a competing risk score.
-   - **Resilient service worker (`background.js`):** Per-tab race guard (`requestIds`), 4-second `AbortController` timeout, 1.5-second SPA navigation fallback, per-tab bypass state in `chrome.storage.session`, and honest toolbar badges (`OK`, `!`, `!!`, `?`, `...`, `OFF`).
-   - **Popup & optional block overlay (`popup/`, `blocage.js`):** Animated risk ring, risk level (`low`, `suspicious`, `likely_phishing`), Top 3 plain-English reasons, Details drawer, 5-fixture **Replay Demo Mode**, and an optional high-risk (`score >= 80`) closed-Shadow-DOM block overlay (`blocage.js`) with **Go Back**, **Continue Anyway / Ignore & Proceed**, and a popup auto-block toggle.
-2. **Backend API, Lookups & Live Monitor (`backend/` — Student B):**
-   - **Hardened Flask server (`backend/app.py`):** Exposes `/health`, `/api/v1/analyze` (plus optional `?debug=1`), `/dashboard`, `/api/v1/dashboard-data`, and `/api/v1/eval-asset/<filename>`. Enforces extension/localhost CORS allowlists, 120 req/60s rate limiting (`429`), 64 KB body limit (`413`), 2048-char URL cap (`400`), JSON error handlers (`400`/`404`/`405`/`413`/`429`/`500`), and SSRF blocking (rejects non-HTTP(S), localhost, private/loopback/link-local IPs including decimal/hex/octal IPv4 forms, and DNS rebinding).
-   - **Parallel network checks & 24h cache:** `whois_age.py` (RDAP-first with WHOIS fallback) and `tls_check.py` (port 443 certificate verification and age `< 14d`) run concurrently with a 3-second timeout, future-date guards, fail-honest `unknown[]` reporting, and a 24-hour SQLite TTL cache (`cache.py`, never caching `unknown`).
-   - **Live monitoring dashboard (`templates/dashboard.html`):** Zero-CDN console at `GET /dashboard` displaying live scan history, latency/cache KPIs, indicator breakdowns, a safe manual test sandbox, and saved evaluation charts.
-3. **Scoring Brain, Brand Intelligence & Evaluation (`backend/phishcore/scoring/`, `data/`, `eval/` — Student C):**
-   - **Centralized rules engine (`rules.py`, `indicators.json`, `weights.json`):** 19 Contract `I3` indicators, `+15` combo bonus, `<= 10` allowlist cap (`data/allowlist.txt`, bypassed whenever `form_third_party` triggers), and a `100` score ceiling.
-   - **Brand & typosquatting detection (`brand.py`, `data/brands.json`):** Multi-domain official allowlists, IDNA/Punycode decoding, confusable/leetspeak skeleton matching, and length-gated fuzzy checks.
-   - **Offline evaluation & optional ML (`eval/`):** Contract `I5` dataset collection/deduplication and domain-grouped 70/30 splitting (`collect.py`), BeautifulSoup HTML snapshot signal extraction (`snapshot.py`), Allowlist ON vs. OFF evaluation with ROC/confusion-matrix plots (`run_eval.py`), and a dev-only Logistic Regression baseline (`ml.py`).
+- [Features](#features)
+- [How it works](#how-it-works)
+- [Installation](#installation)
+- [Usage](#usage)
+- [API](#api)
+- [Tests](#tests)
+- [Offline evaluation](#offline-evaluation)
+- [Project structure](#project-structure)
+- [Documentation](#documentation)
+- [Contributors](#contributors)
 
----
+## Features
 
-## Repository Directory Map
+- **Explained scores:** the popup shows the risk level and the top three reasons.
+- **Several checks:** suspicious URLs, lookalike characters, brand impersonation, domain age and TLS certificates.
+- **Privacy-safe:** never reads typed passwords, input values or browsing history.
+- **Optional blocking:** can cover high-risk pages (score of 80 or more) with a warning.
+- **Dashboard:** shows live scan history, performance and a manual test area.
+- **Demo mode:** five saved examples work without a server or a live phishing site.
 
-```text
-LinkShield/
-├── extension/              # MV3 extension: manifest.json, background.js, content.js, blocage.js,
-│                           # lib/urlFeatures.js, popup/ (HTML/CSS/JS), icons/
-├── backend/                # Local Flask API & shared phishcore library
-│   ├── app.py              # Flask server, SSRF/CORS/rate-limit middleware & dashboard endpoints
-│   ├── templates/          # dashboard.html (zero-CDN live monitoring console)
-│   └── phishcore/          # Shared Contract I4 engine (url, content, brand, whois_age, tls_check, cache)
-│       └── scoring/        # Contract I3 engine: rules.py, indicators.json, weights.json
-├── data/                   # brands.json, allowlist.txt
-├── testvectors/            # url_features.json (shared Python + JS Contract I6 parity vectors)
-├── tests/                  # pytest suite + Node JS parity tests (test_url_js.mjs)
-├── eval/                   # collect.py, snapshot.py, run_eval.py, ml.py (+ datasets/, snapshots/, results/)
-├── docs/                   # Architecture, deliverables, dissection, UML diagrams, contracts (I1–I6)
-├── requirements.txt        # Unified Python runtime, test, and eval dependencies
-└── README.md
+## How it works
+
+```mermaid
+graph LR
+    A[Browser extension] -- "URL and page signals" --> B[Local Flask server]
+    B --> C[phishcore scoring engine]
+    B --> D[Domain age and TLS checks]
+    D --> C
+    C -- "Score and reasons" --> A
 ```
 
----
+Live protection and offline evaluation share one scoring engine, `backend/phishcore/`, so they use the same rules.
 
-## Clean Installation
+<details>
+<summary><b>Browser extension details</b></summary>
 
-### Windows (PowerShell)
+- **`content.js`** collects structural signals: password fields, external form targets, title and brand hints, hidden iframes and the share of off-domain links.
+- **`lib/urlFeatures.js`** previews URL features in the popup. It never computes a competing score.
+- **`background.js`** handles requests, with a 4-second timeout, protection against tab race conditions and toolbar badges (`OK`, `!`, `!!`, `?`, `...`, `OFF`).
+- **`blocage.js`** shows the optional block screen in a closed Shadow DOM.
 
-```powershell
-uv venv .venv
-.\.venv\Scripts\Activate.ps1
-uv pip install -r requirements.txt
-```
+</details>
 
-Using standard `python` / `pip` instead of `uv`:
+<details>
+<summary><b>Server details</b></summary>
+
+- **Request limits:** 120 requests per 60 seconds, 64 KB bodies and 2,048-character URLs.
+- **Access control:** only the extension and localhost pass the CORS allowlist.
+- **SSRF protection:** rejects private, loopback and link-local addresses, unusual IPv4 formats and DNS rebinding.
+- **Network checks:** domain age (RDAP, then WHOIS) and TLS checks run in parallel with a 3-second timeout.
+- **Cache:** results are kept in SQLite for 24 hours. Unknown results are never cached.
+
+</details>
+
+<details>
+<summary><b>Scoring details</b></summary>
+
+- 19 weighted indicators, defined in `indicators.json` and `weights.json`.
+- A 15-point bonus for risky combinations, with a maximum score of 100.
+- Allowlisted domains are capped at 10, unless a form sends data to a third party.
+- Brand checks decode Punycode and catch lookalike characters and close misspellings.
+
+</details>
+
+## Installation
+
+You need Python and Chrome or Edge. Node.js is needed only for the JavaScript tests.
+
+**Windows (PowerShell)**
 
 ```powershell
 python -m venv .venv
@@ -64,7 +86,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### Linux / macOS
+**Linux / macOS**
 
 ```bash
 python3 -m venv .venv
@@ -72,81 +94,88 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
----
+If you use `uv`, run `uv venv .venv` and `uv pip install -r requirements.txt` instead.
 
-## Running the Backend & Dashboard
+## Usage
 
-Start the local Flask server from the repository root using either entrypoint:
+**1. Start the server** from the repository root:
 
-```powershell
+```bash
 python backend/app.py
-# or
-python -m backend.app
 ```
 
-The server listens on `http://127.0.0.1:5000` and exposes:
+**2. Load the extension:**
 
-| Method & Path | Purpose |
-| --- | --- |
-| `GET /health` | Liveness check (`{"status": "ok"}`) used by the extension and monitor |
-| `POST /api/v1/analyze` | Analyzes `{"url": "...", "content": {...}}` and returns Contract `I1` JSON (append `?debug=1` for diagnostic metadata) |
-| `GET /dashboard` | Serves the live monitoring & telemetry web console |
-| `GET /api/v1/dashboard-data` | Returns recent scan history, latency/cache KPIs, and `eval/results/` JSON summaries |
-| `GET /api/v1/eval-asset/<filename>` | Safely serves `.png` plots from `eval/results/` |
-
----
-
-## Loading the Browser Extension
-
-1. Open `edge://extensions` (Microsoft Edge) or `chrome://extensions` (Google Chrome).
-2. Enable **Developer mode**.
+1. Open `chrome://extensions` or `edge://extensions`.
+2. Turn on **Developer mode**.
 3. Click **Load unpacked** and select the `extension/` folder.
-4. Browse any `http://` or `https://` page with the backend running, or open the extension popup and switch **View Mode** to any of the 5 **Replay Demo Mode** fixtures (`Low Risk`, `Suspicious`, `Likely Phishing`, `Partial / Unknown`, `Backend Offline`) without needing a live phishing site or running server.
-5. Use the popup toggle to enable or disable the automatic high-risk (`score >= 80`) block overlay (`blocage.js`); when blocked, **Ignore & Proceed** / **Continue Anyway** bypasses that tab for the current browser session.
 
----
+**3. Browse** any `http://` or `https://` page and open the popup to see its score.
 
-## Running Tests & Offline Evaluation
+- **Dashboard:** open <http://127.0.0.1:5000/dashboard>.
+- **Demo mode:** choose one of the saved examples in the popup.
+- **Blocking:** turn it on or off in the popup. **Continue Anyway** allows a blocked tab for the current session.
 
-### Automated Tests (Python + JavaScript)
+## API
 
-```powershell
+The server listens on `http://127.0.0.1:5000`.
+
+| Method and path | Purpose |
+|---|---|
+| `GET /health` | Checks that the server is running |
+| `POST /api/v1/analyze` | Scores `{"url": "...", "content": {...}}`; add `?debug=1` for diagnostics |
+| `GET /dashboard` | Opens the dashboard |
+| `GET /api/v1/dashboard-data` | Returns scan history, statistics and evaluation results |
+| `GET /api/v1/eval-asset/<filename>` | Serves saved evaluation charts |
+
+## Tests
+
+```bash
 pytest -v
 node tests/test_url_js.mjs
-# (also works via Node's test runner: node --test tests/test_url_js.mjs)
 ```
 
-Optional JS syntax check across all extension scripts (Node.js):
+## Offline evaluation
 
-```powershell
-Get-ChildItem -Recurse extension -Filter *.js | ForEach-Object { node --check $_.FullName }
-```
-
-### Offline Evaluation Pipeline (`eval/`)
-
-```powershell
-# 1. Build the deterministic offline sample dataset (or pass --fetch / --phish-file + --legit-file)
+```bash
+# 1. Build the sample dataset
 python eval/collect.py --sample
 
-# 2. (Optional) Extract Contract I2 signals from saved HTML snapshots safely offline
+# 2. Optional: extract signals from saved HTML pages
 python eval/snapshot.py --dataset eval/datasets/all.jsonl --out eval/snapshots/snapshots.jsonl
 
-# 3. Run offline evaluation (Allowlist ON vs OFF, metrics.json, ROC & confusion matrix PNGs)
+# 3. Measure results with the allowlist on and off
 python eval/run_eval.py --dataset eval/datasets/all.jsonl --split dev
 
-# 4. (Optional) Train & cross-validate the Logistic Regression baseline strictly on dev
+# 4. Optional: train the logistic regression baseline
 python eval/ml.py --dataset eval/datasets/dev.jsonl
 ```
 
-Generated dataset files (`eval/datasets/*.jsonl`, `*.csv`), saved snapshot HTML (`eval/snapshots/*.html`), and PNG plots (`eval/results/*.png`) are gitignored by default while `eval/*.py` and JSON/markdown reports remain trackable.
+Git ignores generated datasets, saved pages and charts.
 
----
+## Project structure
+
+```text
+.
+├── extension/        # Browser extension (Manifest V3)
+├── backend/
+│   ├── app.py        # Flask server
+│   ├── templates/    # Dashboard
+│   └── phishcore/    # Shared scoring engine and checks
+├── data/             # Brand list and allowlist
+├── eval/             # Offline evaluation
+├── tests/            # Python and JavaScript tests
+├── testvectors/      # Shared URL test cases
+└── docs/             # Architecture, data formats and screenshots
+```
 
 ## Documentation
 
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Plain-English guide to how the subsystems fit together
-- [`docs/DELIVERABLES.md`](docs/DELIVERABLES.md) — Student A/B/C tasks, milestones (`M1–M4`), and *soutenance* checklist
-- [`docs/FUNCTIONAL_DISSECTION.md`](docs/FUNCTIONAL_DISSECTION.md) — Detailed technical walkthrough of modules, thresholds, and execution flows
-- [`docs/UML_DIAGRAMS.md`](docs/UML_DIAGRAMS.md) — System & sequence diagrams
-- [`docs/decisions.md`](docs/decisions.md) — Architecture Decision Records (ADRs)
-- [`docs/interfaces/README.md`](docs/interfaces/README.md) — Frozen data contracts (`I1–I6`)
+- [Architecture](docs/ARCHITECTURE.md): how the parts fit together
+- [Data formats](docs/interfaces/README.md): contracts between the extension, server and evaluation tools
+- [Testing extension states](docs/TESTING_EXTENSION_STATES.md): how to check each popup state
+
+## Contributors
+
+- [kito-sql](https://github.com/kito-sql)
+- [mohamed-hassan-gazzeh](https://github.com/mohamed-hassan-gazzeh)
