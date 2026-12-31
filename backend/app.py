@@ -33,7 +33,7 @@ import sys
 import threading
 import time
 from collections import deque
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -137,7 +137,7 @@ def _record_scan(url: str, result: dict[str, Any], meta: dict[str, Any] | None) 
     reasons = list(result.get("reasons") or [])
 
     entry = {
-        "timestamp": datetime.now(timezone.utc).strftime("%H:%M:%S UTC"),
+        "timestamp": datetime.now(UTC).strftime("%H:%M:%S UTC"),
         "url": url[:200],
         "registered_domain": reg_domain,
         "score": int(result.get("score", 0)),

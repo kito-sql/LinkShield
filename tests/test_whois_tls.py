@@ -23,12 +23,10 @@ Important beginner rule / pitfall:
 from __future__ import annotations
 
 import socket
-import ssl
 import threading
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -349,9 +347,9 @@ def test_parse_datetime_list_ignores_invalid_and_future_date_is_unknown(
     parsed = whois_age._parse_datetime(
         ["garbage", None, datetime(2024, 5, 1), datetime(2023, 1, 1)]
     )
-    assert parsed == datetime(2023, 1, 1, tzinfo=timezone.utc)
+    assert parsed == datetime(2023, 1, 1, tzinfo=UTC)
 
-    future_dt = datetime.now(timezone.utc) + timedelta(days=5)
+    future_dt = datetime.now(UTC) + timedelta(days=5)
     assert whois_age._age_days_from_dt(future_dt) is None
 
     cache = DomainCache(db_path=tmp_path / "future.sqlite", ttl_seconds=3600)
@@ -399,7 +397,7 @@ def test_tls_http_skipped_and_private_ips_never_contacted(
 
 def test_cert_not_before_parsing_and_bad_or_future_input() -> None:
     """Verify stdlib cert_time_to_seconds parsing, future-date guard, and bad input handling."""
-    now = datetime(2025, 6, 11, tzinfo=timezone.utc)
+    now = datetime(2025, 6, 11, tzinfo=UTC)
     assert tls_check._parse_cert_not_before({"notBefore": "Jun  1 00:00:00 2025 GMT"}, now=now) == 10
     assert tls_check._parse_cert_not_before({"notBefore": "Jun 20 00:00:00 2025 GMT"}, now=now) is None
     assert tls_check._parse_cert_not_before({}) is None

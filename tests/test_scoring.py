@@ -19,8 +19,6 @@ import json
 import sys
 from pathlib import Path
 
-import pytest
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -49,7 +47,6 @@ from eval.collect import (
 from eval.ml import load_model, predict_proba, save_model, train_and_cv
 from eval.run_eval import run_evaluation
 from eval.snapshot import extract_signals_from_html, snapshot_records
-
 
 EXPECTED_19_INDICATORS = {
     "ip_host",

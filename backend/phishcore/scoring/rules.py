@@ -27,9 +27,10 @@ Important beginner rule / pitfall:
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 SCORING_DIR = Path(__file__).resolve().parent
 DEFAULT_INDICATORS_PATH = SCORING_DIR / "indicators.json"

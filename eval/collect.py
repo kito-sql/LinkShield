@@ -26,7 +26,7 @@ import json
 import random
 import sys
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse, urlunparse
@@ -87,7 +87,7 @@ def make_record(
         raise ValueError(f"split must be 'dev' or 'heldout', got {split!r}")
 
     clean_url = url.strip()
-    ts = collected_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    ts = collected_at or datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     facts = offline_facts or {
         "domain_age_days": None,
         "whois_status": "unknown",
@@ -725,7 +725,7 @@ def fetch_public_feeds(
 
     resp = requests.get("https://openphish.com/feed.txt", timeout=timeout)
     resp.raise_for_status()
-    ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    ts = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     records: list[dict[str, Any]] = []
     for line in resp.text.splitlines():
         u = line.strip()
@@ -737,7 +737,7 @@ def fetch_public_feeds(
 
 
 def _load_url_list(path: Path, label: int, source: str) -> list[dict[str, Any]]:
-    ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    ts = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     records: list[dict[str, Any]] = []
     for line in path.read_text(encoding="utf-8").splitlines():
         u = line.split("#", 1)[0].strip()
