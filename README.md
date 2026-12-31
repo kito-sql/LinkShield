@@ -1,5 +1,7 @@
 # LinkShield
 
+[![CI](https://github.com/kito-sql/LinkShield/actions/workflows/ci.yml/badge.svg)](https://github.com/kito-sql/LinkShield/actions/workflows/ci.yml)
+
 A Chrome and Edge extension that detects phishing pages. It gives each page a risk score from 0 to 100 and explains every alert in plain English.
 
 The analysis runs on a small Python server on your own computer.
@@ -76,7 +78,7 @@ Live protection and offline evaluation share one scoring engine, `backend/phishc
 
 ## Installation
 
-You need Python and Chrome or Edge. Node.js is needed only for the JavaScript tests.
+You need Python 3.12 or newer and Chrome or Edge. Node.js is needed only for the JavaScript tests.
 
 **Windows (PowerShell)**
 
