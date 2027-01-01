@@ -23,8 +23,9 @@ Important beginner rule / pitfall:
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
-from datetime import datetime, timezone
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FuturesTimeoutError
+from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urljoin
 
@@ -51,7 +52,7 @@ def _parse_datetime(value: Any) -> datetime | None:
         parsed_dates = [d for item in value if (d := _parse_datetime(item)) is not None]
         return min(parsed_dates) if parsed_dates else None
     if isinstance(value, datetime):
-        return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+        return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
     if isinstance(value, str):
         text = value.strip()
         if not text:
@@ -60,12 +61,12 @@ def _parse_datetime(value: Any) -> datetime | None:
             text = text[:-1] + "+00:00"
         try:
             dt = datetime.fromisoformat(text)
-            return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+            return dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
         except ValueError:
             pass
         for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d", "%d-%b-%Y", "%Y.%m.%d"):
             try:
-                return datetime.strptime(text[:20].strip(), fmt).replace(tzinfo=timezone.utc)
+                return datetime.strptime(text[:20].strip(), fmt).replace(tzinfo=UTC)
             except ValueError:
                 continue
     return None
@@ -73,9 +74,9 @@ def _parse_datetime(value: Any) -> datetime | None:
 
 def _age_days_from_dt(created_dt: datetime, *, now: datetime | None = None) -> int | None:
     """Return non-negative age in days, or None when creation date is in the future."""
-    ref_now = datetime.now(timezone.utc) if now is None else now
+    ref_now = datetime.now(UTC) if now is None else now
     if ref_now.tzinfo is None:
-        ref_now = ref_now.replace(tzinfo=timezone.utc)
+        ref_now = ref_now.replace(tzinfo=UTC)
     delta = ref_now - created_dt
     if delta.days < 0:
         return None

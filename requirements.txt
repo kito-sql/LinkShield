@@ -19,50 +19,50 @@
 # --- Web Server & Browser Extension Connection ---
 # Flask: Builds the local Python web server (http://127.0.0.1:5000) that receives
 #        page data from the browser extension and serves the monitoring dashboard.
-Flask
+Flask==3.1.3
 
 # flask-cors: Gives the browser extension permission to talk safely to your local
 #             Flask server (browsers block cross-origin requests without CORS headers).
-flask-cors
+flask-cors==6.0.5
 
 # --- URL & Domain Safety Checks ---
 # tldextract: Splits a web address cleanly using the Public Suffix List (a global
 #             list of domain endings like `.com` and `.co.uk`) so `evil.co.uk` is
 #             never misread as `co.uk`.
-tldextract
+tldextract==5.4.0
 
 # python-whois: Looks up when a website domain was first registered (domain age)
 #               when the newer RDAP lookup is unavailable.
-python-whois
+python-whois==0.9.6
 
 # idna: Translates internationalized domain names and Punycode (`xn--...` labels)
 #       so we can spot look-alike characters (homoglyphs) pretending to be brands.
-idna
+idna==3.21
 
 # --- Making Safe Outbound Web Lookups ---
 # httpx: A modern HTTP client used for fast, timeout-limited RDAP domain lookups.
-httpx
+httpx==0.29.0
 
 # requests: A classic, beginner-friendly HTTP client used by data/eval scripts
 #           (such as collecting public phishing feeds in Student C's scripts).
-requests
+requests==2.34.2
 
 # --- Offline Evaluation, HTML Snapshots & Plots (eval/) ---
 # beautifulsoup4: Parses saved HTML pages safely in eval/snapshot.py (without
 #                 ever reading input values).
-beautifulsoup4
+beautifulsoup4==4.15.0
 
 # matplotlib: Generates ROC curve and confusion-matrix PNGs in eval/run_eval.py.
-matplotlib
+matplotlib==3.11.2
 
 # numpy: Provides deterministic numeric vectors and Logistic Regression fallback
 #        in eval/ml.py (works even without scikit-learn).
-numpy
+numpy==2.5.5
 
 # --- Automated Testing ---
 # pytest: Runs the automated unit and security tests (`pytest -v`) to prove
 #         URL parsing, WHOIS/TLS checks, SSRF blocks, and Student C's scoring math work.
-pytest
+pytest==9.2.0
 
 # --- Optional Machine Learning Experiment (Milestone 4: Tasks B9 / C8) ---
 # scikit-learn: Adds an optional ML probability (`model_proba` in Contract I1/I4).

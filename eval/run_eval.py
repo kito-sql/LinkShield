@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -54,8 +55,8 @@ def compute_roc_auc(y_true: list[int], y_scores: list[float]) -> tuple[list[floa
     fprs = [0.0]
     tprs = [0.0]
     for thr in thresholds:
-        tp = sum(1 for y, s in zip(y_true, y_scores) if y == 1 and s >= thr)
-        fp = sum(1 for y, s in zip(y_true, y_scores) if y == 0 and s >= thr)
+        tp = sum(1 for y, s in zip(y_true, y_scores, strict=True) if y == 1 and s >= thr)
+        fp = sum(1 for y, s in zip(y_true, y_scores, strict=True) if y == 0 and s >= thr)
         tprs.append(tp / n_pos)
         fprs.append(fp / n_neg)
     fprs.append(1.0)
@@ -74,7 +75,7 @@ def compute_classification_metrics(
 ) -> dict[str, Any]:
     """Compute Confusion Matrix, Precision, Recall, F1, FPR, Accuracy, and ROC/AUC."""
     tp = fn = fp = tn = 0
-    for y, s in zip(y_true, scores):
+    for y, s in zip(y_true, scores, strict=True):
         pred = 1 if s >= threshold else 0
         if y == 1 and pred == 1:
             tp += 1

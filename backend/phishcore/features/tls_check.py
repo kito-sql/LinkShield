@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import socket
 import ssl
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from backend.phishcore.cache import DomainCache, get_default_cache
@@ -52,9 +52,9 @@ def _parse_cert_not_before(
     except (ValueError, TypeError):
         return None
 
-    ref_now = datetime.now(timezone.utc) if now is None else now
+    ref_now = datetime.now(UTC) if now is None else now
     if ref_now.tzinfo is None:
-        ref_now = ref_now.replace(tzinfo=timezone.utc)
+        ref_now = ref_now.replace(tzinfo=UTC)
     age_seconds = ref_now.timestamp() - issued
     if age_seconds < 0:
         return None
@@ -107,7 +107,7 @@ def _fetch_live_tls(
                 return True, age_days, "ok"
     except (ssl.SSLCertVerificationError, ssl.SSLError):
         return False, None, "invalid"
-    except (TimeoutError, socket.timeout, OSError):
+    except (TimeoutError, OSError):
         return None, None, "unknown"
 
 
